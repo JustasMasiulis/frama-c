@@ -1,0 +1,72 @@
+# frama-c -wp -wp-rte [...]
+[kernel] Parsing compound_copy.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function compound_copy
+[rte:annot] annotating function compound_copy_invalid_frame
+[rte:annot] annotating function compound_copy_partial
+[rte:annot] annotating function compound_copy_self
+[rte:annot] annotating function compound_copy_source_alias
+[wp] 2 goals scheduled
+[wp] [Valid] typed_compound_copy_ensures_copy_frame (Tactic) (Qed 2/2)
+[wp] [Unsuccess] typed_compound_copy_invalid_frame_ensures_copy_frame_invalid (Tactic) (Qed 1/2)
+[wp] Proved goals:    1 / 2
+  Script:          1 (Tactics 2) (Qed 3/4)
+  Unsuccess:       1
+------------------------------------------------------------
+  Function compound_copy
+------------------------------------------------------------
+
+Goal Post-condition 'copy_frame' in 'compound_copy':
+Let m = memcpy(Mint_0, destination_0, Mint_0, source_0, 3).
+Let x = Mint_0[survivor_0].
+Let a = m[survivor_0].
+Assume {
+  Type: is_uint32_chunk(Mint_0) /\ is_uint32(x) /\ is_uint32_chunk(m) /\
+      is_uint32(a).
+  (* Heap *)
+  Type: (region(destination_0.base) <= 0) /\ (region(source_0.base) <= 0) /\
+      (region(survivor_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(Malloc_0, destination_0, 3) /\
+      valid_rd(Malloc_0, source_0, 3).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, survivor_0, 1).
+  (* Pre-condition *)
+  Have: separated(survivor_0, 1, destination_0, 3).
+  Have: Load_S1_copy_record(destination_0, m) =
+      Load_S1_copy_record(source_0, Mint_0).
+}
+Prove: a = x.
+Prover Script returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function compound_copy_invalid_frame
+------------------------------------------------------------
+
+Goal Post-condition 'copy_frame_invalid' in 'compound_copy_invalid_frame':
+Let m = memcpy(Mint_0, destination_0, Mint_0, source_0, 3).
+Let x = Mint_0[survivor_0].
+Let a = m[survivor_0].
+Assume {
+  Type: is_uint32_chunk(Mint_0) /\ is_uint32(x) /\ is_uint32_chunk(m) /\
+      is_uint32(a).
+  (* Heap *)
+  Type: (region(destination_0.base) <= 0) /\ (region(source_0.base) <= 0) /\
+      (region(survivor_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(Malloc_0, destination_0, 3) /\
+      valid_rd(Malloc_0, source_0, 3).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, survivor_0, 1).
+  (* Pre-condition *)
+  Have: separated(survivor_0, 1, destination_0, 3).
+  Have: Load_S1_copy_record(destination_0, m) =
+      Load_S1_copy_record(source_0, Mint_0).
+}
+Prove: a != x.
+Prover Script returns Unsuccess
+
+------------------------------------------------------------

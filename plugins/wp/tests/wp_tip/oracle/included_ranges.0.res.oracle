@@ -1,0 +1,53 @@
+# frama-c -wp -wp-rte [...]
+[kernel] Parsing included_ranges.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function included_cell
+[rte:annot] annotating function included_cell_invalid
+[wp] 2 goals scheduled
+[wp] [Valid] typed_included_cell_ensures_included_length (Tactic) (CVC5) (Cached)
+[wp] [Unsuccess] typed_included_cell_invalid_ensures_included_invalid (Tactic) (CVC5) (Cached)
+[wp] Proved goals:    1 / 2
+  Script:          1 (Tactics 2) (CVC5 1/2) (Cached)
+  Unsuccess:       1
+------------------------------------------------------------
+  Function included_cell
+------------------------------------------------------------
+
+Goal Post-condition 'included_length' in 'included_cell':
+Let a = shift_uint32(cells_0, 0).
+Assume {
+  Type: is_sint32(length_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, a, 4).
+  (* Pre-condition *)
+  Have: ((-1) <= length_0) /\ (length_0 <= 3).
+}
+Prove: included(shift_uint32(cells_0, 1), 1, a, length_0) <->
+    (2 <= length_0).
+Prover Script returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function included_cell_invalid
+------------------------------------------------------------
+
+Goal Post-condition 'included_invalid' in 'included_cell_invalid':
+Let a = shift_uint32(cells_0, 0).
+Assume {
+  Type: is_sint32(length_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, a, 4).
+  (* Pre-condition *)
+  Have: ((-1) <= length_0) /\ (length_0 <= 3).
+}
+Prove: ((length_0 < 0) \/ (2 <= length_0)) <->
+    included(shift_uint32(cells_0, 1), 1, a, length_0).
+Prover Script returns Unsuccess
+
+------------------------------------------------------------

@@ -24,8 +24,13 @@ let lookup_havoc e =
       match F.repr m with
       | L.Fun( f , [m_sep;a;m_undef;b;n] )
         when MemMemory.f_memcpy @= f ->
-        if F.equal a b then Some( m_sep , m_undef , a , n , p )
-        else None
+        (* Assigns use a = b; ordinary copies rebase the source offset. *)
+        let source =
+          if F.equal a b then p
+          else if F.equal p a then b
+          else MemAddr.shift b (F.e_sub (MemAddr.offset p) (MemAddr.offset a))
+        in
+        Some( m_sep , m_undef , a , n , p , source )
       | _ -> None
     end
   | _ -> None
@@ -42,13 +47,13 @@ class havoc =
       let e = Tactical.selected sel in
       match lookup_havoc e with
       | None -> Not_applicable
-      | Some(m0,mr,a,n,p) ->
+      | Some(m0,mr,a,n,p,source) ->
         let separated =
           F.p_call !@MemAddr.p_separated
             [ p ; F.e_int 1 ; a ; n ] in
         let process = Tactical.rewrite ?at [
             "Unassigned" , separated , e , F.e_get m0 p ;
-            "Assigned" , F.p_not separated , e , F.e_get mr p  ;
+            "Assigned" , F.p_not separated , e , F.e_get mr source  ;
           ] in
         Applicable process
   end
@@ -64,16 +69,18 @@ let separated ?at property =
     let ofs_p = MemAddr.offset p in
     let base_q = MemAddr.base q in
     let ofs_q = MemAddr.offset q in
-    let eq_base = F.p_equal base_p base_q in
+    let nonempty = F.p_and (F.p_lt F.e_zero n) (F.p_lt F.e_zero m) in
+    let same_base = F.p_and nonempty (F.p_equal base_p base_q) in
     let on_left = F.p_leq (F.e_add ofs_p n) ofs_q in
     let on_right = F.p_leq (F.e_add ofs_q m) ofs_p in
-    let overlap = F.p_not (F.p_and on_left on_right) in
+    let overlap = F.p_not (F.p_or on_left on_right) in
     let pattern = F.e_prop property in
     let cases =
-      [ "WrongBase" , F.p_neq base_p base_q , pattern , F.e_true ;
-        "OnLeft" , F.p_and eq_base on_left , pattern , F.e_true ;
-        "OnRight" , F.p_and eq_base on_right , pattern , F.e_true ;
-        "OverLap" , F.p_and eq_base overlap , pattern , F.e_false ]
+      [ "Empty" , F.p_not nonempty , pattern , F.e_true ;
+        "WrongBase" , F.p_and nonempty (F.p_neq base_p base_q) , pattern , F.e_true ;
+        "OnLeft" , F.p_and same_base on_left , pattern , F.e_true ;
+        "OnRight" , F.p_and same_base on_right , pattern , F.e_true ;
+        "OverLap" , F.p_and same_base overlap , pattern , F.e_false ]
     in
     Applicable (Tactical.rewrite ?at cases)
   | _ -> Not_applicable
@@ -141,13 +148,12 @@ let included p a q b =
   "Included",
   F.p_imply
     (F.p_lt F.e_zero a)
-    (F.p_imply
-       (F.p_leq F.e_zero b)
-       (F.p_conj [
-           F.p_equal p_base q_base ;
-           F.p_leq q_offset p_offset ;
-           F.p_leq (F.e_add p_offset a) (F.e_add q_offset b) ;
-         ]))
+    (F.p_conj [
+        F.p_leq F.e_zero b ;
+        F.p_equal p_base q_base ;
+        F.p_leq q_offset p_offset ;
+        F.p_leq (F.e_add p_offset a) (F.e_add q_offset b) ;
+      ])
 
 let lookup f = function
   | [p;a;q;b] when MemAddr.is_p_included f -> included p a q b

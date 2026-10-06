@@ -28,6 +28,8 @@ Plugin WP <next-release>
 * WP          [2026-10-05] Use arbitrary-precision bitwise tactic masks
 * WP          [2026-10-05] Require nonnegative counts in variable left-shift simplification
 * WP          [2026-10-05] Record trivial tactic leaves through Qed
+* WP          [2026-10-05] Preserve source offsets in compound-copy tactics
+* WP          [2026-10-05] Correct range separation and inclusion tactics
 
 ###############################################################################
 Plugin WP 34.0 (Selenium)

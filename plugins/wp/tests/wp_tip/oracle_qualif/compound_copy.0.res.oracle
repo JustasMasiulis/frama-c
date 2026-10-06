@@ -1,0 +1,21 @@
+# frama-c -wp -wp-rte [...]
+[kernel] Parsing compound_copy.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function compound_copy
+[rte:annot] annotating function compound_copy_invalid_frame
+[rte:annot] annotating function compound_copy_partial
+[rte:annot] annotating function compound_copy_self
+[rte:annot] annotating function compound_copy_source_alias
+[wp] 2 goals scheduled
+[wp] [Valid] typed_compound_copy_ensures_copy_frame (Tactic) (Qed 2/2)
+[wp] [Unsuccess] typed_compound_copy_invalid_frame_ensures_copy_frame_invalid (Tactic) (Qed 1/2)
+[wp] Proved goals:    1 / 2
+  Script:          1 (Tactics 2) (Qed 3/4)
+  Unsuccess:       1
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  compound_copy             -        -        1       100%
+  compound_copy_invalid_frame   -    -        1       0.0%
+------------------------------------------------------------

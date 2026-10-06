@@ -1,0 +1,25 @@
+# frama-c -wp -wp-rte [...]
+[kernel] Parsing separated_ranges.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function coincident_cells
+[rte:annot] annotating function empty_cells
+[rte:annot] annotating function empty_cells_invalid
+[rte:annot] annotating function separated_cells
+[wp] 5 goals scheduled
+[wp] [Valid] typed_separated_cells_ensures_separated_left (Tactic) (Qed 4/5) (CVC5 1/5) (Cached)
+[wp] [Valid] typed_separated_cells_ensures_separated_right (Tactic) (Qed 4/5) (CVC5 1/5) (Cached)
+[wp] [Unsuccess] typed_coincident_cells_ensures_separated_invalid (Tactic) (Qed 4/5) (CVC5) (Cached)
+[wp] [Valid] typed_empty_cells_ensures_separated_empty (Tactic) (Qed 4/5) (CVC5 1/5) (Cached)
+[wp] [Unsuccess] typed_empty_cells_invalid_ensures_separated_empty_invalid (Tactic) (Qed 4/5) (CVC5) (Cached)
+[wp] Proved goals:    3 / 5
+  Script:          3 (Tactics 5) (Qed 20/25) (CVC5 3/25) (Cached)
+  Unsuccess:       2
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  separated_cells           -        -        2       100%
+  coincident_cells          -        -        1       0.0%
+  empty_cells               -        -        1       100%
+  empty_cells_invalid       -        -        1       0.0%
+------------------------------------------------------------
