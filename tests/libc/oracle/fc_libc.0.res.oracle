@@ -17,7 +17,9 @@
 #include "__fc_define_ioctl.h"
 #include "__fc_define_timeval.h"
 #include "__fc_file.c"
+#ifdef __FRAMAC__
 #include "__fc_gcc_builtins.h"
+#endif
 #include "__fc_integer.h"
 #include "__fc_select.h"
 #include "__fc_utmp_constants.h"

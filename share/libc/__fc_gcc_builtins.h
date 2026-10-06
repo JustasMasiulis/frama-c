@@ -17,6 +17,11 @@ __PUSH_FC_STDLIB
 
 __BEGIN_DECLS
 
+/*@ logic integer __fc_bit_count(integer x, integer width) =
+      width <= 0 || x <= 0 ? 0 :
+        x % 2 + __fc_bit_count(x / 2, width - 1);
+ */
+
 #if !defined(__int128_t) && defined(__GNUC__)
 typedef __int128 __int128_t;
 #define __int128_t __int128_t
@@ -232,6 +237,11 @@ __FC_BOOL __builtin_umulll_overflow(unsigned long long a, unsigned long long b, 
   requires x_nonzero: x != 0;
   assigns \result \from indirect:x;
   ensures result_is_bit_count: 0 <= \result < __CHAR_BIT * sizeof(x);
+  ensures highest_bit:
+    (x & (1 << (__CHAR_BIT * sizeof(x) - 1 - \result))) != 0;
+  ensures higher_bits:
+    \forall integer bit; __CHAR_BIT * sizeof(x) - \result <= bit <
+      __CHAR_BIT * sizeof(x) ==> (x & (1 << bit)) == 0;
  */
 int __builtin_clz(unsigned int x);
 
@@ -239,6 +249,11 @@ int __builtin_clz(unsigned int x);
   requires x_nonzero: x != 0;
   assigns \result \from indirect:x;
   ensures result_is_bit_count: 0 <= \result < __CHAR_BIT * sizeof(x);
+  ensures highest_bit:
+    (x & (1 << (__CHAR_BIT * sizeof(x) - 1 - \result))) != 0;
+  ensures higher_bits:
+    \forall integer bit; __CHAR_BIT * sizeof(x) - \result <= bit <
+      __CHAR_BIT * sizeof(x) ==> (x & (1 << bit)) == 0;
  */
 int __builtin_clzl(unsigned long x);
 
@@ -246,6 +261,11 @@ int __builtin_clzl(unsigned long x);
   requires x_nonzero: x != 0;
   assigns \result \from indirect:x;
   ensures result_is_bit_count: 0 <= \result < __CHAR_BIT * sizeof(x);
+  ensures highest_bit:
+    (x & (1 << (__CHAR_BIT * sizeof(x) - 1 - \result))) != 0;
+  ensures higher_bits:
+    \forall integer bit; __CHAR_BIT * sizeof(x) - \result <= bit <
+      __CHAR_BIT * sizeof(x) ==> (x & (1 << bit)) == 0;
  */
 int __builtin_clzll(unsigned long long x);
 
@@ -253,6 +273,9 @@ int __builtin_clzll(unsigned long long x);
   requires x_nonzero: x != 0;
   assigns \result \from indirect:x;
   ensures result_is_bit_count: 0 <= \result < __CHAR_BIT * sizeof(x);
+  ensures lowest_bit: (x & (1 << \result)) != 0;
+  ensures lower_bits:
+    \forall integer bit; 0 <= bit < \result ==> (x & (1 << bit)) == 0;
  */
 int __builtin_ctz(unsigned int x);
 
@@ -260,6 +283,9 @@ int __builtin_ctz(unsigned int x);
   requires x_nonzero: x != 0;
   assigns \result \from indirect:x;
   ensures result_is_bit_count: 0 <= \result < __CHAR_BIT * sizeof(x);
+  ensures lowest_bit: (x & (1 << \result)) != 0;
+  ensures lower_bits:
+    \forall integer bit; 0 <= bit < \result ==> (x & (1 << bit)) == 0;
  */
 int __builtin_ctzl(unsigned long x);
 
@@ -267,24 +293,33 @@ int __builtin_ctzl(unsigned long x);
   requires x_nonzero: x != 0;
   assigns \result \from indirect:x;
   ensures result_is_bit_count: 0 <= \result < __CHAR_BIT * sizeof(x);
+  ensures lowest_bit: (x & (1 << \result)) != 0;
+  ensures lower_bits:
+    \forall integer bit; 0 <= bit < \result ==> (x & (1 << bit)) == 0;
  */
 int __builtin_ctzll(unsigned long long x);
 
 /*@
   assigns \result \from indirect:x;
   ensures result_is_bit_count: 0 <= \result <= __CHAR_BIT * sizeof(x);
+  ensures exact_count:
+    \result == __fc_bit_count(x, __CHAR_BIT * sizeof(x));
  */
 int __builtin_popcount(unsigned int x);
 
 /*@
   assigns \result \from indirect:x;
   ensures result_is_bit_count: 0 <= \result <= __CHAR_BIT * sizeof(x);
+  ensures exact_count:
+    \result == __fc_bit_count(x, __CHAR_BIT * sizeof(x));
  */
 int __builtin_popcountl(unsigned long x);
 
 /*@
   assigns \result \from indirect:x;
   ensures result_is_bit_count: 0 <= \result <= __CHAR_BIT * sizeof(x);
+  ensures exact_count:
+    \result == __fc_bit_count(x, __CHAR_BIT * sizeof(x));
  */
 int __builtin_popcountll(unsigned long long x);
 

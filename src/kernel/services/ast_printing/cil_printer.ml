@@ -140,7 +140,14 @@ let print_std_includes fmt globs =
       |> List.fold_left extract_file acc
     in
     let includes = List.fold_left add_file Datatype.String.Set.empty globs in
-    let print_one_include s = Format.fprintf fmt "#include \"%s\"@." s in
+    let print_one_include s =
+      (* Native compilers provide the builtins. Their specification header
+         is only needed when Frama-C reparses the generated C. *)
+      if s = "__fc_gcc_builtins.h" then
+        Format.fprintf fmt "#ifdef __FRAMAC__@.#include \"%s\"@.#endif@." s
+      else
+        Format.fprintf fmt "#include \"%s\"@." s
+    in
     Datatype.String.Set.iter print_one_include includes
   end
 

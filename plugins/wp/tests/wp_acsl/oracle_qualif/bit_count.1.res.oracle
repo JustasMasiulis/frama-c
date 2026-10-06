@@ -1,0 +1,250 @@
+# frama-c -wp -wp-timeout 15 [...]
+[kernel] Parsing bit_count.c (with preprocessing)
+[wp] Running WP plugin...
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/__fc_gcc_builtins.h:246: Warning: 
+  Neither code nor explicit exits and terminates for function __builtin_clz,
+  generating default clauses. See -generated-spec-* options for more info.
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/__fc_gcc_builtins.h:258: Warning: 
+  Neither code nor explicit exits and terminates for function __builtin_clzl,
+  generating default clauses. See -generated-spec-* options for more info.
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/__fc_gcc_builtins.h:270: Warning: 
+  Neither code nor explicit exits and terminates for function __builtin_clzll,
+  generating default clauses. See -generated-spec-* options for more info.
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/__fc_gcc_builtins.h:308: Warning: 
+  Neither code nor explicit exits and terminates for function
+  __builtin_popcount, generating default clauses.
+  See -generated-spec-* options for more info.
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/__fc_gcc_builtins.h:316: Warning: 
+  Neither code nor explicit exits and terminates for function
+  __builtin_popcountl, generating default clauses.
+  See -generated-spec-* options for more info.
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/__fc_gcc_builtins.h:324: Warning: 
+  Neither code nor explicit exits and terminates for function
+  __builtin_popcountll, generating default clauses.
+  See -generated-spec-* options for more info.
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/__fc_gcc_builtins.h:280: Warning: 
+  Neither code nor explicit exits and terminates for function __builtin_ctz,
+  generating default clauses. See -generated-spec-* options for more info.
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/__fc_gcc_builtins.h:290: Warning: 
+  Neither code nor explicit exits and terminates for function __builtin_ctzl,
+  generating default clauses. See -generated-spec-* options for more info.
+[kernel:annot:missing-spec] FRAMAC_SHARE/libc/__fc_gcc_builtins.h:300: Warning: 
+  Neither code nor explicit exits and terminates for function __builtin_ctzll,
+  generating default clauses. See -generated-spec-* options for more info.
+[wp] Warning: Missing RTE guards
+[wp] 180 goals scheduled
+[wp] [Valid] typed_trailing_int_terminates (Qed)
+[wp] [Valid] typed_trailing_int_ensures_selected (Qed)
+[wp] [Valid] typed_trailing_int_ensures_lower (Alt-Ergo) (Cached)
+[wp] [Valid] typed_trailing_int_exits (Qed)
+[wp] [Valid] typed_trailing_int_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_trailing_int_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_trailing_int_assigns_exit (Qed)
+[wp] [Valid] typed_trailing_int_call___builtin_ctz_builtin_ctz_requires_x_nonzero (Qed)
+[wp] [Valid] typed_leading_int_terminates (Qed)
+[wp] [Valid] typed_leading_int_ensures_selected (Qed)
+[wp] [Valid] typed_leading_int_ensures_higher (Alt-Ergo) (Cached)
+[wp] [Valid] typed_leading_int_exits (Qed)
+[wp] [Valid] typed_leading_int_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_leading_int_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_leading_int_assigns_exit (Qed)
+[wp] [Valid] typed_leading_int_call___builtin_clz_builtin_clz_requires_x_nonzero (Qed)
+[wp] [Valid] typed_zero_int_terminates (Qed)
+[wp] [Valid] typed_zero_int_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_zero_int_exits (Qed)
+[wp] [Valid] typed_zero_int_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_zero_int_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_zero_int_assigns_exit (Qed)
+[wp] [Valid] typed_one_int_terminates (Qed)
+[wp] [Valid] typed_one_int_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_one_int_exits (Qed)
+[wp] [Valid] typed_one_int_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_one_int_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_one_int_assigns_exit (Qed)
+[wp] [Valid] typed_two_int_terminates (Qed)
+[wp] [Valid] typed_two_int_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_two_int_exits (Qed)
+[wp] [Valid] typed_two_int_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_two_int_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_two_int_assigns_exit (Qed)
+[wp] [Valid] typed_full_int_terminates (Qed)
+[wp] [Valid] typed_full_int_ensures (CVC5) (Cached)
+[wp] [Valid] typed_full_int_exits (Qed)
+[wp] [Valid] typed_full_int_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_full_int_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_full_int_assigns_exit (Qed)
+[wp] [Valid] typed_top_int_terminates (Qed)
+[wp] [Valid] typed_top_int_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_top_int_exits (Qed)
+[wp] [Valid] typed_top_int_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_top_int_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_top_int_assigns_exit (Qed)
+[wp] [Valid] typed_top_int_call___builtin_ctz_builtin_ctz_requires_x_nonzero (Qed)
+[wp] [Valid] typed_bottom_int_terminates (Qed)
+[wp] [Valid] typed_bottom_int_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_bottom_int_exits (Qed)
+[wp] [Valid] typed_bottom_int_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_bottom_int_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_bottom_int_assigns_exit (Qed)
+[wp] [Valid] typed_bottom_int_call___builtin_clz_builtin_clz_requires_x_nonzero (Qed)
+[wp] [Valid] typed_wrong_int_terminates (Qed)
+[wp] [Unsuccess] typed_wrong_int_ensures_invalid_count (Alt-Ergo) (Cached)
+[wp] [Valid] typed_wrong_int_exits (Qed)
+[wp] [Valid] typed_wrong_int_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_wrong_int_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_wrong_int_assigns_exit (Qed)
+[wp] [Valid] typed_trailing_l_terminates (Qed)
+[wp] [Valid] typed_trailing_l_ensures_selected (Qed)
+[wp] [Valid] typed_trailing_l_ensures_lower (Alt-Ergo) (Cached)
+[wp] [Valid] typed_trailing_l_exits (Qed)
+[wp] [Valid] typed_trailing_l_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_trailing_l_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_trailing_l_assigns_exit (Qed)
+[wp] [Valid] typed_trailing_l_call___builtin_ctzl_builtin_ctzl_requires_x_nonzero (Qed)
+[wp] [Valid] typed_leading_l_terminates (Qed)
+[wp] [Valid] typed_leading_l_ensures_selected (Qed)
+[wp] [Valid] typed_leading_l_ensures_higher (Alt-Ergo) (Cached)
+[wp] [Valid] typed_leading_l_exits (Qed)
+[wp] [Valid] typed_leading_l_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_leading_l_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_leading_l_assigns_exit (Qed)
+[wp] [Valid] typed_leading_l_call___builtin_clzl_builtin_clzl_requires_x_nonzero (Qed)
+[wp] [Valid] typed_zero_l_terminates (Qed)
+[wp] [Valid] typed_zero_l_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_zero_l_exits (Qed)
+[wp] [Valid] typed_zero_l_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_zero_l_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_zero_l_assigns_exit (Qed)
+[wp] [Valid] typed_one_l_terminates (Qed)
+[wp] [Valid] typed_one_l_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_one_l_exits (Qed)
+[wp] [Valid] typed_one_l_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_one_l_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_one_l_assigns_exit (Qed)
+[wp] [Valid] typed_two_l_terminates (Qed)
+[wp] [Valid] typed_two_l_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_two_l_exits (Qed)
+[wp] [Valid] typed_two_l_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_two_l_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_two_l_assigns_exit (Qed)
+[wp] [Valid] typed_full_l_terminates (Qed)
+[wp] [Valid] typed_full_l_ensures (CVC5) (Cached)
+[wp] [Valid] typed_full_l_exits (Qed)
+[wp] [Valid] typed_full_l_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_full_l_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_full_l_assigns_exit (Qed)
+[wp] [Valid] typed_top_l_terminates (Qed)
+[wp] [Valid] typed_top_l_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_top_l_exits (Qed)
+[wp] [Valid] typed_top_l_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_top_l_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_top_l_assigns_exit (Qed)
+[wp] [Valid] typed_top_l_call___builtin_ctzl_builtin_ctzl_requires_x_nonzero (Qed)
+[wp] [Valid] typed_bottom_l_terminates (Qed)
+[wp] [Valid] typed_bottom_l_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_bottom_l_exits (Qed)
+[wp] [Valid] typed_bottom_l_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_bottom_l_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_bottom_l_assigns_exit (Qed)
+[wp] [Valid] typed_bottom_l_call___builtin_clzl_builtin_clzl_requires_x_nonzero (Qed)
+[wp] [Valid] typed_wrong_l_terminates (Qed)
+[wp] [Unsuccess] typed_wrong_l_ensures_invalid_count (Alt-Ergo) (Cached)
+[wp] [Valid] typed_wrong_l_exits (Qed)
+[wp] [Valid] typed_wrong_l_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_wrong_l_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_wrong_l_assigns_exit (Qed)
+[wp] [Valid] typed_trailing_ll_terminates (Qed)
+[wp] [Valid] typed_trailing_ll_ensures_selected (Qed)
+[wp] [Valid] typed_trailing_ll_ensures_lower (Alt-Ergo) (Cached)
+[wp] [Valid] typed_trailing_ll_exits (Qed)
+[wp] [Valid] typed_trailing_ll_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_trailing_ll_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_trailing_ll_assigns_exit (Qed)
+[wp] [Valid] typed_trailing_ll_call___builtin_ctzll_builtin_ctzll_requires_x_nonzero (Qed)
+[wp] [Valid] typed_leading_ll_terminates (Qed)
+[wp] [Valid] typed_leading_ll_ensures_selected (Qed)
+[wp] [Valid] typed_leading_ll_ensures_higher (Alt-Ergo) (Cached)
+[wp] [Valid] typed_leading_ll_exits (Qed)
+[wp] [Valid] typed_leading_ll_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_leading_ll_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_leading_ll_assigns_exit (Qed)
+[wp] [Valid] typed_leading_ll_call___builtin_clzll_builtin_clzll_requires_x_nonzero (Qed)
+[wp] [Valid] typed_zero_ll_terminates (Qed)
+[wp] [Valid] typed_zero_ll_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_zero_ll_exits (Qed)
+[wp] [Valid] typed_zero_ll_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_zero_ll_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_zero_ll_assigns_exit (Qed)
+[wp] [Valid] typed_one_ll_terminates (Qed)
+[wp] [Valid] typed_one_ll_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_one_ll_exits (Qed)
+[wp] [Valid] typed_one_ll_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_one_ll_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_one_ll_assigns_exit (Qed)
+[wp] [Valid] typed_two_ll_terminates (Qed)
+[wp] [Valid] typed_two_ll_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_two_ll_exits (Qed)
+[wp] [Valid] typed_two_ll_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_two_ll_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_two_ll_assigns_exit (Qed)
+[wp] [Valid] typed_full_ll_terminates (Qed)
+[wp] [Valid] typed_full_ll_ensures (CVC5) (Cached)
+[wp] [Valid] typed_full_ll_exits (Qed)
+[wp] [Valid] typed_full_ll_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_full_ll_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_full_ll_assigns_exit (Qed)
+[wp] [Valid] typed_top_ll_terminates (Qed)
+[wp] [Valid] typed_top_ll_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_top_ll_exits (Qed)
+[wp] [Valid] typed_top_ll_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_top_ll_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_top_ll_assigns_exit (Qed)
+[wp] [Valid] typed_top_ll_call___builtin_ctzll_builtin_ctzll_requires_x_nonzero (Qed)
+[wp] [Valid] typed_bottom_ll_terminates (Qed)
+[wp] [Valid] typed_bottom_ll_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] typed_bottom_ll_exits (Qed)
+[wp] [Valid] typed_bottom_ll_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_bottom_ll_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_bottom_ll_assigns_exit (Qed)
+[wp] [Valid] typed_bottom_ll_call___builtin_clzll_builtin_clzll_requires_x_nonzero (Qed)
+[wp] [Valid] typed_wrong_ll_terminates (Qed)
+[wp] [Unsuccess] typed_wrong_ll_ensures_invalid_count (Alt-Ergo) (Cached)
+[wp] [Valid] typed_wrong_ll_exits (Qed)
+[wp] [Valid] typed_wrong_ll_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_wrong_ll_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_wrong_ll_assigns_exit (Qed)
+[wp] Proved goals:  177 / 180
+  Qed:           153
+  Alt-Ergo:       21
+  CVC5:            3
+  Unsuccess:       3
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  trailing_int              7        1        8       100%
+  leading_int               7        1        8       100%
+  zero_int                  5        1        6       100%
+  one_int                   5        1        6       100%
+  two_int                   5        1        6       100%
+  full_int                  5        -        6       100%
+  top_int                   6        1        7       100%
+  bottom_int                6        1        7       100%
+  wrong_int                 5        -        6      83.3%
+  trailing_l                7        1        8       100%
+  leading_l                 7        1        8       100%
+  zero_l                    5        1        6       100%
+  one_l                     5        1        6       100%
+  two_l                     5        1        6       100%
+  full_l                    5        -        6       100%
+  top_l                     6        1        7       100%
+  bottom_l                  6        1        7       100%
+  wrong_l                   5        -        6      83.3%
+  trailing_ll               7        1        8       100%
+  leading_ll                7        1        8       100%
+  zero_ll                   5        1        6       100%
+  one_ll                    5        1        6       100%
+  two_ll                    5        1        6       100%
+  full_ll                   5        -        6       100%
+  top_ll                    6        1        7       100%
+  bottom_ll                 6        1        7       100%
+  wrong_ll                  5        -        6      83.3%
+------------------------------------------------------------

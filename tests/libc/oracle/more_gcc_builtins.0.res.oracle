@@ -156,18 +156,24 @@
   computing for function __builtin_popcount <- main.
   Called from more_gcc_builtins.c:66.
 [eva] using specification for function __builtin_popcount
+[eva:acsl:unsupported] FRAMAC_SHARE/libc/__fc_gcc_builtins.h:306: 
+  cannot evaluate ACSL term, unsupported ACSL construct: logic function __fc_bit_count
 [eva:progress] Done for function __builtin_popcount
 [eva:progress] more_gcc_builtins.c:67: assertion got status valid.
 [eva:progress] 
   computing for function __builtin_popcountl <- main.
   Called from more_gcc_builtins.c:68.
 [eva] using specification for function __builtin_popcountl
+[eva:acsl:unsupported] FRAMAC_SHARE/libc/__fc_gcc_builtins.h:314: 
+  cannot evaluate ACSL term, unsupported ACSL construct: logic function __fc_bit_count
 [eva:progress] Done for function __builtin_popcountl
 [eva:progress] more_gcc_builtins.c:69: assertion got status valid.
 [eva:progress] 
   computing for function __builtin_popcountll <- main.
   Called from more_gcc_builtins.c:70.
 [eva] using specification for function __builtin_popcountll
+[eva:acsl:unsupported] FRAMAC_SHARE/libc/__fc_gcc_builtins.h:322: 
+  cannot evaluate ACSL term, unsupported ACSL construct: logic function __fc_bit_count
 [eva:progress] Done for function __builtin_popcountll
 [eva:progress] more_gcc_builtins.c:71: assertion got status valid.
 [eva:progress] 

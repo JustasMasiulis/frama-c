@@ -18,6 +18,9 @@
 Open Source Release <next-release>
 ###############################################################################
 
+-*   Libc     [2026-10-05] Specify exact GCC clz, ctz and popcount results
+*    Kernel   [2026-10-05] Guard the GCC builtin specification header in printed C
+
 ###############################################################################
 Open Source Release 34.0 (Selenium)
 ###############################################################################
