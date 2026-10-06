@@ -1,0 +1,18 @@
+# frama-c -wp -wp-rte -warn-unsigned-overflow -warn-unsigned-downcast [...]
+[kernel] Parsing trivial_leaf.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function cep_toolchain_tactic_extent
+[rte:annot] annotating function cep_toolchain_tactic_extent_wrong
+[wp] 2 goals scheduled
+[wp] [Valid] typed_cep_toolchain_tactic_extent_assert_extent (Tactics 3) (Qed)
+[wp] [Unsuccess] typed_cep_toolchain_tactic_extent_wrong_assert_extent_invalid (Tactics 3) (Qed)
+[wp] Proved goals:    1 / 2
+  Script:          1 (Tactics 6) (Qed 1/2)
+  Unsuccess:       1
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  cep_toolchain_tactic_extent   -    -        1       100%
+  cep_toolchain_tactic_extent_wrong   -   -   1       0.0%
+------------------------------------------------------------

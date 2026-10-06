@@ -1,0 +1,133 @@
+# frama-c -wp -wp-rte -warn-unsigned-overflow -warn-unsigned-downcast [...]
+[kernel] Parsing trivial_leaf.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function cep_toolchain_tactic_extent
+[rte:annot] annotating function cep_toolchain_tactic_extent_wrong
+[wp] 2 goals scheduled
+[wp] [Valid] typed_cep_toolchain_tactic_extent_assert_extent (Tactics 3) (Qed)
+[wp] [Unsuccess] typed_cep_toolchain_tactic_extent_wrong_assert_extent_invalid (Tactics 3) (Qed)
+[wp] Proved goals:    1 / 2
+  Script:          1 (Tactics 6) (Qed 1/2)
+  Unsuccess:       1
+------------------------------------------------------------
+  Function cep_toolchain_tactic_extent
+------------------------------------------------------------
+
+Goal Assertion 'extent' ("trivial_leaf.c", line 66):
+Let m = memcpy(Mint_0, destination_0, Mint_0, source_0, 4).
+Let a = shiftfield_F1_shape_buckets(view_0).
+Let a_1 = m[a].
+Let x = Mint_0[a].
+Let a_2 = shiftfield_F1_shape_elements(view_0).
+Let a_3 = m[a_2].
+Let x_1 = Mint_0[a_2].
+Let a_4 = shiftfield_F1_shape_stride(view_0).
+Let a_5 = m[a_4].
+Let x_2 = Mint_0[a_4].
+Let m_1 = memcpy(Mint_1, destination_0, Mint_1, source_0, 4).
+Let x_3 = x * x_1 * x_2.
+Let x_4 = x * x_1.
+Assume {
+  Type: is_uint32_chunk(Mint_0) /\ is_uint64_chunk(Mint_1) /\ is_uint32(x) /\
+      is_uint32(x_1) /\ is_uint32(x_2) /\ is_uint32_chunk(m) /\
+      is_uint64_chunk(m_1) /\ is_uint32(x_4) /\ is_uint32(x_3) /\
+      is_uint32(a_1) /\ is_uint32(a_3) /\ is_uint32(a_5).
+  (* Heap *)
+  Type: (region(destination_0.base) <= 0) /\ (region(source_0.base) <= 0) /\
+      (region(view_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, view_0, 3).
+  (* Pre-condition *)
+  Have: valid_rw(Malloc_0, destination_0, 4) /\
+      valid_rd(Malloc_0, source_0, 4).
+  (* Pre-condition *)
+  Have: separated(destination_0, 4, source_0, 4) /\
+      separated(view_0, 3, destination_0, 4) /\
+      separated(view_0, 3, source_0, 4).
+  (* Pre-condition *)
+  Have: (0 < x) /\ (0 < x_1) /\ (x <= 64) /\ (x_1 <= 64) /\ (x_2 <= 64).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(Malloc_0, a, 1).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(Malloc_0, a_2, 1).
+  (* Assertion 'rte,unsigned_overflow' *)
+  Have: 0 <= x_4.
+  (* Assertion 'rte,unsigned_overflow' *)
+  Have: x_4 <= 4294967295.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(Malloc_0, a_4, 1).
+  (* Assertion 'rte,unsigned_overflow' *)
+  Have: 0 <= x_3.
+  (* Assertion 'rte,unsigned_overflow' *)
+  Have: x_3 <= 4294967295.
+  Have: Load_S2_item(destination_0, m, m_1) =
+      Load_S2_item(source_0, Mint_0, Mint_1).
+  (* Assertion 'fields' *)
+  Have: (a_1 = x) /\ (a_3 = x_1) /\ (a_5 = x_2).
+}
+Prove: (a_1 * a_3 * a_5) = x_3.
+Prover Script returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function cep_toolchain_tactic_extent_wrong
+------------------------------------------------------------
+
+Goal Assertion 'extent_invalid' ("trivial_leaf.c", line 88):
+Let m = memcpy(Mint_0, destination_0, Mint_0, source_0, 4).
+Let a = shiftfield_F1_shape_buckets(view_0).
+Let a_1 = m[a].
+Let x = Mint_0[a].
+Let a_2 = shiftfield_F1_shape_elements(view_0).
+Let a_3 = m[a_2].
+Let x_1 = Mint_0[a_2].
+Let a_4 = shiftfield_F1_shape_stride(view_0).
+Let a_5 = m[a_4].
+Let x_2 = Mint_0[a_4].
+Let m_1 = memcpy(Mint_1, destination_0, Mint_1, source_0, 4).
+Let x_3 = x * x_1 * x_2.
+Let x_4 = x * x_1.
+Assume {
+  Type: is_uint32_chunk(Mint_0) /\ is_uint64_chunk(Mint_1) /\ is_uint32(x) /\
+      is_uint32(x_1) /\ is_uint32(x_2) /\ is_uint32_chunk(m) /\
+      is_uint64_chunk(m_1) /\ is_uint32(x_4) /\ is_uint32(x_3) /\
+      is_uint32(a_1) /\ is_uint32(a_3) /\ is_uint32(a_5).
+  (* Heap *)
+  Type: (region(destination_0.base) <= 0) /\ (region(source_0.base) <= 0) /\
+      (region(view_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, view_0, 3).
+  (* Pre-condition *)
+  Have: valid_rw(Malloc_0, destination_0, 4) /\
+      valid_rd(Malloc_0, source_0, 4).
+  (* Pre-condition *)
+  Have: separated(destination_0, 4, source_0, 4) /\
+      separated(view_0, 3, destination_0, 4) /\
+      separated(view_0, 3, source_0, 4).
+  (* Pre-condition *)
+  Have: (0 < x) /\ (0 < x_1) /\ (x <= 64) /\ (x_1 <= 64) /\ (x_2 <= 64).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(Malloc_0, a, 1).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(Malloc_0, a_2, 1).
+  (* Assertion 'rte,unsigned_overflow' *)
+  Have: 0 <= x_4.
+  (* Assertion 'rte,unsigned_overflow' *)
+  Have: x_4 <= 4294967295.
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rd(Malloc_0, a_4, 1).
+  (* Assertion 'rte,unsigned_overflow' *)
+  Have: 0 <= x_3.
+  (* Assertion 'rte,unsigned_overflow' *)
+  Have: x_3 <= 4294967295.
+  Have: Load_S2_item(destination_0, m, m_1) =
+      Load_S2_item(source_0, Mint_0, Mint_1).
+  (* Assertion 'fields' *)
+  Have: (a_1 = x) /\ (a_3 = x_1) /\ (a_5 = x_2).
+}
+Prove: (a_1 * a_3 * a_5) != x_3.
+Prover Script returns Unsuccess
+
+------------------------------------------------------------

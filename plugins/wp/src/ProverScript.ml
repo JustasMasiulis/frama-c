@@ -511,6 +511,8 @@ let rec process env node =
       Wp_parameters.debug ~dkey:dkey_pp_allgoals "%a" (pp_subgoal env) node ;
       if ProofEngine.locally_proved node then
         begin
+          (* Record a trivial tactic leaf's Qed result before consolidation. *)
+          ProverTask.simplify (ProofEngine.goal node) >>= fun _ ->
           env.pending <- pred env.pending ;
           Env.validate env ;
           Task.return () ;

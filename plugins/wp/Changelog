@@ -27,6 +27,7 @@ Plugin WP <next-release>
 * WP          [2026-11-14] Fix left-shift comparisons of a common nonzero base of unknown sign
 * WP          [2026-10-05] Use arbitrary-precision bitwise tactic masks
 * WP          [2026-10-05] Require nonnegative counts in variable left-shift simplification
+* WP          [2026-10-05] Record trivial tactic leaves through Qed
 
 ###############################################################################
 Plugin WP 34.0 (Selenium)
