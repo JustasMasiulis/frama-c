@@ -375,6 +375,10 @@ sig
   val exp : sigma -> exp -> value
   (** Evaluate the expression on the given memory state. *)
 
+  val exp_init : sigma -> exp -> term
+  (** Initialization snapshot of an argument value. Aggregate arguments retain
+      the initialization of each field of their source object. *)
+
   val cond : sigma -> exp -> pred
   (** Evaluate the conditional expression on the given memory state. *)
 
@@ -515,7 +519,9 @@ sig
       deriving data (gamma and pools) from the current frame.
       If [result] is specified, the called function will stored its result
       at the provided location in the current frame (the callee). *)
-  val call : ?result:M.loc -> kernel_function -> value list -> call
+  val call :
+    ?result:M.loc -> ?initializations:term list ->
+    kernel_function -> value list -> call
 
   (** Derive a frame from the call data suitable for compiling the
       called function contracts in the provided pre-state. *)

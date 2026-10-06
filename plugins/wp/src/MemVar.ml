@@ -1033,7 +1033,10 @@ struct
     | Leave -> []
     | Enter ->
       let init_status v =
-        if v.vdefined || Cvalues.always_initialized v || not@@ is_mvar_alloc v
+        (* Aggregate parameters copy their caller's initialization state.
+           Keep that state symbolic; only uninitialized locals start false. *)
+        if v.vdefined || v.vformal || Cvalues.always_initialized v ||
+           not@@ is_mvar_alloc v
         then None
         else
           let i = Cvalues.uninitialized_obj (Ctypes.object_of v.vtype) in

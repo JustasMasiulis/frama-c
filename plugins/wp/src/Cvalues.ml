@@ -172,6 +172,27 @@ and init_comp_value value ci =
 let initialized_obj = init_value e_true
 let uninitialized_obj = init_value e_false
 
+let rec initialized_value obj value =
+  match obj with
+  | C_int _ | C_float _ | C_pointer _ -> p_bool value
+  | C_comp { cfields = None } -> p_equal value (initialized_obj obj)
+  | C_comp { cfields = Some fields } ->
+    p_all
+      (fun fd ->
+         initialized_value (object_of fd.ftype)
+           (e_getfield value (cfield ~kind:KInit fd)))
+      fields
+  | C_array { arr_flat ; arr_element } ->
+    let size = match arr_flat with
+      | Some { arr_size } -> arr_size
+      | None -> Warning.error "Initialization of unsized array value"
+    in
+    let k = freshvar ~basename:"k" t_int in
+    let index = e_var k in
+    p_forall [k]
+      (p_imply (arrange index size)
+         (initialized_value (object_of arr_element) (e_get value index)))
+
 let always_initialized x =
   (x.vformal || x.vglob) && not @@ Ast_types.C.is_struct_or_union x.vtype
 

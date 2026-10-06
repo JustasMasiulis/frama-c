@@ -1683,18 +1683,48 @@ struct
     try term_is_init_in_states filter (F.e_prop pred) ; false
     with Found -> true
 
-  let rec do_filter filter p =
-    let on_sub_nodes = do_filter filter in
+  (* Body of a nonrecursive predicate definition applied to [es], when it is
+     a conjunction or a conditional that filtering can split. *)
+  let unfold_composite f es =
+    try
+      let d = Definitions.find_symbol f in
+      match d.d_definition with
+      | Definitions.Predicate(Definitions.Def,body) ->
+        let sigma = Lang.subst d.d_params (List.map F.e_prop es) in
+        let body = F.p_subst sigma body in
+        begin match F.p_expr body with
+          | And _ | If _ -> Some body
+          | _ -> None
+        end
+      | _ -> None
+    with Not_found -> None
+
+  let rec do_filter ?(unfold=true) filter used p =
+    let on_sub_nodes = do_filter ~unfold filter used in
     match F.p_expr p with
     | And ps -> p_all on_sub_nodes ps
     | If(e,a,b) -> F.p_if e (on_sub_nodes a) (on_sub_nodes b)
-    | _ when has_init filter p -> p_true
+    | Fun(f,es) when has_init filter p ->
+      (* A predicate may contain both initialization and value facts.
+         Unfold one definition to expose its conjunctions; retain nested
+         or opaque calls instead of losing their value facts. *)
+      if not unfold then p else
+        begin match unfold_composite f es with
+          | Some body -> do_filter ~unfold:false filter used body
+          | None -> p
+        end
+    (* Simplification can extract a Boolean from an initialization map. Keep
+       its defining equation when that Boolean still occurs in the goal. *)
+    | _ when has_init filter p && not (Vars.intersect used (F.varsp p)) ->
+      p_true
     | _ -> p
 
   let filter (hs, g) =
     let filter = collect_seq [] hs in
     if has_init filter g then (hs, g)
-    else map_sequence (do_filter filter) hs, g
+    else
+      let used = Vars.filter (fun x -> F.tau_of_var x = Bool) (F.varsp g) in
+      map_sequence (do_filter filter used) hs, g
 end
 
 let init_filter = InitFilter.filter

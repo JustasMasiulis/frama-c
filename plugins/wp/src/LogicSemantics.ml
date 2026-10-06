@@ -786,11 +786,53 @@ struct
     let addrs = C.logic env t in
     p_all (L.valid sigma acs) (L.region (Ctypes.object_of te) addrs)
 
-  let initialized env label t =
+  let rec init_offset env typ value = function
+    | TNoOffset -> Ctypes.object_of typ, value, p_true
+    | TField(fd, offset) ->
+      init_offset env fd.ftype
+        (e_getfield value (cfield ~kind:KInit fd)) offset
+    | TIndex(index, offset) ->
+      let index = val_of_term env index in
+      let extent = match Ctypes.get_array_size (Ctypes.object_of typ) with
+        | Some size -> size
+        | None -> Warning.error "Initialization of unsized parameter array"
+      in
+      let obj, value, inside =
+        init_offset env (Ast_types.C.direct_array_element typ)
+          (e_get value index) offset
+      in
+      obj, value, p_conj [p_leq e_zero index; p_lt index (e_int extent); inside]
+    | TModel _ -> Wp_parameters.not_yet_implemented "Model initialization field"
+
+  let initialized_location env label t =
     let te = Ast_types.Acsl.direct_pointed_ctype t.term_type in
     let sigma = C.mem_at env (Clabels.of_logic label) in
     let addrs = C.logic env t in
     p_all (L.initialized sigma) (L.region (Ctypes.object_of te) addrs)
+
+  let rec initialized_formal env label t =
+    match t.term_node with
+    | Tat(t, address_label) ->
+      (* Changing the address expression's state does not change the state in
+         which initialization is tested. Only offsets are evaluated there. *)
+      initialized_formal (C.env_at env (Clabels.of_logic address_label)) label t
+    | Tlet({ l_var_info=v; l_body=LBterm a }, b) ->
+      initialized_formal (C.env_let env v (C.logic env a)) label b
+    | TAddrOf(TVar { lv_origin = Some x }, offset) when x.vformal ->
+      let value = match C.formal_init label x with
+        | Some value -> value
+        | None ->
+          let sigma = C.mem_at env label in
+          M.load_init sigma (Ctypes.object_of x.vtype) (M.cvar x)
+      in
+      let obj, value, inside = init_offset env x.vtype value offset in
+      Some (p_and inside (Cvalues.initialized_value obj value))
+    | _ -> None
+
+  let initialized env label t =
+    match initialized_formal env (Clabels.of_logic label) t with
+    | Some p -> p
+    | None -> initialized_location env label t
 
   let dangling env label t =
     let t =

@@ -114,6 +114,7 @@ struct
   type call = {
     kf : kernel_function ;
     formals : value Varinfo.Map.t ;
+    initializations : term Varinfo.Map.t ;
     mutable result : M.loc Memory.result option ;
     mutable status : var option ;
   }
@@ -123,6 +124,7 @@ struct
     pool : pool ;
     gamma : gamma ;
     call : call option ;
+    pre_call : bool ;
     types : string list ;
     mutable triggers : trigger list ;
     mutable labels : sigma LabelMap.t ;
@@ -150,16 +152,22 @@ struct
       types = types ;
       triggers = [] ;
       call = None ;
+      pre_call = false ;
       labels = LabelMap.empty ;
     }
 
   let call0 ?result ?status ?(formals=Varinfo.Map.empty) kf =
-    { kf ; formals  ; result ; status }
+    { kf ; formals ; initializations = Varinfo.Map.empty ; result ; status }
 
-  let call ?result kf vs =
-    let formals = wrap_var (Kernel_function.get_formals kf) vs in
+  let call ?result ?initializations kf vs =
+    let parameters = Kernel_function.get_formals kf in
+    let formals = wrap_var parameters vs in
+    let initializations = match initializations with
+      | None -> Varinfo.Map.empty
+      | Some values -> wrap_var parameters values
+    in
     let result = match result with None -> None | Some l -> Some (R_loc l) in
-    { kf ; formals ; result ; status = None }
+    { kf ; formals ; initializations ; result ; status = None }
 
   let local ~descr = {
     descr ;
@@ -168,6 +176,7 @@ struct
     gamma = Lang.get_gamma () ;
     triggers = [] ;
     call = None ;
+    pre_call = false ;
     labels = LabelMap.empty ;
   }
 
@@ -179,6 +188,7 @@ struct
       gamma = Lang.new_gamma () ;
       triggers = [] ;
       call = Some (call0 kf) ;
+      pre_call = false ;
       labels = LabelMap.empty ;
     }
 
@@ -190,6 +200,7 @@ struct
       gamma = Lang.get_gamma () ;
       triggers = [] ;
       call = Some call ;
+      pre_call = true ;
       labels = wrap_mem [ Clabels.init , init ; Clabels.pre , mem ] ;
     }
 
@@ -201,6 +212,7 @@ struct
       gamma = Lang.get_gamma () ;
       triggers = [] ;
       call = Some call ;
+      pre_call = false ;
       labels = wrap_mem [
           Clabels.init , init ;
           Clabels.pre , seq.pre ;
@@ -238,6 +250,7 @@ struct
     {
       descr ; labels ;
       call = call;
+      pre_call = false;
       pool = Lang.get_pool () ;
       gamma = Lang.get_gamma () ;
       triggers = [];
@@ -273,6 +286,19 @@ struct
       let f = get_call (Context.get cframe) in
       Some (Varinfo.Map.find x f.formals)
     with Not_found -> None
+
+  let formal_init label x =
+    let frame = Context.get cframe in
+    let call = get_call frame in
+    if not (Varinfo.Map.mem x call.formals) then None
+    else if not (Clabels.equal label Clabels.pre ||
+                 (Clabels.is_here label && frame.pre_call)) then
+      Warning.error "Initialization of parameter %s outside call pre-state"
+        x.vname
+    else
+      try Some (Varinfo.Map.find x call.initializations)
+      with Not_found ->
+        Warning.error "Missing initialization snapshot for parameter %s" x.vname
 
   let return_type kf =
     if Kernel_function.returns_void kf then

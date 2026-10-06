@@ -811,6 +811,8 @@ Assume {
   (* Heap *)
   Type: (region(p.base) <= 0) /\ (region(q.base) <= 0).
   (* Pre-condition *)
+  Have: IsInitArray_R0003_sint32(shiftfield_F1_A_f(q), 4, Minit_0).
+  (* Pre-condition *)
   Have: separated(p, 24, q, 24).
   Have: a = a_1.
 }

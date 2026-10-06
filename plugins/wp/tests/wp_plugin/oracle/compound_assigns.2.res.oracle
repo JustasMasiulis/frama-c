@@ -675,7 +675,10 @@ Assume {
   Type: IsS1_A(a_1) /\ IsS1_A(a).
   (* Heap *)
   Type: (region(p.base) <= 0) /\ (region(q.base) <= 0) /\ framed(mem_0) /\
-      sconst(mem_0).
+      sconst(mem_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: read_init64(init_0, shiftfield_F1_A_g(q)) /\
+      IsInitArray_sint32(shiftfield_F1_A_f(q), 4, init_0).
   (* Pre-condition *)
   Have: separated(p, 24, q, 24).
   Have: a = a_1.

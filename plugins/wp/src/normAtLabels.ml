@@ -87,6 +87,20 @@ class norm_at (mapping : label_mapping) =
           | _ -> assert false
         in
         Cil.ChangeDoChildrenPost (p,post)
+      | Pinitialized (label, _) ->
+        (* The address and the initialization state have independent labels.
+           In particular, an enclosing \at also selects the state of a
+           predicate whose implicit label is Here. *)
+        let label = match label, current_label with
+          | BuiltinLabel Here, Some label -> label
+          | _ -> mapping label
+        in
+        let post = function
+          | {pred_content=Pinitialized(_,t)} as p ->
+            { p with pred_content=Pinitialized(Clabels.to_logic label,t) }
+          | _ -> assert false
+        in
+        Cil.ChangeDoChildrenPost (p,post)
       | _ -> Cil.DoChildren
   end
 

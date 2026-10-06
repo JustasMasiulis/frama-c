@@ -215,7 +215,9 @@ Goal Check 'succeed' ("opaque_struct.i", line 39, characters 23-44):
 Let x = p.base.
 Assume {
   (* Heap *)
-  Type: (region(x) <= 0) /\ linked(Malloc_0).
+  Type: (region(x) <= 0) /\ linked(Malloc_0) /\ scinit(Init_0).
+  (* Pre-condition *)
+  Have: IsInit_S1_S(p, Init_0).
   (* Pre-condition *)
   Have: valid_rw(Malloc_0, p, Length_of_S1_S).
 }

@@ -398,6 +398,19 @@ struct
   let () = s_exp := exp
   let () = s_cond := cond
 
+  let exp_init sigma e =
+    let obj = Ctypes.object_of (Cil.typeOf e) in
+    match obj, e.enode with
+    | (C_int _ | C_float _ | C_pointer _), _ ->
+      Cvalues.initialized_obj obj
+    | (C_comp _ | C_array _), Lval lv ->
+      M.load_init sigma obj (lval sigma lv)
+    | (C_comp _ | C_array _), _ ->
+      (* Keep unsupported expression initialization symbolic. Its numerical
+         value alone cannot establish that every field was initialized. *)
+      Lang.F.e_var (Lang.freshvar ~basename:"InitArg"
+                      (Lang.init_of_ctype (Cil.typeOf e)))
+
   let instance_of floc kf =
     M.loc_eq floc (M.cvar (Kernel_function.get_vi kf))
 

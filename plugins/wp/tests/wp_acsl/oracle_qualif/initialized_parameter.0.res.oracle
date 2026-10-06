@@ -1,0 +1,352 @@
+# frama-c -wp -wp-rte -wp-model 'Typed (Nocast)' -wp-timeout 3 [...]
+[kernel] Parsing initialized_parameter.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function after_index
+[rte:annot] annotating function after_matrix_column
+[rte:annot] annotating function after_matrix_row
+[rte:annot] annotating function before_index
+[rte:annot] annotating function complete_result
+[rte:annot] annotating function construct_matrix
+[rte:annot] annotating function construct_nested
+[rte:annot] annotating function construct_pair
+[rte:annot] annotating function copy_pair
+[rte:annot] annotating function first_index
+[rte:annot] annotating function initialized_index
+[rte:annot] annotating function last_index
+[rte:annot] annotating function let_first_index
+[rte:annot] annotating function matrix_index
+[rte:annot] annotating function missing_matrix_cell
+[rte:annot] annotating function mutate_first
+[rte:annot] annotating function old_second
+[rte:annot] annotating function outside_formal_array
+[rte:annot] annotating function outside_matrix
+[rte:annot] annotating function partial_copy
+[rte:annot] annotating function partial_first_index
+[rte:annot] annotating function partial_last_index
+[rte:annot] annotating function partial_matrix
+[rte:annot] annotating function partial_matrix_cell
+[rte:annot] annotating function partial_nested
+[rte:annot] annotating function partial_pair
+[rte:annot] annotating function partial_result
+[rte:annot] annotating function partial_returned_expression
+[rte:annot] annotating function partial_second
+[rte:annot] annotating function read_matrix
+[rte:annot] annotating function read_nested
+[rte:annot] annotating function read_pair
+[rte:annot] annotating function read_second
+[rte:annot] annotating function returned_expression
+[rte:annot] annotating function use_let_first_index
+[rte:annot] annotating function use_mutate_first
+[rte:annot] annotating function use_old_second
+[wp] [Valid] Goal complete_result_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal complete_result_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal initialized_index_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal initialized_index_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal let_first_index_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal let_first_index_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal matrix_index_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal matrix_index_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mutate_first_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mutate_first_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal old_second_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal old_second_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal outside_formal_array_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal outside_formal_array_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal outside_matrix_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal outside_matrix_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal partial_result_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal partial_result_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal read_matrix_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal read_matrix_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal read_nested_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal read_nested_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal read_pair_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal read_pair_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal read_second_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal read_second_terminates (Cfg) (Trivial)
+[wp] 237 goals scheduled
+[wp] [Valid] typed_nocast_read_pair_ensures (Qed)
+[wp] [Valid] typed_nocast_read_pair_assert_rte_initialization (Qed)
+[wp] [Valid] typed_nocast_read_pair_assigns (Qed)
+[wp] [Valid] typed_nocast_read_second_ensures (Qed)
+[wp] [Valid] typed_nocast_read_second_assert_rte_initialization (Qed)
+[wp] [Valid] typed_nocast_read_second_assigns (Qed)
+[wp] [Valid] typed_nocast_read_nested_ensures (Qed)
+[wp] [Valid] typed_nocast_read_nested_assert_rte_initialization (CVC5) (Cached)
+[wp] [Valid] typed_nocast_read_nested_assigns (Qed)
+[wp] [Valid] typed_nocast_construct_pair_terminates (Qed)
+[wp] [Valid] typed_nocast_construct_pair_ensures (Qed)
+[wp] [Valid] typed_nocast_construct_pair_exits (Qed)
+[wp] [Valid] typed_nocast_construct_pair_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_construct_pair_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_construct_pair_assigns_exit (Qed)
+[wp] [Valid] typed_nocast_construct_pair_call_read_pair_requires (Qed)
+[wp] [Valid] typed_nocast_copy_pair_terminates (Qed)
+[wp] [Valid] typed_nocast_copy_pair_ensures (Qed)
+[wp] [Valid] typed_nocast_copy_pair_exits (Qed)
+[wp] [Valid] typed_nocast_copy_pair_assert_rte_mem_access (Qed)
+[wp] [Valid] typed_nocast_copy_pair_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_copy_pair_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_copy_pair_assigns_exit (Qed)
+[wp] [Valid] typed_nocast_copy_pair_call_read_pair_requires (CVC5) (Cached)
+[wp] [Valid] typed_nocast_partial_second_terminates (Qed)
+[wp] [Valid] typed_nocast_partial_second_ensures (Qed)
+[wp] [Valid] typed_nocast_partial_second_exits (Qed)
+[wp] [Valid] typed_nocast_partial_second_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_second_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_second_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_partial_second_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_second_assigns_exit_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_second_call_read_second_requires (Qed)
+[wp] [Valid] typed_nocast_partial_pair_terminates (Qed)
+[wp] [Valid] typed_nocast_partial_pair_exits (Qed)
+[wp] [Valid] typed_nocast_partial_pair_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_pair_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_pair_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_partial_pair_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_pair_assigns_exit_part2 (Qed)
+[wp] [Unsuccess] typed_nocast_partial_pair_call_read_pair_requires (CVC5) (Cached)
+[wp] [Valid] typed_nocast_partial_copy_terminates (Qed)
+[wp] [Valid] typed_nocast_partial_copy_exits (Qed)
+[wp] [Valid] typed_nocast_partial_copy_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_copy_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_copy_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_partial_copy_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_copy_assigns_exit_part2 (Qed)
+[wp] [Unsuccess] typed_nocast_partial_copy_call_read_pair_requires (CVC5) (Cached)
+[wp] [Valid] typed_nocast_construct_nested_terminates (Qed)
+[wp] [Valid] typed_nocast_construct_nested_ensures (Qed)
+[wp] [Valid] typed_nocast_construct_nested_exits (Qed)
+[wp] [Valid] typed_nocast_construct_nested_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_construct_nested_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_construct_nested_assigns_exit (Qed)
+[wp] [Valid] typed_nocast_construct_nested_call_read_nested_requires (CVC5) (Cached)
+[wp] [Valid] typed_nocast_partial_nested_terminates (Qed)
+[wp] [Valid] typed_nocast_partial_nested_exits (Qed)
+[wp] [Valid] typed_nocast_partial_nested_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_nested_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_nested_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_partial_nested_assigns_normal_part4 (Qed)
+[wp] [Valid] typed_nocast_partial_nested_assigns_normal_part5 (Qed)
+[wp] [Valid] typed_nocast_partial_nested_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_nested_assigns_exit_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_nested_assigns_exit_part3 (Qed)
+[wp] [Valid] typed_nocast_partial_nested_assigns_exit_part4 (Qed)
+[wp] [Unsuccess] typed_nocast_partial_nested_call_read_nested_requires (CVC5) (Cached)
+[wp] [Valid] typed_nocast_initialized_index_ensures (Qed)
+[wp] [Valid] typed_nocast_initialized_index_assigns (Qed)
+[wp] [Valid] typed_nocast_first_index_terminates (Qed)
+[wp] [Valid] typed_nocast_first_index_ensures (Qed)
+[wp] [Valid] typed_nocast_first_index_exits (Qed)
+[wp] [Valid] typed_nocast_first_index_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_first_index_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_first_index_assigns_exit (Qed)
+[wp] [Valid] typed_nocast_first_index_call_initialized_index_requires (Qed)
+[wp] [Valid] typed_nocast_last_index_terminates (Qed)
+[wp] [Valid] typed_nocast_last_index_ensures (Qed)
+[wp] [Valid] typed_nocast_last_index_exits (Qed)
+[wp] [Valid] typed_nocast_last_index_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_last_index_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_last_index_assigns_exit (Qed)
+[wp] [Valid] typed_nocast_last_index_call_initialized_index_requires (Qed)
+[wp] [Valid] typed_nocast_after_index_terminates (Qed)
+[wp] [Valid] typed_nocast_after_index_exits (Qed)
+[wp] [Valid] typed_nocast_after_index_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_after_index_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_after_index_assigns_exit (Qed)
+[wp] [Unsuccess] typed_nocast_after_index_call_initialized_index_requires (CVC5) (Cached)
+[wp] [Valid] typed_nocast_before_index_terminates (Qed)
+[wp] [Valid] typed_nocast_before_index_exits (Qed)
+[wp] [Valid] typed_nocast_before_index_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_before_index_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_before_index_assigns_exit (Qed)
+[wp] [Unsuccess] typed_nocast_before_index_call_initialized_index_requires (CVC5) (Cached)
+[wp] [Valid] typed_nocast_partial_first_index_terminates (Qed)
+[wp] [Valid] typed_nocast_partial_first_index_ensures (Qed)
+[wp] [Valid] typed_nocast_partial_first_index_exits (Qed)
+[wp] [Valid] typed_nocast_partial_first_index_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_first_index_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_first_index_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_partial_first_index_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_first_index_assigns_exit_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_first_index_call_initialized_index_requires (Qed)
+[wp] [Valid] typed_nocast_partial_last_index_terminates (Qed)
+[wp] [Valid] typed_nocast_partial_last_index_exits (Qed)
+[wp] [Valid] typed_nocast_partial_last_index_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_last_index_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_last_index_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_partial_last_index_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_last_index_assigns_exit_part2 (Qed)
+[wp] [Unsuccess] typed_nocast_partial_last_index_call_initialized_index_requires (CVC5) (Cached)
+[wp] [Unsuccess] typed_nocast_outside_formal_array_check_invalid_after_formal (CVC5) (Cached)
+[wp] [Unsuccess] typed_nocast_outside_formal_array_check_invalid_before_formal (CVC5) (Cached)
+[wp] [Valid] typed_nocast_outside_formal_array_assigns (Qed)
+[wp] [Valid] typed_nocast_old_second_ensures (Qed)
+[wp] [Valid] typed_nocast_old_second_ensures_2 (Qed)
+[wp] [Valid] typed_nocast_old_second_ensures_3 (Qed)
+[wp] [Valid] typed_nocast_old_second_ensures_4 (Qed)
+[wp] [Valid] typed_nocast_old_second_assert_rte_initialization (Qed)
+[wp] [Valid] typed_nocast_old_second_assigns_part1 (Qed)
+[wp] [Valid] typed_nocast_old_second_assigns_part2 (Qed)
+[wp] [Valid] typed_nocast_use_old_second_terminates (Qed)
+[wp] [Valid] typed_nocast_use_old_second_ensures (Qed)
+[wp] [Valid] typed_nocast_use_old_second_exits (Qed)
+[wp] [Valid] typed_nocast_use_old_second_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_use_old_second_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_use_old_second_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_use_old_second_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_use_old_second_assigns_exit_part2 (Qed)
+[wp] [Valid] typed_nocast_use_old_second_call_old_second_requires (Qed)
+[wp] [Valid] typed_nocast_mutate_first_ensures (Qed)
+[wp] [Valid] typed_nocast_mutate_first_ensures_2 (Qed)
+[wp] [Valid] typed_nocast_mutate_first_check_valid_new_first (Qed)
+[wp] [Unsuccess] typed_nocast_mutate_first_check_invalid_old_first (CVC5) (Cached)
+[wp] [Valid] typed_nocast_mutate_first_assert_rte_initialization (Qed)
+[wp] [Valid] typed_nocast_mutate_first_assigns_part1 (Qed)
+[wp] [Valid] typed_nocast_mutate_first_assigns_part2 (Qed)
+[wp] [Valid] typed_nocast_use_mutate_first_terminates (Qed)
+[wp] [Valid] typed_nocast_use_mutate_first_ensures (Qed)
+[wp] [Valid] typed_nocast_use_mutate_first_exits (Qed)
+[wp] [Valid] typed_nocast_use_mutate_first_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_use_mutate_first_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_use_mutate_first_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_use_mutate_first_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_use_mutate_first_assigns_exit_part2 (Qed)
+[wp] [Valid] typed_nocast_use_mutate_first_call_mutate_first_requires (Qed)
+[wp] [Valid] typed_nocast_use_mutate_first_call_mutate_first_requires_2 (Qed)
+[wp] [Valid] typed_nocast_let_first_index_ensures (Qed)
+[wp] [Valid] typed_nocast_let_first_index_assigns (Qed)
+[wp] [Valid] typed_nocast_use_let_first_index_terminates (Qed)
+[wp] [Valid] typed_nocast_use_let_first_index_ensures (Qed)
+[wp] [Valid] typed_nocast_use_let_first_index_exits (Qed)
+[wp] [Valid] typed_nocast_use_let_first_index_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_use_let_first_index_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_use_let_first_index_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_use_let_first_index_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_use_let_first_index_assigns_exit_part2 (Qed)
+[wp] [Valid] typed_nocast_use_let_first_index_call_let_first_index_requires (Qed)
+[wp] [Valid] typed_nocast_read_matrix_ensures (Qed)
+[wp] [Valid] typed_nocast_read_matrix_assert_rte_initialization (CVC5) (Cached)
+[wp] [Valid] typed_nocast_read_matrix_assigns (Qed)
+[wp] [Valid] typed_nocast_construct_matrix_terminates (Qed)
+[wp] [Valid] typed_nocast_construct_matrix_ensures (Qed)
+[wp] [Valid] typed_nocast_construct_matrix_exits (Qed)
+[wp] [Valid] typed_nocast_construct_matrix_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_construct_matrix_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_construct_matrix_assigns_exit (Qed)
+[wp] [Valid] typed_nocast_construct_matrix_call_read_matrix_requires (CVC5) (Cached)
+[wp] [Valid] typed_nocast_partial_matrix_terminates (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_exits (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_assigns_normal_part4 (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_assigns_normal_part5 (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_assigns_exit_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_assigns_exit_part3 (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_assigns_exit_part4 (Qed)
+[wp] [Unsuccess] typed_nocast_partial_matrix_call_read_matrix_requires (CVC5) (Cached)
+[wp] [Valid] typed_nocast_matrix_index_ensures (Qed)
+[wp] [Valid] typed_nocast_matrix_index_assigns (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_cell_terminates (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_cell_ensures (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_cell_exits (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_cell_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_cell_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_cell_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_cell_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_cell_assigns_exit_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_matrix_cell_call_matrix_index_requires (Qed)
+[wp] [Valid] typed_nocast_missing_matrix_cell_terminates (Qed)
+[wp] [Valid] typed_nocast_missing_matrix_cell_exits (Qed)
+[wp] [Valid] typed_nocast_missing_matrix_cell_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_missing_matrix_cell_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_missing_matrix_cell_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_missing_matrix_cell_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_missing_matrix_cell_assigns_exit_part2 (Qed)
+[wp] [Unsuccess] typed_nocast_missing_matrix_cell_call_matrix_index_requires (CVC5) (Cached)
+[wp] [Valid] typed_nocast_after_matrix_row_terminates (Qed)
+[wp] [Valid] typed_nocast_after_matrix_row_exits (Qed)
+[wp] [Valid] typed_nocast_after_matrix_row_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_after_matrix_row_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_after_matrix_row_assigns_exit (Qed)
+[wp] [Unsuccess] typed_nocast_after_matrix_row_call_matrix_index_requires (CVC5) (Cached)
+[wp] [Valid] typed_nocast_after_matrix_column_terminates (Qed)
+[wp] [Valid] typed_nocast_after_matrix_column_exits (Qed)
+[wp] [Valid] typed_nocast_after_matrix_column_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_after_matrix_column_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_after_matrix_column_assigns_exit (Qed)
+[wp] [Unsuccess] typed_nocast_after_matrix_column_call_matrix_index_requires (CVC5) (Cached)
+[wp] [Unsuccess] typed_nocast_outside_matrix_check_invalid_matrix_row (CVC5) (Cached)
+[wp] [Unsuccess] typed_nocast_outside_matrix_check_invalid_matrix_column (CVC5) (Cached)
+[wp] [Valid] typed_nocast_outside_matrix_assigns (Qed)
+[wp] [Valid] typed_nocast_complete_result_ensures (Qed)
+[wp] [Valid] typed_nocast_complete_result_ensures_2 (Qed)
+[wp] [Valid] typed_nocast_complete_result_assigns (Qed)
+[wp] [Valid] typed_nocast_returned_expression_terminates (Qed)
+[wp] [Valid] typed_nocast_returned_expression_exits (Qed)
+[wp] [Valid] typed_nocast_returned_expression_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_returned_expression_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_returned_expression_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_returned_expression_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_returned_expression_assigns_exit_part2 (Qed)
+[wp] [Unsuccess] typed_nocast_returned_expression_call_read_pair_requires (CVC5) (Cached)
+[wp] [Valid] typed_nocast_partial_result_ensures (Qed)
+[wp] [Valid] typed_nocast_partial_result_assigns (Qed)
+[wp] [Valid] typed_nocast_partial_returned_expression_terminates (Qed)
+[wp] [Valid] typed_nocast_partial_returned_expression_exits (Qed)
+[wp] [Valid] typed_nocast_partial_returned_expression_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_returned_expression_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_returned_expression_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_partial_returned_expression_assigns_exit_part1 (Qed)
+[wp] [Valid] typed_nocast_partial_returned_expression_assigns_exit_part2 (Qed)
+[wp] [Unsuccess] typed_nocast_partial_returned_expression_call_read_pair_requires (CVC5) (Cached)
+[wp] Proved goals:  246 / 263
+  Terminating:    13
+  Unreachable:    13
+  Qed:           215
+  CVC5:            5
+  Unsuccess:      17
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  read_pair                 5        -        5       100%
+  read_second               5        -        5       100%
+  read_nested               4        -        5       100%
+  construct_pair            7        -        7       100%
+  copy_pair                 7        -        8       100%
+  partial_second            9        -        9       100%
+  partial_pair              7        -        8      87.5%
+  partial_copy              7        -        8      87.5%
+  construct_nested          6        -        7       100%
+  partial_nested           11        -       12      91.7%
+  initialized_index         4        -        4       100%
+  first_index               7        -        7       100%
+  last_index                7        -        7       100%
+  after_index               5        -        6      83.3%
+  before_index              5        -        6      83.3%
+  partial_first_index       9        -        9       100%
+  partial_last_index        7        -        8      87.5%
+  outside_formal_array      3        -        5      60.0%
+  old_second                9        -        9       100%
+  use_old_second            9        -        9       100%
+  mutate_first              8        -        9      88.9%
+  use_mutate_first         10        -       10       100%
+  let_first_index           4        -        4       100%
+  use_let_first_index       9        -        9       100%
+  read_matrix               4        -        5       100%
+  construct_matrix          6        -        7       100%
+  partial_matrix           11        -       12      91.7%
+  matrix_index              4        -        4       100%
+  partial_matrix_cell       9        -        9       100%
+  missing_matrix_cell       7        -        8      87.5%
+  after_matrix_row          5        -        6      83.3%
+  after_matrix_column       5        -        6      83.3%
+  outside_matrix            3        -        5      60.0%
+  complete_result           5        -        5       100%
+  returned_expression       7        -        8      87.5%
+  partial_result            4        -        4       100%
+  partial_returned_expression   7    -        8      87.5%
+------------------------------------------------------------

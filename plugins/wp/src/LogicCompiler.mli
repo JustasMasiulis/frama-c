@@ -39,7 +39,9 @@ sig
 
   val local : descr:string -> frame
   val frame : kernel_function -> frame
-  val call : ?result:M.loc -> kernel_function -> value list -> call
+  val call :
+    ?result:M.loc -> ?initializations:term list ->
+    kernel_function -> value list -> call
   val call_pre   : sigma -> call -> sigma -> frame
   val call_post  : sigma -> call -> sigma sequence -> frame
 
@@ -53,6 +55,10 @@ sig
     unit -> frame
 
   val formal : varinfo -> value option
+  val formal_init : c_label -> varinfo -> term option
+  (** Initialization snapshot of a call parameter in its pre-state.
+      Other call states are rejected: a copy's later initialization must not
+      establish initialization of the caller's original argument storage. *)
   val return : unit -> typ
   val result : unit -> result
   val status : unit -> var

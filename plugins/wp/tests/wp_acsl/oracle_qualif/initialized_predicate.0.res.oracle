@@ -1,0 +1,63 @@
+# frama-c -wp -wp-rte -wp-timeout 3 -warn-unsigned-overflow [...]
+[kernel] Parsing initialized_predicate.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function combined
+[rte:annot] annotating function disjunction
+[rte:annot] annotating function negation
+[rte:annot] annotating function recursion
+[rte:annot] annotating function separate
+[rte:annot] annotating function unbounded
+[rte:annot] annotating function wrapped
+[wp] [Valid] Goal combined_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal combined_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal disjunction_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal disjunction_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal negation_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal negation_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal recursion_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal recursion_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal separate_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal separate_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal unbounded_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal unbounded_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal wrapped_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal wrapped_terminates (Cfg) (Trivial)
+[wp] 20 goals scheduled
+[wp] [Valid] typed_combined_ensures (Qed)
+[wp] [Valid] typed_combined_assert_rte_unsigned_overflow (Alt-Ergo) (Cached)
+[wp] [Valid] typed_combined_assigns (Qed)
+[wp] [Valid] typed_separate_ensures (Qed)
+[wp] [Valid] typed_separate_assert_rte_unsigned_overflow (Qed)
+[wp] [Valid] typed_separate_assigns (Qed)
+[wp] [Valid] typed_wrapped_ensures (Qed)
+[wp] [Valid] typed_wrapped_assert_rte_unsigned_overflow (Alt-Ergo) (Cached)
+[wp] [Valid] typed_wrapped_assigns (Qed)
+[wp] [Valid] typed_disjunction_ensures (Qed)
+[wp] [Valid] typed_disjunction_assert_rte_unsigned_overflow (Alt-Ergo) (Cached)
+[wp] [Valid] typed_disjunction_assigns (Qed)
+[wp] [Valid] typed_negation_ensures (Qed)
+[wp] [Valid] typed_negation_assert_rte_unsigned_overflow (Alt-Ergo) (Cached)
+[wp] [Valid] typed_negation_assigns (Qed)
+[wp] [Valid] typed_recursion_ensures (Qed)
+[wp] [Valid] typed_recursion_assert_rte_unsigned_overflow (Alt-Ergo) (Cached)
+[wp] [Valid] typed_recursion_assigns (Qed)
+[wp] [Unsuccess] typed_unbounded_ensures_invalid_bound (Alt-Ergo) (Cached)
+[wp] [Valid] typed_unbounded_assigns (Qed)
+[wp] Proved goals:   33 / 34
+  Terminating:     7
+  Unreachable:     7
+  Qed:            14
+  Alt-Ergo:        5
+  Unsuccess:       1
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  combined                  4        1        5       100%
+  separate                  5        -        5       100%
+  wrapped                   4        1        5       100%
+  disjunction               4        1        5       100%
+  negation                  4        1        5       100%
+  recursion                 4        1        5       100%
+  unbounded                 3        -        4      75.0%
+------------------------------------------------------------

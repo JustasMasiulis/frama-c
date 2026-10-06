@@ -1066,6 +1066,10 @@ struct
         { sigma = Some sigma ; vcs = vcs ; effects = effects }
       end ()
 
+  (* Argument values, and their initialization snapshots for the callee. *)
+  let call_args sigma es =
+    List.map (C.exp sigma) es, List.map (C.exp_init sigma) es
+
   (* -------------------------------------------------------------------------- *)
   (* --- WP RULE : call precondition                                        --- *)
   (* -------------------------------------------------------------------------- *)
@@ -1075,16 +1079,16 @@ struct
          let sigma = L.current env in
          let outcome = Warning.catch
              ~severe:true ~fallback:"Can not prove call preconditions"
-             (List.map (C.exp sigma)) es in
+             (call_args sigma) es in
          match outcome with
          | Warning.Failed warn ->
            let vcs = List.fold_left
                (fun vcs (gid,_) -> add_vc (Gprop gid) ~warn p_false vcs)
                wp.vcs pre
            in { wp with vcs = vcs }
-         | Warning.Result(warn,vs) ->
+         | Warning.Result(warn,(vs,initializations)) ->
            let init = L.mem_at env Clabels.init in
-           let call = L.call kf vs in
+           let call = L.call ~initializations kf vs in
            let call_e = L.mk_env ~here:sigma () in
            let call_f = L.call_pre init call sigma in
            let vcs = List.fold_left
@@ -1125,13 +1129,13 @@ struct
          let outcome = Warning.catch
              ~severe:true
              ~fallback:"Considering non terminating callee"
-             (List.map (C.exp sigma)) args in
+             (call_args sigma) args in
          match outcome with
          | Warning.Failed warn2 ->
            let warn = W.union warn warn2 in
            let vcs = prove_terminates ~warn p_false wp.vcs in
            { wp with vcs = vcs }
-         | Warning.Result(warn2, args) ->
+         | Warning.Result(warn2, (args,initializations)) ->
            let warn = W.union warn warn2 in
            let compile_callee p =
              if Logic_utils.is_same_predicate Logic_const.pfalse p then
@@ -1141,7 +1145,7 @@ struct
                Lang.F.p_false
              else
                let init = L.mem_at env Clabels.init in
-               let call = L.call (Option.get kf) args in
+               let call = L.call ~initializations (Option.get kf) args in
                let call_e = L.mk_env ~here:sigma () in
                let call_f = L.call_pre init call sigma in
                L.in_frame call_f (L.pred `Positive call_e) callee_t
@@ -1188,13 +1192,13 @@ struct
          let outcome = Warning.catch
              ~severe:true
              ~fallback:"Considering non decreasing call"
-             (List.map (C.exp sigma)) args in
+             (call_args sigma) args in
          match outcome with
          | Warning.Failed warn2 ->
            let warn = W.union warn warn2 in
            let vcs = prove_decreases ~warn p_false wp.vcs in
            { wp with vcs = vcs }
-         | Warning.Result(warn2, args) ->
+         | Warning.Result(warn2, (args,initializations)) ->
            let warn = W.union warn warn2 in
            let compile_decreases (caller_d, callee_d) =
              let pp_opt_kf =
@@ -1214,7 +1218,7 @@ struct
                  (Pretty_utils.pp_opt ~none Cil_printer.pp_logic_info) r'
              | (caller_d, rel), Some (callee_d,_ ) ->
                let init = L.mem_at env Clabels.init in
-               let call = L.call (Option.get kf) args in
+               let call = L.call ~initializations (Option.get kf) args in
                let call_e = L.mk_env ~here:sigma () in
                let call_f = L.call_pre init call sigma in
                let rel caller callee = match rel with
@@ -1272,10 +1276,10 @@ struct
     | WritesAny -> None
     | Writes froms ->
       let dummy = Sigma.create () in
-      let vs = List.map (C.exp dummy) es in
+      let vs, initializations = call_args dummy es in
       let env = L.move_at env0 dummy in
       let init = L.mem_at env0 Clabels.init in
-      let frame = L.call_pre init (L.call kf vs) dummy in
+      let frame = L.call_pre init (L.call ~initializations kf vs) dummy in
       let cc_froms = L.assigned_of_froms env in
       Some (A.domain (L.in_frame frame cc_froms froms))
 
@@ -1294,8 +1298,8 @@ struct
     (* Pre-State *)
     (* Passive: joined later by call_proper *)
     let sigma_pre, _, _ = Sigma.merge seq_post.pre seq_exit.pre in
-    let formals = List.map (C.exp sigma_pre) es in
-    let call = L.call kf formals in
+    let formals, initializations = call_args sigma_pre es in
+    let call = L.call ~initializations kf formals in
     let result = match lvr with
       | None -> None
       | Some lv ->
@@ -1368,7 +1372,14 @@ struct
         let re = L.in_frame call.frame_post L.result () in
         let te = L.in_frame call.frame_post L.return () in
         let value = C.result call.sigma_pre tr re in
-        [ C.equal_typ tr vr (C.cast tr te (Val value)) ]
+        let init = match obj with
+          | Ctypes.C_int _ | Ctypes.C_float _ | Ctypes.C_pointer _ ->
+            M.stored_init call.seq_result obj loc (Cvalues.initialized_obj obj)
+          (* Returning an aggregate does not initialize all of its fields. *)
+          | Ctypes.C_comp _ | Ctypes.C_array _ -> []
+        in
+        C.equal_typ tr vr (C.cast tr te (Val value)) ::
+        List.map Cvalues.equation init
       in
       Warning.handle ~handler ~severe:false ~fallback:"Hide \\result" compile ()
 

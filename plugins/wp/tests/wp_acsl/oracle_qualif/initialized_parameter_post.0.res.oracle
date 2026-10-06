@@ -1,0 +1,34 @@
+# frama-c -wp -wp-rte -wp-model 'Typed (Nocast)' -wp-timeout 3 [...]
+[kernel] Parsing initialized_parameter_post.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function initialize_copy
+[rte:annot] annotating function original_unchanged
+[wp] [Valid] Goal initialize_copy_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal initialize_copy_terminates (Cfg) (Trivial)
+[wp] initialized_parameter_post.c:12: Warning: 
+  Initialization of parameter value outside call pre-state
+[wp] initialized_parameter_post.c:13: Warning: 
+  Initialization of parameter value outside call pre-state
+[wp] 10 goals scheduled
+[wp] [Valid] typed_nocast_initialize_copy_ensures (Qed)
+[wp] [Valid] typed_nocast_initialize_copy_ensures_2 (Qed)
+[wp] [Valid] typed_nocast_initialize_copy_assigns (Qed)
+[wp] [Valid] typed_nocast_original_unchanged_terminates (Qed)
+[wp] [Valid] typed_nocast_original_unchanged_exits (Qed) (Stronger, 2 warnings)
+[wp] [Unsuccess] typed_nocast_original_unchanged_check_invalid_original_second (CVC5) (Cached) (Stronger, 2 warnings)
+[wp] [Valid] typed_nocast_original_unchanged_assigns_normal_part1 (Qed) (Stronger, 2 warnings)
+[wp] [Valid] typed_nocast_original_unchanged_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_original_unchanged_assigns_exit_part1 (Qed) (Stronger, 2 warnings)
+[wp] [Valid] typed_nocast_original_unchanged_assigns_exit_part2 (Qed)
+[wp] Proved goals:   11 / 12
+  Terminating:     1
+  Unreachable:     1
+  Qed:             9
+  Unsuccess:       1
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  initialize_copy           5        -        5       100%
+  original_unchanged        6        -        7      85.7%
+------------------------------------------------------------

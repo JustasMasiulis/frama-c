@@ -98,6 +98,8 @@ val constant_term : Cil_types.term -> term
 val always_initialized: varinfo -> bool
 val initialized_obj: c_object -> term
 val uninitialized_obj: c_object -> term
+val initialized_value: c_object -> term -> pred
+(** Test an initialization value field by field, and within array bounds. *)
 
 val bytes_length_of_opaque_comp: compinfo -> term
 

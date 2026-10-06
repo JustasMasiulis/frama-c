@@ -28,7 +28,7 @@ Assume {
   (* Call 'reset' *)
   Have: x = 0.
   (* Call 'load' *)
-  Have: (tmp_0 = load_0) /\ (x = load_0).
+  Have: (Init_tmp_1=true) /\ (tmp_0 = load_0) /\ (x = load_0).
   (* Return Effects *)
   Have: ((Init_tmp_0=true) -> (Init_tmp_1=true)).
   (* Return *)
@@ -60,7 +60,7 @@ Assume {
   (* Call 'reset' *)
   Have: x = 0.
   (* Call 'load' *)
-  Have: x = load_0.
+  Have: (Init_tmp_1=true) /\ (x = load_0).
   (* Return Effects *)
   Have: ((Init_tmp_0=true) -> (Init_tmp_1=true)).
 }
@@ -106,7 +106,7 @@ Assume {
   (* Call Effects *)
   Have: ((Init_z_1=true) -> (Init_z_2=true)).
   (* Call 'load' *)
-  Have: (tmp_0 = load_0) /\ (z = load_0).
+  Have: (Init_tmp_1=true) /\ (tmp_0 = load_0) /\ (z = load_0).
   (* Return Effects *)
   Have: ((Init_tmp_0=true) -> (Init_tmp_1=true)).
   (* Return *)
@@ -157,7 +157,7 @@ Assume {
   (* Call Effects *)
   Have: ((Init_z_1=true) -> (Init_z_2=true)).
   (* Call 'load' *)
-  Have: z = load_0.
+  Have: (Init_tmp_1=true) /\ (z = load_0).
   (* Return Effects *)
   Have: ((Init_tmp_0=true) -> (Init_tmp_1=true)).
 }
@@ -239,7 +239,8 @@ Assume {
   Have: (ta_y_1=true) /\ (y = 0).
   Have: (ta_y_2=true) <-> (ta_y_3=true).
   (* Call 'load' *)
-  Have: (ta_y_2=true) /\ (tmp_0 = load_0) /\ (y = load_0).
+  Have: (Init_tmp_1=true) /\ (ta_y_2=true) /\ (tmp_0 = load_0) /\
+      (y = load_0).
   (* Return Effects *)
   Have: ((Init_tmp_0=true) -> (Init_tmp_1=true)).
   (* Return *)
@@ -298,7 +299,7 @@ Assume {
   (* Call 'reset' *)
   Have: (ta_y_1=true) /\ (y = 0).
   (* Call 'load' *)
-  Have: (ta_y_2=true) /\ (y = load_0).
+  Have: (Init_tmp_1=true) /\ (ta_y_2=true) /\ (y = load_0).
   (* Return Effects *)
   Have: ((Init_tmp_0=true) -> (Init_tmp_1=true)).
 }
@@ -384,7 +385,7 @@ Assume {
   (* Call 'reset' *)
   Have: q = 0.
   (* Call 'load' *)
-  Have: (q = load_0) /\ (tmp_0 = load_0).
+  Have: (Init_tmp_1=true) /\ (q = load_0) /\ (tmp_0 = load_0).
   (* Return Effects *)
   Have: ((Init_tmp_0=true) -> (Init_tmp_1=true)).
   (* Return *)
@@ -414,7 +415,7 @@ Assume {
   (* Call 'reset' *)
   Have: q = 0.
   (* Call 'load' *)
-  Have: q = load_0.
+  Have: (Init_tmp_1=true) /\ (q = load_0).
   (* Return Effects *)
   Have: ((Init_tmp_0=true) -> (Init_tmp_1=true)).
 }
