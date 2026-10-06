@@ -1,0 +1,25 @@
+# frama-c -wp [...]
+[kernel] Parsing shift_count_domain.i (no preprocessing)
+[wp] Running WP plugin...
+[wp] [Valid] Goal nonnegative_count_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal nonnegative_count_terminates (Cfg) (Trivial)
+[wp] Warning: Missing RTE guards
+[wp] [Valid] Goal unknown_count_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal unknown_count_terminates (Cfg) (Trivial)
+[wp] 6 goals scheduled
+[wp] [Valid] typed_nonnegative_count_ensures_positive_base (Qed)
+[wp] [Valid] typed_nonnegative_count_ensures_negative_base (Qed)
+[wp] [Valid] typed_nonnegative_count_ensures_zero_base (Qed)
+[wp] [Valid] typed_nonnegative_count_assigns (Qed)
+[wp] [Unsuccess] typed_unknown_count_ensures_unconstrained_shift (Qed)
+[wp] [Valid] typed_unknown_count_assigns (Qed)
+[wp] Proved goals:    9 / 10
+  Terminating:     2
+  Unreachable:     2
+  Qed:             5
+  Unsuccess:       1
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  nonnegative_count         6        -        6       100%
+  unknown_count             3        -        4      75.0%
+------------------------------------------------------------

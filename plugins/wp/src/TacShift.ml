@@ -19,7 +19,7 @@ let select_op f =
   let rewrite_lsr e a n =
     (* from selection e='a>>n', rewrites the sequent 'Hs |- G' into:
        - Hs |- 0<=a
-       - Hs[e := a*2^n] |- G[e := a*2^n] *)
+       - Hs[e := a/2^n] |- G[e := a/2^n] *)
     let b = F.e_div a (F.e_zint Z.(one lsl n)) in
     (fun seq -> ("positive" , (fst seq , F.p_leq F.e_zero a)) ::
                 rewrite "shift" e b seq)

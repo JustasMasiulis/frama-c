@@ -1,0 +1,52 @@
+# frama-c -wp [...]
+[kernel] Parsing left_shift_comparison.i (no preprocessing)
+[wp] Running WP plugin...
+[wp] [Valid] Goal masked_base_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal masked_base_terminates (Cfg) (Trivial)
+[wp] Warning: Missing RTE guards
+[wp] [Valid] Goal nonzero_base_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal nonzero_base_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal signed_base_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal signed_base_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal signed_nonzero_base_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal signed_nonzero_base_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal zero_base_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal zero_base_terminates (Cfg) (Trivial)
+[wp] 24 goals scheduled
+[wp] [Valid] typed_zero_base_ensures_equal (Qed)
+[wp] [Valid] typed_zero_base_ensures_ordered (Qed)
+[wp] [Unsuccess] typed_zero_base_ensures_invalid_different (Qed)
+[wp] [Unsuccess] typed_zero_base_ensures_invalid_strict (Qed)
+[wp] [Valid] typed_zero_base_assigns (Qed)
+[wp] [Valid] typed_signed_base_ensures_equality (Qed)
+[wp] [Valid] typed_signed_base_ensures_equal_counts (Qed)
+[wp] [Valid] typed_signed_base_ensures_ordered_counts (Qed)
+[wp] [Valid] typed_signed_base_assigns (Qed)
+[wp] [Valid] typed_masked_base_ensures_equality (Qed)
+[wp] [Valid] typed_masked_base_ensures_order (Qed)
+[wp] [Valid] typed_masked_base_ensures_strict_order (Qed)
+[wp] [Unsuccess] typed_masked_base_ensures_invalid_different (Qed)
+[wp] [Unsuccess] typed_masked_base_ensures_invalid_strict (Qed)
+[wp] [Valid] typed_masked_base_assigns (Qed)
+[wp] [Valid] typed_nonzero_base_ensures_positive (Qed)
+[wp] [Valid] typed_nonzero_base_ensures_positive_strict (Qed)
+[wp] [Valid] typed_nonzero_base_ensures_negative (Qed)
+[wp] [Valid] typed_nonzero_base_ensures_negative_strict (Qed)
+[wp] [Valid] typed_nonzero_base_ensures_negative_equal (Qed)
+[wp] [Valid] typed_nonzero_base_assigns (Qed)
+[wp] [Valid] typed_signed_nonzero_base_ensures_equality (Qed)
+[wp] [Unsuccess] typed_signed_nonzero_base_ensures_invalid_order (Qed)
+[wp] [Valid] typed_signed_nonzero_base_assigns (Qed)
+[wp] Proved goals:   29 / 34
+  Terminating:     5
+  Unreachable:     5
+  Qed:            19
+  Unsuccess:       5
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  zero_base                 5        -        7      71.4%
+  signed_base               6        -        6       100%
+  masked_base               6        -        8      75.0%
+  nonzero_base              8        -        8       100%
+  signed_nonzero_base       4        -        5      80.0%
+------------------------------------------------------------

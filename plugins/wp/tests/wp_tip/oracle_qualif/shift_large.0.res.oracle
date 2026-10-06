@@ -1,0 +1,70 @@
+# frama-c -wp -wp-timeout 3 [...]
+[kernel] Parsing shift_large.i (no preprocessing)
+[wp] Running WP plugin...
+[wp] [Valid] Goal shift_30_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal shift_30_terminates (Cfg) (Trivial)
+[wp] Warning: Missing RTE guards
+[wp] [Valid] Goal shift_31_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal shift_31_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal shift_32_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal shift_32_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal shift_61_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal shift_61_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal shift_62_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal shift_62_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal shift_63_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal shift_63_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal shift_64_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal shift_64_terminates (Cfg) (Trivial)
+[wp] 35 goals scheduled
+[wp] [Valid] typed_shift_30_ensures_left (Tactic) (Qed)
+[wp] [Unsuccess] typed_shift_30_ensures_invalid_left (Tactic) (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_30_ensures_right (Tactic) (Qed 2/2)
+[wp] [Unsuccess] typed_shift_30_ensures_invalid_right (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_30_assigns (Qed)
+[wp] [Valid] typed_shift_31_ensures_left (Tactic) (Qed)
+[wp] [Unsuccess] typed_shift_31_ensures_invalid_left (Tactic) (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_31_ensures_right (Tactic) (Qed 2/2)
+[wp] [Unsuccess] typed_shift_31_ensures_invalid_right (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_31_assigns (Qed)
+[wp] [Valid] typed_shift_32_ensures_left (Tactic) (Qed)
+[wp] [Unsuccess] typed_shift_32_ensures_invalid_left (Tactic) (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_32_ensures_right (Tactic) (Qed 2/2)
+[wp] [Unsuccess] typed_shift_32_ensures_invalid_right (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_32_assigns (Qed)
+[wp] [Valid] typed_shift_61_ensures_left (Tactic) (Qed)
+[wp] [Unsuccess] typed_shift_61_ensures_invalid_left (Tactic) (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_61_ensures_right (Tactic) (Qed 2/2)
+[wp] [Unsuccess] typed_shift_61_ensures_invalid_right (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_61_assigns (Qed)
+[wp] [Valid] typed_shift_62_ensures_left (Tactic) (Qed)
+[wp] [Unsuccess] typed_shift_62_ensures_invalid_left (Tactic) (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_62_ensures_right (Tactic) (Qed 2/2)
+[wp] [Unsuccess] typed_shift_62_ensures_invalid_right (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_62_assigns (Qed)
+[wp] [Valid] typed_shift_63_ensures_left (Tactic) (Qed)
+[wp] [Unsuccess] typed_shift_63_ensures_invalid_left (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_63_ensures_right (Tactic) (Qed 2/2)
+[wp] [Unsuccess] typed_shift_63_ensures_invalid_right (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_63_assigns (Qed)
+[wp] [Valid] typed_shift_64_ensures_left (Tactic) (Qed)
+[wp] [Unsuccess] typed_shift_64_ensures_invalid_left (Tactic) (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_64_ensures_right (Tactic) (Qed 2/2)
+[wp] [Unsuccess] typed_shift_64_ensures_invalid_right (Alt-Ergo) (Cached)
+[wp] [Valid] typed_shift_64_assigns (Qed)
+[wp] Proved goals:   35 / 49
+  Terminating:     7
+  Unreachable:     7
+  Qed:             7
+  Script:         14 (Tactics 20) (Qed 21/35) (Alt-Ergo) (Cached)
+  Unsuccess:      14
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  shift_30                  3        -        7      71.4%
+  shift_31                  3        -        7      71.4%
+  shift_32                  3        -        7      71.4%
+  shift_61                  3        -        7      71.4%
+  shift_62                  3        -        7      71.4%
+  shift_63                  3        -        7      71.4%
+  shift_64                  3        -        7      71.4%
+------------------------------------------------------------

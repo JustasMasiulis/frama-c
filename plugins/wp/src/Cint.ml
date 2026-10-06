@@ -688,7 +688,7 @@ let smp_eq_with_lsl_cst a0 b0 =
       e_eq e (e_zint (Z.shift_right_z b1 a2))
   with Not_found -> (* looks at the fistt arg of a0 *)
     let a1,e= match_integer_arg1 es in
-    if is_negative ~strict:true e then raise Not_found ;
+    if not (is_positive ~strict:false e) then raise Not_found ;
     (* [PB] can be generalized to any term for a1 *)
     if Z.leq Z.zero a1 && Z.lt b1 a1 then
       (* e>=0 && 0<=a1 && b1<a1 ==> ( (a1<<e)==b1 <==> false ) *)
@@ -707,17 +707,15 @@ let smp_cmp_with_lsl cmp a0 b0 =
     cmp a e_zero (* p>=0 ==> ( ((a<<p) cmp 0) <==> (a cmp 0) ) *)
   else
     let a,p = match_fun !@f_lsl a0 |> match_positive_or_null_arg2 in
-    let sign_a = Sign.get a in
     let b,q = match_fun !@f_lsl b0 |> match_positive_or_null_arg2 in
     if p == q then
       (* p>=0 && q>=0 && p==q ==> ( ((a<<p)cmp(b<<q))<==>(a cmp b) ) *)
       cmp a b
-    else if a == b && not sign_a.Sign_val.zero &&
-            (cmp==e_eq || sign_a.Sign_val.pos)
-    then
-      (* p>=0 && q>=0 && a==b && a != 0 ==> ( ((a<<p)== (b<<q))<==>(p ==  q) ) *)
-      (* p>=0 && q>=0 && a==b && a > 0  ==> ( ((a<<p)cmp(b<<q))<==>(p cmp q) ) *)
-      cmp p q
+    else if a == b && (cmp==e_eq || is_positive ~strict:false a) then
+      (* p>=0 && q>=0 && a==b         ==> ( ((a<<p)== (b<<q))<==>(a==0 || p==q) ) *)
+      (* p>=0 && q>=0 && a==b && a>=0 ==> ( ((a<<p)<= (b<<q))<==>(a==0 || p<=q) ) *)
+      (* Ordering needs a nonnegative base: a nonzero base may still be negative. *)
+      e_or [ e_eq a e_zero ; cmp p q ]
     else if a == b && is_negative ~strict:true a then
       (* p>=0 && q>=0 && a==b && a<0  ==> ( ((a<<p)cmp(b<<q))<==>(q cmp p) ) *)
       cmp q p

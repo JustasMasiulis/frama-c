@@ -213,7 +213,7 @@ Assume Lemmas: 'lxor_com' 'lxor_assoc' 'lor_stb' 'lor_neu' 'lor_com'
   'band_uint8' 'bor_uint8' 'blsr_sint8' 'band_sint8' 'bor_sint8' 'bxor_sint8'
   'bnot_sint8'
 Assume { Have: 0 <= a. Have: a <= 1. }
-Prove: lsl(a, 1) != a.
+Prove: a != 0.
 
 ------------------------------------------------------------
 

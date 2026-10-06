@@ -1,0 +1,29 @@
+# frama-c -wp -wp-timeout 3 [...]
+[kernel] Parsing bitwise_large.i (no preprocessing)
+[wp] Running WP plugin...
+[wp] [Valid] Goal different_bit_62_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal different_bit_62_terminates (Cfg) (Trivial)
+[wp] Warning: Missing RTE guards
+[wp] [Valid] Goal different_bit_63_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal different_bit_63_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal equal_bits_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal equal_bits_terminates (Cfg) (Trivial)
+[wp] 6 goals scheduled
+[wp] [Valid] typed_equal_bits_assigns (Qed)
+[wp] [Unsuccess] typed_different_bit_62_ensures_invalid_bit_62 (Alt-Ergo) (Cached)
+[wp] [Valid] typed_different_bit_62_assigns (Qed)
+[wp] [Unsuccess] typed_different_bit_63_ensures_invalid_bit_63 (Alt-Ergo) (Cached)
+[wp] [Valid] typed_different_bit_63_assigns (Qed)
+[wp] [Valid] typed_equal_bits_ensures_same_bits (Tactic) (Qed 1/2) (Alt-Ergo 1/2) (Cached)
+[wp] Proved goals:   10 / 12
+  Terminating:     3
+  Unreachable:     3
+  Qed:             3
+  Script:          1 (Tactic) (Qed 1/4) (Alt-Ergo 1/4) (Cached)
+  Unsuccess:       2
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  equal_bits                3        -        4       100%
+  different_bit_62          3        -        4      75.0%
+  different_bit_63          3        -        4      75.0%
+------------------------------------------------------------
