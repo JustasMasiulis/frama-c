@@ -35,6 +35,7 @@ Plugin WP <next-release>
 * WP          [2026-10-15] Dispatch equality builtins with their recognized operand first
 - WP          [2026-10-15] Simplify signed bitmask order and power-of-two remainders
 * WP          [2026-10-15] Preserve quantified value facts when filtering initialization
+* WP          [2026-10-15] Use byte storage and initialization for Booleans in the Bytes model
 
 ###############################################################################
 Plugin WP 34.0 (Selenium)

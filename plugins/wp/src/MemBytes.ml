@@ -51,8 +51,13 @@ struct
 
   (* read/write *)
 
-  let readi = Ctypes.i_memo (fd_membytes "read_%a" Ctypes.pp_int)
-  let writei = Ctypes.i_memo (fd_membytes "write_%a" Ctypes.pp_int)
+  (* _Bool has one value bit, but occupies a whole byte in memory. Reuse
+     the byte codec; C assignments already convert stored values to 0 or 1. *)
+  let storage_int = function CBool -> UInt8 | i -> i
+  let readi =
+    Ctypes.i_memo (fun i -> fd_membytes "read_%a" Ctypes.pp_int (storage_int i))
+  let writei =
+    Ctypes.i_memo (fun i -> fd_membytes "write_%a" Ctypes.pp_int (storage_int i))
 
   let read m i a = e_fun !@(readi i) [ m ; a ]
   let write m i a v = e_fun !@(writei i) [ m ; a ; v ]
@@ -512,8 +517,11 @@ let load_pointer_raw memory _ty loc =
 let load_pointer sigma _ty loc =
   MemAddr.addr_of_int @@ load_int sigma (Ctypes.c_ptr ()) loc
 
+(* Initialization covers whole bytes, as storage does (cf. _Bool). *)
+let storage_bits obj = 8 * sizeof_object obj
+
 let load_init_atom sigma obj loc =
-  WBytes.read_init (Sigma.value sigma m_init) (bits_sizeof_object obj) loc
+  WBytes.read_init (Sigma.value sigma m_init) (storage_bits obj) loc
 
 let store_int sigma i p v = m_mem, WBytes.write (Sigma.value sigma m_mem) i p v
 
@@ -524,7 +532,7 @@ let store_pointer sigma _kind addr v =
   store_int sigma (Ctypes.c_ptr ()) addr @@ MemAddr.int_of_addr v
 
 let store_init_atom sigma obj loc v =
-  m_init, WBytes.write_init (Sigma.value sigma m_init) (bits_sizeof_object obj) loc v
+  m_init, WBytes.write_init (Sigma.value sigma m_init) (storage_bits obj) loc v
 
 module LOADER =
 struct

@@ -1,0 +1,1065 @@
+# frama-c -wp -wp-rte -wp-model 'Bytes' [...]
+[kernel] Parsing boolean_storage.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function convert_bool
+[rte:annot] annotating function copy_bool_pair
+[rte:annot] annotating function copy_partial_bool_pair
+[rte:annot] annotating function incorrect_bool_value
+[rte:annot] annotating function initialize_bool
+[rte:annot] annotating function initialize_one_bool
+[rte:annot] annotating function initialize_through_byte
+[rte:annot] annotating function neighboring_bool
+[rte:annot] annotating function neighboring_byte_uninitialized
+[rte:annot] annotating function read_bool
+[rte:annot] annotating function uninitialized_bool
+[rte:annot] annotating function wrong_bool_destination
+[wp] [Valid] Goal convert_bool_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal convert_bool_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal copy_bool_pair_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal copy_bool_pair_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal copy_partial_bool_pair_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal copy_partial_bool_pair_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal incorrect_bool_value_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal incorrect_bool_value_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal initialize_bool_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal initialize_bool_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal initialize_one_bool_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal initialize_one_bool_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal initialize_through_byte_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal initialize_through_byte_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal neighboring_bool_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal neighboring_bool_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal neighboring_byte_uninitialized_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal neighboring_byte_uninitialized_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal read_bool_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal read_bool_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal uninitialized_bool_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal uninitialized_bool_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal wrong_bool_destination_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal wrong_bool_destination_terminates (Cfg) (Trivial)
+[wp] 61 goals scheduled
+[wp] [Passed] (Unsuccess) bytes_read_bool_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_read_bool_ensures (Qed)
+[wp] [Valid] bytes_read_bool_assert_rte_bool_value (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_read_bool_assert_rte_initialization (Qed)
+[wp] [Valid] bytes_read_bool_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_read_bool_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_initialize_bool_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Valid] bytes_initialize_bool_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_bool_ensures_2 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_bool_ensures_3 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_bool_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_initialize_bool_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_convert_bool_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Valid] bytes_convert_bool_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_convert_bool_ensures_2 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_convert_bool_ensures_3 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_convert_bool_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_convert_bool_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_neighboring_bool_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_neighboring_bool_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_neighboring_bool_ensures_2 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_neighboring_bool_assert_rte_mem_access (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_neighboring_bool_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_initialize_one_bool_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Valid] bytes_initialize_one_bool_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_one_bool_ensures_2 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_one_bool_assert_rte_mem_access (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_one_bool_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_initialize_through_byte_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_through_byte_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_through_byte_ensures_2 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_through_byte_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_initialize_through_byte_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_copy_bool_pair_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_copy_bool_pair_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_copy_bool_pair_ensures_2 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_copy_bool_pair_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_copy_bool_pair_assert_rte_mem_access_2 (Qed)
+[wp] [Valid] bytes_copy_bool_pair_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_copy_partial_bool_pair_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_copy_partial_bool_pair_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_copy_partial_bool_pair_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_copy_partial_bool_pair_assert_rte_mem_access_2 (Qed)
+[wp] [Valid] bytes_copy_partial_bool_pair_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_uninitialized_bool_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Valid] bytes_uninitialized_bool_assert_rte_bool_value (Alt-Ergo) (Cached)
+[wp] [Unsuccess] bytes_uninitialized_bool_assert_rte_initialization (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_uninitialized_bool_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_uninitialized_bool_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_incorrect_bool_value_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Unsuccess] bytes_incorrect_bool_value_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_incorrect_bool_value_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_incorrect_bool_value_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_wrong_bool_destination_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Unsuccess] bytes_wrong_bool_destination_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_wrong_bool_destination_assert_rte_mem_access (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_wrong_bool_destination_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_neighboring_byte_uninitialized_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Unsuccess] bytes_neighboring_byte_uninitialized_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_neighboring_byte_uninitialized_assert_rte_mem_access (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_neighboring_byte_uninitialized_assigns (Qed)
+[wp] Proved goals:   81 / 85
+  Terminating:    12
+  Unreachable:    12
+  Qed:            24
+  Alt-Ergo:       26
+  Z3:              7
+  Unsuccess:       4
+  Smoke Tests:    12 / 12
+------------------------------------------------------------
+  Function convert_bool
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'convert_bool':
+Assume {
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, value_0, 1).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("boolean_storage.c", line 40) in 'convert_bool':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 43) in 'convert_bool':
+Assume {
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ linked(alloc_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, value_0, 1).
+}
+Prove: read_init8(write_init8(init_0, value_0, true), value_0).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 44) in 'convert_bool':
+Let m = write_uint8(mem_0, value_0, if (input_0 = 0) then 0 else 1).
+Let x = read_uint8(m, value_0).
+Assume {
+  Type: is_sint32(input_0) /\ bytes(mem_0) /\ bytes(m) /\ is_bool(x).
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, value_0, 1).
+}
+Prove: (x != 0) <-> (input_0 != 0).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 45) in 'convert_bool':
+Let m = write_uint8(mem_0, value_0, if (input_0 = 0) then 0 else 1).
+Let x = read_uint8(m, value_0).
+Assume {
+  Type: is_sint32(input_0) /\ bytes(mem_0) /\ bytes(m) /\ is_bool(x).
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, value_0, 1).
+}
+Prove: (x != 0) <-> (input_0 != 0).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("boolean_storage.c", line 41) in 'convert_bool':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 48):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("boolean_storage.c", line 42) in 'convert_bool':
+Effect at line 48
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function copy_bool_pair
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'copy_bool_pair':
+Assume {
+  (* Heap *)
+  Type: (region(destination_0.base) <= 0) /\ (region(source_0.base) <= 0) /\
+      linked(alloc_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, destination_0, 2) /\
+      valid_rd(alloc_0, source_0, 2) /\
+      read_init8(init_0, shiftfield_F1_bool_pair_first(source_0)) /\
+      read_init8(init_0, shiftfield_F1_bool_pair_second(source_0)).
+  (* Pre-condition *)
+  Have: separated(destination_0, 2, source_0, 2).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("boolean_storage.c", line 96) in 'copy_bool_pair':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 99) in 'copy_bool_pair':
+Let m = memcpy(init_0, destination_0, init_0, source_0, 2).
+Let m_1 = memcpy(mem_0, destination_0, mem_0, source_0, 2).
+Assume {
+  Type: bytes(mem_0) /\ bytes(m_1) /\
+      is_bool(read_uint8(m_1, shiftfield_F1_bool_pair_first(destination_0))) /\
+      is_bool(read_uint8(m_1, shiftfield_F1_bool_pair_first(source_0))) /\
+      is_bool(read_uint8(m_1, shiftfield_F1_bool_pair_second(destination_0))) /\
+      is_bool(read_uint8(m_1, shiftfield_F1_bool_pair_second(source_0))).
+  (* Heap *)
+  Type: (region(destination_0.base) <= 0) /\ (region(source_0.base) <= 0) /\
+      framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: IsInit_S1_bool_pair(source_0, init_0) /\
+      valid_rw(alloc_0, destination_0, 2) /\ valid_rd(alloc_0, source_0, 2).
+  (* Pre-condition *)
+  Have: separated(destination_0, 2, source_0, 2).
+  Have: (Load_Init_S1_bool_pair(destination_0, m) =
+         Load_Init_S1_bool_pair(source_0, init_0)) /\
+      (Load_S1_bool_pair(destination_0, m_1) =
+       Load_S1_bool_pair(source_0, mem_0)).
+}
+Prove: IsInit_S1_bool_pair(destination_0, m).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 100) in 'copy_bool_pair':
+Let m = memcpy(mem_0, destination_0, mem_0, source_0, 2).
+Let a = shiftfield_F1_bool_pair_first(source_0).
+Let a_1 = shiftfield_F1_bool_pair_second(source_0).
+Let x = read_uint8(m, shiftfield_F1_bool_pair_first(destination_0)).
+Let x_1 = read_uint8(m, a).
+Let x_2 = read_uint8(m, shiftfield_F1_bool_pair_second(destination_0)).
+Let x_3 = read_uint8(m, a_1).
+Assume {
+  Type: bytes(mem_0) /\ bytes(m) /\ is_bool(x) /\ is_bool(x_1) /\
+      is_bool(x_2) /\ is_bool(x_3).
+  (* Heap *)
+  Type: (region(destination_0.base) <= 0) /\ (region(source_0.base) <= 0) /\
+      framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, destination_0, 2) /\
+      valid_rd(alloc_0, source_0, 2) /\ read_init8(init_0, a) /\
+      read_init8(init_0, a_1).
+  (* Pre-condition *)
+  Have: separated(destination_0, 2, source_0, 2).
+  Have: Load_S1_bool_pair(destination_0, m) =
+      Load_S1_bool_pair(source_0, mem_0).
+}
+Prove: (x_1 = x) /\ (x_3 = x_2).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("boolean_storage.c", line 97) in 'copy_bool_pair':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 103):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 103):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("boolean_storage.c", line 98) in 'copy_bool_pair':
+Effect at line 103
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function copy_partial_bool_pair
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'copy_partial_bool_pair':
+Assume {
+  (* Heap *)
+  Type: (region(destination_0.base) <= 0) /\ (region(source_0.base) <= 0) /\
+      linked(alloc_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, destination_0, 2) /\
+      valid_rd(alloc_0, source_0, 2).
+  (* Pre-condition *)
+  Have: read_init8(init_0, shiftfield_F1_bool_pair_first(source_0)).
+  (* Pre-condition *)
+  Have: separated(destination_0, 2, source_0, 2).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("boolean_storage.c", line 110) in 'copy_partial_bool_pair':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 113) in 'copy_partial_bool_pair':
+Let m = memcpy(init_0, destination_0, init_0, source_0, 2).
+Let m_1 = memcpy(mem_0, destination_0, mem_0, source_0, 2).
+Assume {
+  Type: bytes(mem_0) /\ bytes(m_1).
+  (* Heap *)
+  Type: (region(destination_0.base) <= 0) /\ (region(source_0.base) <= 0) /\
+      framed(mem_0) /\ linked(alloc_0) /\ sconst(mem_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, destination_0, 2) /\
+      valid_rd(alloc_0, source_0, 2).
+  (* Pre-condition *)
+  Have: read_init8(init_0, shiftfield_F1_bool_pair_first(source_0)) /\
+      (!read_init8(init_0, shiftfield_F1_bool_pair_second(source_0))).
+  (* Pre-condition *)
+  Have: separated(destination_0, 2, source_0, 2).
+  Have: (Load_Init_S1_bool_pair(destination_0, m) =
+         Load_Init_S1_bool_pair(source_0, init_0)) /\
+      (Load_S1_bool_pair(destination_0, m_1) =
+       Load_S1_bool_pair(source_0, mem_0)).
+}
+Prove: read_init8(m, shiftfield_F1_bool_pair_first(destination_0)) /\
+    (!read_init8(m, shiftfield_F1_bool_pair_second(destination_0))).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("boolean_storage.c", line 111) in 'copy_partial_bool_pair':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 116):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 116):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("boolean_storage.c", line 112) in 'copy_partial_bool_pair':
+Effect at line 116
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function incorrect_bool_value
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'incorrect_bool_value':
+Assume {
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, value_0, 1).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("boolean_storage.c", line 133) in 'incorrect_bool_value':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 136) in 'incorrect_bool_value':
+Let m = write_uint8(mem_0, value_0, 1).
+Let x = read_uint8(m, value_0).
+Assume {
+  Type: bytes(mem_0) /\ bytes(m) /\ is_bool(x).
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, value_0, 1).
+}
+Prove: x = 0.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("boolean_storage.c", line 134) in 'incorrect_bool_value':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 139):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("boolean_storage.c", line 135) in 'incorrect_bool_value':
+Effect at line 139
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function initialize_bool
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'initialize_bool':
+Assume {
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, value_0, 1).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("boolean_storage.c", line 27) in 'initialize_bool':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 30) in 'initialize_bool':
+Let m = write_uint8(mem_0, value_0, 0).
+Let x = read_uint8(m, value_0).
+Assume {
+  Type: bytes(mem_0) /\ bytes(m) /\ is_bool(x).
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, value_0, 1).
+}
+Prove: (x = 0) /\ read_init8(write_init8(init_0, value_0, true), value_0).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 31) in 'initialize_bool':
+Assume {
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ linked(alloc_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, value_0, 1).
+}
+Prove: read_init8(write_init8(init_0, value_0, true), value_0).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 32) in 'initialize_bool':
+Let m = write_uint8(mem_0, value_0, 0).
+Let x = read_uint8(m, value_0).
+Assume {
+  Type: bytes(mem_0) /\ bytes(m) /\ is_bool(x).
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, value_0, 1).
+}
+Prove: x = 0.
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("boolean_storage.c", line 28) in 'initialize_bool':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 35):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("boolean_storage.c", line 29) in 'initialize_bool':
+Effect at line 35
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function initialize_one_bool
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'initialize_one_bool':
+Assume {
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, shift_bool(values_0, 0), 2).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("boolean_storage.c", line 65) in 'initialize_one_bool':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 68) in 'initialize_one_bool':
+Let a = shift_bool(values_0, 0).
+Assume {
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ linked(alloc_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a, 2).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a, 1).
+}
+Prove: read_init8(write_init8(init_0, a, true), values_0).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 69) in 'initialize_one_bool':
+Let a = shift_bool(values_0, 0).
+Let a_1 = shift_bool(values_0, 1).
+Assume {
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ linked(alloc_0) /\ scinit(init_0).
+  (* Goal *)
+  When: read_init8(write_init8(init_0, a, true), a_1).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a, 2).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a, 1).
+}
+Prove: read_init8(init_0, a_1).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("boolean_storage.c", line 66) in 'initialize_one_bool':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 72):
+Let a = shift_bool(values_0, 0).
+Assume {
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a, 2).
+}
+Prove: valid_rw(alloc_0, a, 1).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("boolean_storage.c", line 67) in 'initialize_one_bool':
+Effect at line 72
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function initialize_through_byte
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'initialize_through_byte':
+Assume {
+  Type: is_uint8(input_0).
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, value_0, 1).
+  (* Pre-condition *)
+  Have: input_0 <= 1.
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("boolean_storage.c", line 78) in 'initialize_through_byte':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 81) in 'initialize_through_byte':
+Assume {
+  Type: is_uint8(input_0).
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ linked(alloc_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, value_0, 1).
+  (* Pre-condition *)
+  Have: input_0 <= 1.
+}
+Prove: read_init8(write_init8(init_0, value_0, true), value_0).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 82) in 'initialize_through_byte':
+Let m = write_uint8(mem_0, value_0, input_0).
+Let x = read_uint8(m, value_0).
+Assume {
+  Type: is_uint8(input_0) /\ bytes(mem_0) /\ bytes(m) /\ is_bool(x).
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, value_0, 1).
+  (* Pre-condition *)
+  Have: input_0 <= 1.
+}
+Prove: x = input_0.
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("boolean_storage.c", line 79) in 'initialize_through_byte':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 85):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("boolean_storage.c", line 80) in 'initialize_through_byte':
+Effect at line 85
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function neighboring_bool
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'neighboring_bool':
+Assume {
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ linked(alloc_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, shift_bool(values_0, 0), 2) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 1) ->
+       read_init8(init_0, shift_bool(values_0, i))))).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("boolean_storage.c", line 53) in 'neighboring_bool':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 56) in 'neighboring_bool':
+Let a = shift_bool(values_0, 0).
+Assume {
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ linked(alloc_0) /\ scinit(init_0).
+  (* Goal *)
+  When: (0 <= i) /\ (i <= 1).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a, 2) /\
+      (forall i_1 : Z. ((0 <= i_1) -> ((i_1 <= 1) ->
+       read_init8(init_0, shift_bool(values_0, i_1))))).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a, 1).
+}
+Prove: read_init8(write_init8(init_0, a, true), shift_bool(values_0, i)).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 57) in 'neighboring_bool':
+Let a = shift_bool(values_0, 0).
+Let a_1 = shift_bool(values_0, 1).
+Let x = read_uint8(mem_0, a_1).
+Let m = write_uint8(mem_0, a, 1).
+Let x_1 = read_uint8(m, a).
+Let x_2 = read_uint8(m, a_1).
+Assume {
+  Type: bytes(mem_0) /\ is_bool(x) /\ bytes(m) /\ is_bool(x_1) /\
+      is_bool(x_2).
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a, 2) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 1) ->
+       read_init8(init_0, shift_bool(values_0, i))))).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a, 1).
+}
+Prove: (x_1 != 0) /\ (x_2 = x).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("boolean_storage.c", line 54) in 'neighboring_bool':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 60):
+Let a = shift_bool(values_0, 0).
+Assume {
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ linked(alloc_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, a, 2) /\
+      (forall i : Z. ((0 <= i) -> ((i <= 1) ->
+       read_init8(init_0, shift_bool(values_0, i))))).
+}
+Prove: valid_rw(alloc_0, a, 1).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("boolean_storage.c", line 55) in 'neighboring_bool':
+Effect at line 60
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function neighboring_byte_uninitialized
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'neighboring_byte_uninitialized':
+Assume {
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, values_0, 1).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("boolean_storage.c", line 155) in 'neighboring_byte_uninitialized':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 158) in 'neighboring_byte_uninitialized':
+Let a = shift_bool(values_0, 0).
+Assume {
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ linked(alloc_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, values_0, 1).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a, 1).
+}
+Prove: read_init8(write_init8(init_0, a, true), shift_uint8(values_0, 1)).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("boolean_storage.c", line 156) in 'neighboring_byte_uninitialized':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 161):
+Assume {
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, values_0, 1).
+}
+Prove: valid_rw(alloc_0, shift_bool(values_0, 0), 1).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("boolean_storage.c", line 157) in 'neighboring_byte_uninitialized':
+Effect at line 161
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function read_bool
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'read_bool':
+Assume {
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ linked(alloc_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: read_init8(init_0, value_0) /\ valid_rd(alloc_0, value_0, 1).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("boolean_storage.c", line 16) in 'read_bool':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 19) in 'read_bool':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("boolean_storage.c", line 17) in 'read_bool':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,bool_value' ("boolean_storage.c", line 22):
+Let x = read_uint8(mem_0, value_0).
+Assume {
+  Type: bytes(mem_0) /\ is_bool(x).
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: read_init8(init_0, value_0) /\ valid_rd(alloc_0, value_0, 1).
+}
+Prove: (x = 0) \/ (x = 1).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,initialization' ("boolean_storage.c", line 22):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 22):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'read_bool':
+Effect at line 22
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function uninitialized_bool
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'uninitialized_bool':
+Assume {
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, value_0, 1).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("boolean_storage.c", line 123) in 'uninitialized_bool':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("boolean_storage.c", line 124) in 'uninitialized_bool':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,bool_value' ("boolean_storage.c", line 128):
+Let x = read_uint8(mem_0, value_0).
+Assume {
+  Type: bytes(mem_0) /\ is_bool(x).
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, value_0, 1).
+}
+Prove: (x = 0) \/ (x = 1).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,initialization' ("boolean_storage.c", line 128):
+Let x = read_uint8(mem_0, value_0).
+Assume {
+  Type: bytes(mem_0) /\ is_bool(x).
+  (* Heap *)
+  Type: (region(value_0.base) <= 0) /\ framed(mem_0) /\ linked(alloc_0) /\
+      sconst(mem_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rd(alloc_0, value_0, 1).
+  (* Assertion 'rte,bool_value' *)
+  Have: (x = 0) \/ (x = 1).
+}
+Prove: read_init8(init_0, value_0).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 128):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'uninitialized_bool':
+Effect at line 128
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function wrong_bool_destination
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'wrong_bool_destination':
+Assume {
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, shift_bool(values_0, 0), 2).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("boolean_storage.c", line 144) in 'wrong_bool_destination':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("boolean_storage.c", line 147) in 'wrong_bool_destination':
+Let a = shift_bool(values_0, 1).
+Assume {
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ linked(alloc_0) /\ scinit(init_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, shift_bool(values_0, 0), 2).
+  (* Assertion 'rte,mem_access' *)
+  Have: valid_rw(alloc_0, a, 1).
+}
+Prove: read_init8(write_init8(init_0, a, true), values_0).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("boolean_storage.c", line 145) in 'wrong_bool_destination':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("boolean_storage.c", line 150):
+Assume {
+  (* Heap *)
+  Type: (region(values_0.base) <= 0) /\ linked(alloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(alloc_0, shift_bool(values_0, 0), 2).
+}
+Prove: valid_rw(alloc_0, shift_bool(values_0, 1), 1).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("boolean_storage.c", line 146) in 'wrong_bool_destination':
+Effect at line 150
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

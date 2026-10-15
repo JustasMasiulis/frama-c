@@ -1,0 +1,126 @@
+# frama-c -wp -wp-rte -wp-model 'Bytes' [...]
+[kernel] Parsing boolean_storage.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function convert_bool
+[rte:annot] annotating function copy_bool_pair
+[rte:annot] annotating function copy_partial_bool_pair
+[rte:annot] annotating function incorrect_bool_value
+[rte:annot] annotating function initialize_bool
+[rte:annot] annotating function initialize_one_bool
+[rte:annot] annotating function initialize_through_byte
+[rte:annot] annotating function neighboring_bool
+[rte:annot] annotating function neighboring_byte_uninitialized
+[rte:annot] annotating function read_bool
+[rte:annot] annotating function uninitialized_bool
+[rte:annot] annotating function wrong_bool_destination
+[wp] [Valid] Goal convert_bool_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal convert_bool_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal copy_bool_pair_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal copy_bool_pair_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal copy_partial_bool_pair_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal copy_partial_bool_pair_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal incorrect_bool_value_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal incorrect_bool_value_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal initialize_bool_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal initialize_bool_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal initialize_one_bool_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal initialize_one_bool_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal initialize_through_byte_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal initialize_through_byte_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal neighboring_bool_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal neighboring_bool_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal neighboring_byte_uninitialized_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal neighboring_byte_uninitialized_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal read_bool_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal read_bool_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal uninitialized_bool_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal uninitialized_bool_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal wrong_bool_destination_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal wrong_bool_destination_terminates (Cfg) (Trivial)
+[wp] 61 goals scheduled
+[wp] [Passed] (Unsuccess) bytes_read_bool_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_read_bool_ensures (Qed)
+[wp] [Valid] bytes_read_bool_assert_rte_bool_value (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_read_bool_assert_rte_initialization (Qed)
+[wp] [Valid] bytes_read_bool_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_read_bool_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_initialize_bool_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Valid] bytes_initialize_bool_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_bool_ensures_2 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_bool_ensures_3 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_bool_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_initialize_bool_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_convert_bool_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Valid] bytes_convert_bool_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_convert_bool_ensures_2 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_convert_bool_ensures_3 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_convert_bool_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_convert_bool_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_neighboring_bool_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_neighboring_bool_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_neighboring_bool_ensures_2 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_neighboring_bool_assert_rte_mem_access (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_neighboring_bool_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_initialize_one_bool_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Valid] bytes_initialize_one_bool_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_one_bool_ensures_2 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_one_bool_assert_rte_mem_access (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_one_bool_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_initialize_through_byte_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_through_byte_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_through_byte_ensures_2 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_initialize_through_byte_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_initialize_through_byte_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_copy_bool_pair_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_copy_bool_pair_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_copy_bool_pair_ensures_2 (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_copy_bool_pair_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_copy_bool_pair_assert_rte_mem_access_2 (Qed)
+[wp] [Valid] bytes_copy_bool_pair_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_copy_partial_bool_pair_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_copy_partial_bool_pair_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_copy_partial_bool_pair_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_copy_partial_bool_pair_assert_rte_mem_access_2 (Qed)
+[wp] [Valid] bytes_copy_partial_bool_pair_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_uninitialized_bool_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Valid] bytes_uninitialized_bool_assert_rte_bool_value (Alt-Ergo) (Cached)
+[wp] [Unsuccess] bytes_uninitialized_bool_assert_rte_initialization (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_uninitialized_bool_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_uninitialized_bool_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_incorrect_bool_value_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Unsuccess] bytes_incorrect_bool_value_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_incorrect_bool_value_assert_rte_mem_access (Qed)
+[wp] [Valid] bytes_incorrect_bool_value_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_wrong_bool_destination_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Unsuccess] bytes_wrong_bool_destination_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_wrong_bool_destination_assert_rte_mem_access (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_wrong_bool_destination_assigns (Qed)
+[wp] [Passed] (Unsuccess) bytes_neighboring_byte_uninitialized_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Unsuccess] bytes_neighboring_byte_uninitialized_ensures (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_neighboring_byte_uninitialized_assert_rte_mem_access (Alt-Ergo) (Cached)
+[wp] [Valid] bytes_neighboring_byte_uninitialized_assigns (Qed)
+[wp] Proved goals:   81 / 85
+  Terminating:    12
+  Unreachable:    12
+  Qed:            24
+  Alt-Ergo:       26
+  Z3:              7
+  Unsuccess:       4
+  Smoke Tests:    12 / 12
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  read_bool                 6        2        8       100%
+  initialize_bool           4        4        8       100%
+  convert_bool              4        4        8       100%
+  neighboring_bool          3        4        7       100%
+  initialize_one_bool       3        4        7       100%
+  initialize_through_byte   4        3        7       100%
+  copy_bool_pair            5        3        8       100%
+  copy_partial_bool_pair    5        2        7       100%
+  uninitialized_bool        4        2        7      85.7%
+  incorrect_bool_value      4        1        6      83.3%
+  wrong_bool_destination    3        2        6      83.3%
+  neighboring_byte_uninitialized   3   2      6      83.3%
+------------------------------------------------------------
