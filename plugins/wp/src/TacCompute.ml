@@ -13,13 +13,13 @@ open Tactical
 (* --- Compute Term                                                       --- *)
 (* -------------------------------------------------------------------------- *)
 
-exception Split of F.term * F.term * F.term
+exception Split of F.term * F.term * F.term * F.term
 exception Unfold of F.term * Lang.lfun * F.term
 
 let head e =
   if F.lc_closed e && not @@ F.is_primitive e then
     match F.repr e with
-    | If(c,a,b) -> raise (Split(c,a,b))
+    | If(c,a,b) -> raise (Split(e,c,a,b))
     | Fun(f,es) -> raise (Unfold(e,f,TacUnfold.unfold f es))
     | _ -> ()
 
@@ -39,7 +39,7 @@ let process (fd : Tactical.feedback) ?at e =
     done ;
     Not_applicable
   with
-  | Split(a,b,c) ->
+  | Split(e,c,a,b) ->
     let p = F.p_bool c in
     let q = F.p_not p in
     fd#set_title "Compute (split)" ;
