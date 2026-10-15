@@ -366,6 +366,9 @@ let is_type (lt : logic_type) (t : Lang.F.tau) =
   | LTinteger , Int
   | LTboolean , (Bool | Prop)
     -> true
+  | LTpointer _, _ ->
+    (* The memory model erases the C pointee type. *)
+    Lang.F.Tau.equal t (Lang.t_addr ())
   | _ -> false
 
 let rec pmatch env (p : pattern) e =
