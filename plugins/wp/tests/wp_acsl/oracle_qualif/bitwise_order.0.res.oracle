@@ -1,0 +1,111 @@
+# frama-c -wp -wp-rte -wp-model 'Typed (Nocast)' -warn-unsigned-overflow -warn-unsigned-downcast [...]
+[kernel] Parsing bitwise_order.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function mask_clear_identity
+[rte:annot] annotating function mask_clear_two_wrong
+[rte:annot] annotating function mask_integer_identity
+[rte:annot] annotating function mask_nary_wrong
+[rte:annot] annotating function mask_native32
+[rte:annot] annotating function mask_native64
+[rte:annot] annotating function mask_nonnegative
+[rte:annot] annotating function mask_progress
+[rte:annot] annotating function mask_sign_split
+[rte:annot] annotating function mask_signed_progress
+[rte:annot] annotating function mask_signed_wrong
+[rte:annot] annotating function mask_strict_wrong
+[rte:annot] annotating function mask_unsigned
+[rte:annot] annotating function mask_zero_wrong
+[wp] [Valid] Goal mask_clear_identity_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_clear_identity_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_clear_two_wrong_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_clear_two_wrong_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_integer_identity_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_integer_identity_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_nary_wrong_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_nary_wrong_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_native32_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_native32_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_native64_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_native64_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_nonnegative_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_nonnegative_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_progress_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_progress_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_sign_split_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_sign_split_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_signed_progress_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_signed_progress_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_signed_wrong_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_signed_wrong_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_strict_wrong_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_strict_wrong_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_unsigned_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_unsigned_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_zero_wrong_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_zero_wrong_terminates (Cfg) (Trivial)
+[wp] 40 goals scheduled
+[wp] [Valid] typed_nocast_mask_unsigned_ensures_upper_left (Qed)
+[wp] [Valid] typed_nocast_mask_unsigned_ensures_upper_right (Qed)
+[wp] [Valid] typed_nocast_mask_unsigned_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_nonnegative_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_nonnegative_ensures_upper_left (Qed)
+[wp] [Valid] typed_nocast_mask_nonnegative_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_progress_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_progress_ensures_progress (Qed)
+[wp] [Valid] typed_nocast_mask_progress_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_signed_progress_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_signed_progress_ensures_progress (Qed)
+[wp] [Valid] typed_nocast_mask_signed_progress_ensures_commuted_progress (Qed)
+[wp] [Valid] typed_nocast_mask_signed_progress_assigns (Qed)
+[wp] [Valid] typed_nocast_mask_clear_identity_ensures_clear_order (Qed)
+[wp] [Valid] typed_nocast_mask_clear_identity_ensures_clear_strict (Qed)
+[wp] [Valid] typed_nocast_mask_clear_identity_assigns (Qed)
+[wp] [Valid] typed_nocast_mask_integer_identity_ensures_clear_integer (Qed)
+[wp] [Valid] typed_nocast_mask_integer_identity_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_sign_split_ensures_sign_split (Qed)
+[wp] [Valid] typed_nocast_mask_sign_split_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_native64_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_native64_ensures_native_progress (Qed)
+[wp] [Unsuccess] typed_nocast_mask_native64_assert_rte_unsigned_overflow (Qed)
+[wp] [Valid] typed_nocast_mask_native64_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_native32_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_native32_ensures_native_progress (Qed)
+[wp] [Unsuccess] typed_nocast_mask_native32_assert_rte_unsigned_overflow (Qed)
+[wp] [Valid] typed_nocast_mask_native32_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_signed_wrong_ensures_invalid_signed (Qed)
+[wp] [Valid] typed_nocast_mask_signed_wrong_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_strict_wrong_ensures_invalid_strict (Qed)
+[wp] [Valid] typed_nocast_mask_strict_wrong_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_zero_wrong_ensures_invalid_zero_progress (Qed)
+[wp] [Valid] typed_nocast_mask_zero_wrong_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_nary_wrong_wp_smoke_default_requires (Qed)
+[wp] [Unsuccess] typed_nocast_mask_nary_wrong_ensures_invalid_nary_progress (Qed)
+[wp] [Valid] typed_nocast_mask_nary_wrong_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_clear_two_wrong_wp_smoke_default_requires (Qed)
+[wp] [Unsuccess] typed_nocast_mask_clear_two_wrong_ensures_invalid_clear_two (Qed)
+[wp] [Valid] typed_nocast_mask_clear_two_wrong_assigns (Qed)
+[wp] Proved goals:   60 / 68
+  Terminating:    14
+  Unreachable:    14
+  Qed:            32
+  Unsuccess:       8
+  Smoke Tests:     7 / 7
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  mask_unsigned             5        -        5       100%
+  mask_nonnegative          5        -        5       100%
+  mask_progress             5        -        5       100%
+  mask_signed_progress      6        -        6       100%
+  mask_clear_identity       5        -        5       100%
+  mask_integer_identity     4        -        4       100%
+  mask_sign_split           3        -        4      75.0%
+  mask_native64             5        -        6      83.3%
+  mask_native32             5        -        6      83.3%
+  mask_signed_wrong         3        -        4      75.0%
+  mask_strict_wrong         3        -        4      75.0%
+  mask_zero_wrong           3        -        4      75.0%
+  mask_nary_wrong           4        -        5      80.0%
+  mask_clear_two_wrong      4        -        5      80.0%
+------------------------------------------------------------

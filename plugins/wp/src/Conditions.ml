@@ -1704,6 +1704,15 @@ struct
     match F.p_expr p with
     | And ps -> p_all on_sub_nodes ps
     | If(e,a,b) -> F.p_if e (on_sub_nodes a) (on_sub_nodes b)
+    | Imply(hs,q) -> F.p_hyps hs (on_sub_nodes q)
+    | Bind((Forall | Exists),_,_) when has_init filter p ->
+      (* Filtering weakens a hypothesis. Consequents and quantified bodies
+         are positive positions; implication antecedents must stay intact.
+         Open binders with fresh variables before inspecting their bodies. *)
+      let pool = Lang.get_pool () in
+      let ctx,body = F.e_open ~pool ~lambda:false (F.e_prop p) in
+      let body = on_sub_nodes (F.p_bool body) in
+      F.p_bool (F.e_close ctx (F.e_prop body))
     | Fun(f,es) when has_init filter p ->
       (* A predicate may contain both initialization and value facts.
          Unfold one definition to expose its conjunctions; retain nested

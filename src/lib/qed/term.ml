@@ -947,7 +947,7 @@ struct
     | _ -> raise Not_found
 
   let builtin_eq a b =
-    try simplify_eq a a b with Not_found -> simplify_eq b a b
+    try simplify_eq a a b with Not_found -> simplify_eq b b a
 
   let builtin_leq a b =
     try simplify_leq a a b with Not_found -> simplify_leq b a b

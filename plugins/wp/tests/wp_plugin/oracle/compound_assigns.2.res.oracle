@@ -682,6 +682,10 @@ Assume {
   (* Pre-condition *)
   Have: separated(p, 24, q, 24).
   Have: a = a_1.
+  (* Assertion 'PF,Z3_only' *)
+  Have: forall i : Z. ((0 <= i) -> ((i <= 3) ->
+      read_init32(memcpy(init_0, p, init_0, q, 24),
+        shift_sint32(shiftfield_F1_A_f(p), i)))).
 }
 Prove: EqS1_A(a, a_1).
 

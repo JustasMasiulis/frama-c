@@ -1,0 +1,570 @@
+# frama-c -wp -wp-rte -wp-model 'Typed (Nocast)' -warn-unsigned-overflow -warn-unsigned-downcast [...]
+[kernel] Parsing bitwise_order.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function mask_clear_identity
+[rte:annot] annotating function mask_clear_two_wrong
+[rte:annot] annotating function mask_integer_identity
+[rte:annot] annotating function mask_nary_wrong
+[rte:annot] annotating function mask_native32
+[rte:annot] annotating function mask_native64
+[rte:annot] annotating function mask_nonnegative
+[rte:annot] annotating function mask_progress
+[rte:annot] annotating function mask_sign_split
+[rte:annot] annotating function mask_signed_progress
+[rte:annot] annotating function mask_signed_wrong
+[rte:annot] annotating function mask_strict_wrong
+[rte:annot] annotating function mask_unsigned
+[rte:annot] annotating function mask_zero_wrong
+[wp] [Valid] Goal mask_clear_identity_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_clear_identity_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_clear_two_wrong_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_clear_two_wrong_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_integer_identity_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_integer_identity_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_nary_wrong_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_nary_wrong_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_native32_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_native32_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_native64_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_native64_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_nonnegative_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_nonnegative_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_progress_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_progress_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_sign_split_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_sign_split_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_signed_progress_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_signed_progress_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_signed_wrong_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_signed_wrong_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_strict_wrong_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_strict_wrong_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_unsigned_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_unsigned_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_zero_wrong_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_zero_wrong_terminates (Cfg) (Trivial)
+[wp] 40 goals scheduled
+[wp] [Valid] typed_nocast_mask_unsigned_ensures_upper_left (Qed)
+[wp] [Valid] typed_nocast_mask_unsigned_ensures_upper_right (Qed)
+[wp] [Valid] typed_nocast_mask_unsigned_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_nonnegative_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_nonnegative_ensures_upper_left (Qed)
+[wp] [Valid] typed_nocast_mask_nonnegative_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_progress_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_progress_ensures_progress (Qed)
+[wp] [Valid] typed_nocast_mask_progress_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_signed_progress_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_signed_progress_ensures_progress (Qed)
+[wp] [Valid] typed_nocast_mask_signed_progress_ensures_commuted_progress (Qed)
+[wp] [Valid] typed_nocast_mask_signed_progress_assigns (Qed)
+[wp] [Valid] typed_nocast_mask_clear_identity_ensures_clear_order (Qed)
+[wp] [Valid] typed_nocast_mask_clear_identity_ensures_clear_strict (Qed)
+[wp] [Valid] typed_nocast_mask_clear_identity_assigns (Qed)
+[wp] [Valid] typed_nocast_mask_integer_identity_ensures_clear_integer (Qed)
+[wp] [Valid] typed_nocast_mask_integer_identity_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_sign_split_ensures_sign_split (Qed)
+[wp] [Valid] typed_nocast_mask_sign_split_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_native64_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_native64_ensures_native_progress (Qed)
+[wp] [Unsuccess] typed_nocast_mask_native64_assert_rte_unsigned_overflow (Qed)
+[wp] [Valid] typed_nocast_mask_native64_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_native32_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_native32_ensures_native_progress (Qed)
+[wp] [Unsuccess] typed_nocast_mask_native32_assert_rte_unsigned_overflow (Qed)
+[wp] [Valid] typed_nocast_mask_native32_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_signed_wrong_ensures_invalid_signed (Qed)
+[wp] [Valid] typed_nocast_mask_signed_wrong_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_strict_wrong_ensures_invalid_strict (Qed)
+[wp] [Valid] typed_nocast_mask_strict_wrong_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_zero_wrong_ensures_invalid_zero_progress (Qed)
+[wp] [Valid] typed_nocast_mask_zero_wrong_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_nary_wrong_wp_smoke_default_requires (Qed)
+[wp] [Unsuccess] typed_nocast_mask_nary_wrong_ensures_invalid_nary_progress (Qed)
+[wp] [Valid] typed_nocast_mask_nary_wrong_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_clear_two_wrong_wp_smoke_default_requires (Qed)
+[wp] [Unsuccess] typed_nocast_mask_clear_two_wrong_ensures_invalid_clear_two (Qed)
+[wp] [Valid] typed_nocast_mask_clear_two_wrong_assigns (Qed)
+[wp] Proved goals:   60 / 68
+  Terminating:    14
+  Unreachable:    14
+  Qed:            32
+  Unsuccess:       8
+  Smoke Tests:     7 / 7
+------------------------------------------------------------
+  Function mask_clear_identity
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 35) in 'mask_clear_identity':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'clear_order' in 'mask_clear_identity':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'clear_strict' in 'mask_clear_identity':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 35) in 'mask_clear_identity':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_clear_identity':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_clear_two_wrong
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'mask_clear_two_wrong':
+Assume { Type: is_uint64(bits_0). (* Pre-condition *) Have: bits_0 != 0. }
+Prove: false.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 80) in 'mask_clear_two_wrong':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'invalid_clear_two' in 'mask_clear_two_wrong':
+Assume { Type: is_uint64(bits_0). (* Pre-condition *) Have: bits_0 != 0. }
+Prove: (bits_0 land (bits_0 - 2)) < bits_0.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 80) in 'mask_clear_two_wrong':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_clear_two_wrong':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_integer_identity
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 40) in 'mask_integer_identity':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'clear_integer' in 'mask_integer_identity':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 40) in 'mask_integer_identity':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_integer_identity':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_nary_wrong
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'mask_nary_wrong':
+Assume {
+  Type: is_sint64(x) /\ is_sint64(y).
+  (* Pre-condition *)
+  Have: (x < 0) /\ (0 <= y).
+}
+Prove: false.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 75) in 'mask_nary_wrong':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'invalid_nary_progress' in 'mask_nary_wrong':
+Assume {
+  Type: is_sint64(x) /\ is_sint64(y).
+  (* Pre-condition *)
+  Have: (x < 0) /\ (0 <= y).
+}
+Prove: (x land y land (x - 1)) < x.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 75) in 'mask_nary_wrong':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_nary_wrong':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_native32
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'mask_native32':
+Assume { Type: is_uint32(bits_0). (* Pre-condition *) Have: bits_0 != 0. }
+Prove: false.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 56) in 'mask_native32':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'native_progress' in 'mask_native32':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 56) in 'mask_native32':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,unsigned_overflow' ("bitwise_order.c", line 59):
+Assume { Type: is_uint32(bits_0). (* Pre-condition *) Have: bits_0 != 0. }
+Prove: 0 < bits_0.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_native32':
+Effect at line 59
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_native64
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'mask_native64':
+Assume { Type: is_uint64(bits_0). (* Pre-condition *) Have: bits_0 != 0. }
+Prove: false.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 49) in 'mask_native64':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'native_progress' in 'mask_native64':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 49) in 'mask_native64':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,unsigned_overflow' ("bitwise_order.c", line 52):
+Assume { Type: is_uint64(bits_0). (* Pre-condition *) Have: bits_0 != 0. }
+Prove: 0 < bits_0.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_native64':
+Effect at line 52
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_nonnegative
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'mask_nonnegative':
+Assume { Type: is_sint64(a). (* Pre-condition *) Have: 0 <= a. }
+Prove: false.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 20) in 'mask_nonnegative':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'upper_left' in 'mask_nonnegative':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 20) in 'mask_nonnegative':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_nonnegative':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_progress
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'mask_progress':
+Assume { Type: is_uint64(bits_0). (* Pre-condition *) Have: bits_0 != 0. }
+Prove: false.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 25) in 'mask_progress':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'progress' in 'mask_progress':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 25) in 'mask_progress':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_progress':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_sign_split
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 44) in 'mask_sign_split':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'sign_split' in 'mask_sign_split':
+Assume { Type: is_sint64(a) /\ is_sint64(b) /\ is_sint64(c). }
+Prove: ((0 <= a) \/ ((a < 0) /\ (b < 0) /\ (c < 0))) <->
+    ((0 <= a) \/ ((b < 0) /\ (c < 0))).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 44) in 'mask_sign_split':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_sign_split':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_signed_progress
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'mask_signed_progress':
+Assume { Type: is_sint64(bits_0). (* Pre-condition *) Have: bits_0 != 0. }
+Prove: false.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 30) in 'mask_signed_progress':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'progress' in 'mask_signed_progress':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'commuted_progress' in 'mask_signed_progress':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 30) in 'mask_signed_progress':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_signed_progress':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_signed_wrong
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 62) in 'mask_signed_wrong':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'invalid_signed' in 'mask_signed_wrong':
+Assume { Type: is_sint64(a) /\ is_sint64(b). }
+Prove: (0 <= a) \/ ((a < 0) /\ (b < 0)).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 62) in 'mask_signed_wrong':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_signed_wrong':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_strict_wrong
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 66) in 'mask_strict_wrong':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'invalid_strict' in 'mask_strict_wrong':
+Assume { Type: is_uint64(a) /\ is_uint64(b). }
+Prove: (a land b) < a.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 66) in 'mask_strict_wrong':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_strict_wrong':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_unsigned
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 14) in 'mask_unsigned':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'upper_left' in 'mask_unsigned':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'upper_right' in 'mask_unsigned':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 14) in 'mask_unsigned':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_unsigned':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_zero_wrong
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_order.c", line 70) in 'mask_zero_wrong':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'invalid_zero_progress' in 'mask_zero_wrong':
+Assume { Type: is_uint64(bits_0). }
+Prove: bits_0 != 0.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_order.c", line 70) in 'mask_zero_wrong':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_zero_wrong':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

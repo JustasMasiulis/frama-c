@@ -565,11 +565,30 @@ let smp_leq_improved f a b =
   else raise Not_found
 
 let smp_leq_with_land a b =
-  let es = match_fun !@f_land a in
-  let a1,_ = match_list_head match_positive_or_null_integer es in
-  if F.decide (F.e_leq (e_zint a1) b)
-  then e_true
-  else raise Not_found
+  try
+    let es = match_fun !@f_land a in
+    try
+      (* 0<=a1 && a1<=b ==> ( (a1 & ...) <= b <==> true ) *)
+      let a1,_ = match_list_head match_positive_or_null_integer es in
+      if F.decide (F.e_leq (e_zint a1) b)
+      then e_true
+      else raise Not_found
+    with Not_found ->
+      (* b in es ==> ( (... & b & ...) <= b <==> (0<=b || all es < 0) )
+         Clearing bits never increases b, unless a nonnegative operand also
+         clears the infinite sign bits of a negative b. *)
+      if not (List.exists (F.equal b) es) then raise Not_found ;
+      e_or [e_leq e_zero b; e_and (List.map (fun e -> e_lt e e_zero) es)]
+  with Not_found ->
+    (* a <= (a & (a-1)) <==> a==0
+       Clearing the lowest set bit decreases any nonzero integer. Qed decides
+       (a & (a-1)) < a as the negation of this relation. *)
+    match match_fun !@f_land b with
+    | [x;y] when
+        (F.equal a x && F.equal y (e_sub a e_one)) ||
+        (F.equal a y && F.equal x (e_sub a e_one)) ->
+      e_eq a e_zero
+    | _ -> raise Not_found
 (* Disabled rule :
    with Not_found ->
     (* a <= 0 && 0 <= (x&y) ==> a <= (x & y) *)
@@ -592,17 +611,20 @@ let smp_eq_with_land a b =
     with Not_found -> introduction_bit_test_positive es b
   with Not_found ->
   try
-    (* k>=0 & b1>=0 ==> (b1 & ((1 << k) -1) == b1 % (1 << k)  <==> true) *)
+    (* k>=0 ==> ( (b1 & ((1<<k)-1)) == b1 % (1<<k)
+                  <==> (0<=b1 || b1 % (1<<k) == 0) )
+       C remainder truncates toward zero: low bits match it for nonnegative b1
+       and for negative multiples of the modulus. *)
     let b1,b2 = match_mod b in
     let k = match_power2 b2 in
     (* note: a positive or null k is required
        by match_power2, match_power2_minus1 *)
     let k',_,es = match_power2_minus1_extraction es in
-    if not ((is_positive ~strict:false b1) &&
-            (F.decide (F.e_eq k k')) &&
+    if not ((F.decide (F.e_eq k k')) &&
             (F.decide (F.e_eq b1 (e_fun !@f_land es))))
     then raise Not_found ;
-    F.e_true
+    if is_positive ~strict:false b1 then F.e_true
+    else e_or [e_leq e_zero b1; e_eq b e_zero]
   with Not_found ->
     (* k in {8,16,32,64} ==>
           ( (b1 & ((1 << k) -1) == to_cint_unsigned_bits(k, b1)  <==> true ) *)

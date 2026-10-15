@@ -1,0 +1,98 @@
+# frama-c -wp -wp-rte -wp-model 'Typed (Nocast)' -warn-unsigned-overflow -warn-unsigned-downcast [...]
+[kernel] Parsing bitwise_modulo.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function mask_mod_negative_multiple
+[rte:annot] annotating function mask_mod_nested
+[rte:annot] annotating function mask_mod_nonnegative
+[rte:annot] annotating function mask_mod_signed
+[rte:annot] annotating function mask_mod_unsigned
+[rte:annot] annotating function mask_mod_wrong_characterization
+[rte:annot] annotating function mask_mod_wrong_extra_operand
+[rte:annot] annotating function mask_mod_wrong_mask
+[rte:annot] annotating function mask_mod_wrong_negative
+[rte:annot] annotating function mask_mod_wrong_operand
+[rte:annot] annotating function mask_mod_wrong_signed
+[rte:annot] annotating function mask_mod_wrong_zero_mask
+[wp] [Valid] Goal mask_mod_negative_multiple_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_negative_multiple_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_nested_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_nested_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_nonnegative_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_nonnegative_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_signed_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_signed_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_unsigned_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_unsigned_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_characterization_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_characterization_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_extra_operand_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_extra_operand_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_mask_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_mask_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_negative_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_negative_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_operand_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_operand_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_signed_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_signed_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_zero_mask_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_zero_mask_terminates (Cfg) (Trivial)
+[wp] 35 goals scheduled
+[wp] [Passed] (Unsuccess) typed_nocast_mask_mod_nonnegative_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_mod_nonnegative_ensures_bit (Qed)
+[wp] [Valid] typed_nocast_mask_mod_nonnegative_ensures_low (Qed)
+[wp] [Valid] typed_nocast_mask_mod_nonnegative_ensures_byte (Qed)
+[wp] [Valid] typed_nocast_mask_mod_nonnegative_assigns (Qed)
+[wp] [Valid] typed_nocast_mask_mod_signed_ensures_bit (Qed)
+[wp] [Valid] typed_nocast_mask_mod_signed_ensures_low (Qed)
+[wp] [Valid] typed_nocast_mask_mod_signed_ensures_byte (Qed)
+[wp] [Valid] typed_nocast_mask_mod_signed_ensures_full (Qed)
+[wp] [Valid] typed_nocast_mask_mod_signed_assigns (Qed)
+[wp] [Valid] typed_nocast_mask_mod_unsigned_ensures_bit (Qed)
+[wp] [Valid] typed_nocast_mask_mod_unsigned_ensures_low (Qed)
+[wp] [Valid] typed_nocast_mask_mod_unsigned_ensures_byte (Qed)
+[wp] [Valid] typed_nocast_mask_mod_unsigned_ensures_full (Qed)
+[wp] [Valid] typed_nocast_mask_mod_unsigned_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_mod_negative_multiple_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_mod_negative_multiple_ensures_divisible (Qed)
+[wp] [Valid] typed_nocast_mask_mod_negative_multiple_assigns (Qed)
+[wp] [Valid] typed_nocast_mask_mod_nested_ensures_nested (Qed)
+[wp] [Valid] typed_nocast_mask_mod_nested_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_signed_ensures_invalid_signed (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_signed_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_mask_ensures_invalid_mask (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_mask_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_operand_ensures_invalid_operand (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_operand_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_extra_operand_ensures_invalid_extra_operand (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_extra_operand_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_mod_wrong_negative_wp_smoke_default_requires (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_negative_ensures_invalid_negative (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_negative_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_characterization_ensures_invalid (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_characterization_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_zero_mask_ensures_invalid_zero_mask (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_zero_mask_assigns (Qed)
+[wp] Proved goals:   52 / 59
+  Terminating:    12
+  Unreachable:    12
+  Qed:            28
+  Unsuccess:       7
+  Smoke Tests:     3 / 3
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  mask_mod_nonnegative      7        -        7       100%
+  mask_mod_signed           7        -        7       100%
+  mask_mod_unsigned         7        -        7       100%
+  mask_mod_negative_multiple   5     -        5       100%
+  mask_mod_nested           4        -        4       100%
+  mask_mod_wrong_signed     3        -        4      75.0%
+  mask_mod_wrong_mask       3        -        4      75.0%
+  mask_mod_wrong_operand    3        -        4      75.0%
+  mask_mod_wrong_extra_operand   3   -        4      75.0%
+  mask_mod_wrong_negative   4        -        5      80.0%
+  mask_mod_wrong_characterization   3   -     4      75.0%
+  mask_mod_wrong_zero_mask   3       -        4      75.0%
+------------------------------------------------------------

@@ -1,0 +1,487 @@
+# frama-c -wp -wp-rte -wp-model 'Typed (Nocast)' -warn-unsigned-overflow -warn-unsigned-downcast [...]
+[kernel] Parsing bitwise_modulo.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function mask_mod_negative_multiple
+[rte:annot] annotating function mask_mod_nested
+[rte:annot] annotating function mask_mod_nonnegative
+[rte:annot] annotating function mask_mod_signed
+[rte:annot] annotating function mask_mod_unsigned
+[rte:annot] annotating function mask_mod_wrong_characterization
+[rte:annot] annotating function mask_mod_wrong_extra_operand
+[rte:annot] annotating function mask_mod_wrong_mask
+[rte:annot] annotating function mask_mod_wrong_negative
+[rte:annot] annotating function mask_mod_wrong_operand
+[rte:annot] annotating function mask_mod_wrong_signed
+[rte:annot] annotating function mask_mod_wrong_zero_mask
+[wp] [Valid] Goal mask_mod_negative_multiple_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_negative_multiple_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_nested_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_nested_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_nonnegative_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_nonnegative_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_signed_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_signed_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_unsigned_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_unsigned_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_characterization_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_characterization_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_extra_operand_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_extra_operand_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_mask_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_mask_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_negative_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_negative_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_operand_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_operand_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_signed_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_signed_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal mask_mod_wrong_zero_mask_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal mask_mod_wrong_zero_mask_terminates (Cfg) (Trivial)
+[wp] 35 goals scheduled
+[wp] [Passed] (Unsuccess) typed_nocast_mask_mod_nonnegative_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_mod_nonnegative_ensures_bit (Qed)
+[wp] [Valid] typed_nocast_mask_mod_nonnegative_ensures_low (Qed)
+[wp] [Valid] typed_nocast_mask_mod_nonnegative_ensures_byte (Qed)
+[wp] [Valid] typed_nocast_mask_mod_nonnegative_assigns (Qed)
+[wp] [Valid] typed_nocast_mask_mod_signed_ensures_bit (Qed)
+[wp] [Valid] typed_nocast_mask_mod_signed_ensures_low (Qed)
+[wp] [Valid] typed_nocast_mask_mod_signed_ensures_byte (Qed)
+[wp] [Valid] typed_nocast_mask_mod_signed_ensures_full (Qed)
+[wp] [Valid] typed_nocast_mask_mod_signed_assigns (Qed)
+[wp] [Valid] typed_nocast_mask_mod_unsigned_ensures_bit (Qed)
+[wp] [Valid] typed_nocast_mask_mod_unsigned_ensures_low (Qed)
+[wp] [Valid] typed_nocast_mask_mod_unsigned_ensures_byte (Qed)
+[wp] [Valid] typed_nocast_mask_mod_unsigned_ensures_full (Qed)
+[wp] [Valid] typed_nocast_mask_mod_unsigned_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_mod_negative_multiple_wp_smoke_default_requires (Qed)
+[wp] [Valid] typed_nocast_mask_mod_negative_multiple_ensures_divisible (Qed)
+[wp] [Valid] typed_nocast_mask_mod_negative_multiple_assigns (Qed)
+[wp] [Valid] typed_nocast_mask_mod_nested_ensures_nested (Qed)
+[wp] [Valid] typed_nocast_mask_mod_nested_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_signed_ensures_invalid_signed (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_signed_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_mask_ensures_invalid_mask (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_mask_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_operand_ensures_invalid_operand (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_operand_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_extra_operand_ensures_invalid_extra_operand (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_extra_operand_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_mask_mod_wrong_negative_wp_smoke_default_requires (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_negative_ensures_invalid_negative (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_negative_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_characterization_ensures_invalid (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_characterization_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_mask_mod_wrong_zero_mask_ensures_invalid_zero_mask (Qed)
+[wp] [Valid] typed_nocast_mask_mod_wrong_zero_mask_assigns (Qed)
+[wp] Proved goals:   52 / 59
+  Terminating:    12
+  Unreachable:    12
+  Qed:            28
+  Unsuccess:       7
+  Smoke Tests:     3 / 3
+------------------------------------------------------------
+  Function mask_mod_negative_multiple
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'mask_mod_negative_multiple':
+Assume {
+  Type: is_sint64(value_0).
+  (* Pre-condition *)
+  Have: ((value_0 % 8) = 0) /\ (value_0 < 0).
+}
+Prove: false.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_modulo.c", line 34) in 'mask_mod_negative_multiple':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'divisible' in 'mask_mod_negative_multiple':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_modulo.c", line 34) in 'mask_mod_negative_multiple':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_mod_negative_multiple':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_mod_nested
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_modulo.c", line 38) in 'mask_mod_nested':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'nested' in 'mask_mod_nested':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_modulo.c", line 38) in 'mask_mod_nested':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_mod_nested':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_mod_nonnegative
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'mask_mod_nonnegative':
+Assume { Type: is_sint64(value_0). (* Pre-condition *) Have: 0 <= value_0. }
+Prove: false.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_modulo.c", line 12) in 'mask_mod_nonnegative':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'bit' in 'mask_mod_nonnegative':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'low' in 'mask_mod_nonnegative':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'byte' in 'mask_mod_nonnegative':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_modulo.c", line 12) in 'mask_mod_nonnegative':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_mod_nonnegative':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_mod_signed
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_modulo.c", line 18) in 'mask_mod_signed':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'bit' in 'mask_mod_signed':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'low' in 'mask_mod_signed':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'byte' in 'mask_mod_signed':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'full' in 'mask_mod_signed':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_modulo.c", line 18) in 'mask_mod_signed':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_mod_signed':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_mod_unsigned
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_modulo.c", line 26) in 'mask_mod_unsigned':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'bit' in 'mask_mod_unsigned':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'low' in 'mask_mod_unsigned':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'byte' in 'mask_mod_unsigned':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'full' in 'mask_mod_unsigned':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_modulo.c", line 26) in 'mask_mod_unsigned':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_mod_unsigned':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_mod_wrong_characterization
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_modulo.c", line 64) in 'mask_mod_wrong_characterization':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'invalid_characterization' in 'mask_mod_wrong_characterization':
+Assume { Type: is_sint64(value_0). }
+Prove: (((value_0 % 8) = 0) \/ (0 <= value_0)) <-> (0 <= value_0).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_modulo.c", line 64) in 'mask_mod_wrong_characterization':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_mod_wrong_characterization':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_mod_wrong_extra_operand
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_modulo.c", line 55) in 'mask_mod_wrong_extra_operand':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'invalid_extra_operand' in 'mask_mod_wrong_extra_operand':
+Assume { Type: is_uint64(left_0) /\ is_uint64(right_0). }
+Prove: (left_0 % 8) = (7 land left_0 land right_0).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_modulo.c", line 55) in 'mask_mod_wrong_extra_operand':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_mod_wrong_extra_operand':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_mod_wrong_mask
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_modulo.c", line 47) in 'mask_mod_wrong_mask':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'invalid_mask' in 'mask_mod_wrong_mask':
+Assume { Type: is_uint64(value_0). }
+Prove: (value_0 % 8) = (3 land value_0).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_modulo.c", line 47) in 'mask_mod_wrong_mask':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_mod_wrong_mask':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_mod_wrong_negative
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'mask_mod_wrong_negative':
+Assume { Type: is_sint64(value_0). (* Pre-condition *) Have: value_0 < 0. }
+Prove: false.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_modulo.c", line 60) in 'mask_mod_wrong_negative':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'invalid_negative' in 'mask_mod_wrong_negative':
+Assume { Type: is_sint64(value_0). (* Pre-condition *) Have: value_0 < 0. }
+Prove: (value_0 % 8) = 0.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_modulo.c", line 60) in 'mask_mod_wrong_negative':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_mod_wrong_negative':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_mod_wrong_operand
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_modulo.c", line 51) in 'mask_mod_wrong_operand':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'invalid_operand' in 'mask_mod_wrong_operand':
+Assume { Type: is_uint64(left_0) /\ is_uint64(right_0). }
+Prove: (right_0 % 8) = (7 land left_0).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_modulo.c", line 51) in 'mask_mod_wrong_operand':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_mod_wrong_operand':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_mod_wrong_signed
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_modulo.c", line 43) in 'mask_mod_wrong_signed':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'invalid_signed' in 'mask_mod_wrong_signed':
+Assume { Type: is_sint64(value_0). }
+Prove: ((value_0 % 2) = 0) \/ (0 <= value_0).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_modulo.c", line 43) in 'mask_mod_wrong_signed':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_mod_wrong_signed':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function mask_mod_wrong_zero_mask
+------------------------------------------------------------
+
+Goal Termination-condition ("bitwise_modulo.c", line 68) in 'mask_mod_wrong_zero_mask':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition 'invalid_zero_mask' in 'mask_mod_wrong_zero_mask':
+Assume { Type: is_sint64(value_0). }
+Prove: 0 <= value_0.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Exit-condition ("bitwise_modulo.c", line 68) in 'mask_mod_wrong_zero_mask':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'mask_mod_wrong_zero_mask':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

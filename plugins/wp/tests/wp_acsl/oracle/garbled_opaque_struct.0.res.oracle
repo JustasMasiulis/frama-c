@@ -28,7 +28,12 @@ Goal Assertion ("garbled_opaque_struct.i", line 4, characters 14-23):
 garbled_opaque_struct.i:3: warning from Typed Model:
  - Warning: Hide \result
    Reason: Cast with incompatible pointers types (source: sint8*) (target: capture*)
-Assume { (* Heap *) Type: linked(Malloc_0). }
+Assume {
+  (* Heap *)
+  Type: linked(Malloc_0).
+  (* Return Effects *)
+  Have: ((Init_b_0=true) -> (Init_b_1=true)).
+}
 Prove: valid_rw(Malloc_0, b, Length_of_S1_capture).
 
 ------------------------------------------------------------

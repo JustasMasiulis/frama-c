@@ -1,0 +1,107 @@
+# frama-c -wp -wp-rte -wp-model 'Typed (Nocast)' -wp-timeout 3 [...]
+[kernel] Parsing initialized_quantified.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function exists_forall
+[rte:annot] annotating function forall_exists
+[rte:annot] annotating function free_variable
+[rte:annot] annotating function initialized_antecedent
+[rte:annot] annotating function negated_mixed
+[rte:annot] annotating function negated_mixed_opposite
+[rte:annot] annotating function negative_initialized_conjunct
+[rte:annot] annotating function only_initialized
+[rte:annot] annotating function quantified_initialized_antecedent
+[rte:annot] annotating function quantified_negated_mixed
+[rte:annot] annotating function quantified_values
+[rte:annot] annotating function uninitialized_antecedent
+[wp] [Valid] Goal exists_forall_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal exists_forall_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal forall_exists_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal forall_exists_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal free_variable_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal free_variable_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal initialized_antecedent_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal initialized_antecedent_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal negated_mixed_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal negated_mixed_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal negated_mixed_opposite_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal negated_mixed_opposite_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal negative_initialized_conjunct_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal negative_initialized_conjunct_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal only_initialized_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal only_initialized_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal quantified_initialized_antecedent_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal quantified_initialized_antecedent_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal quantified_negated_mixed_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal quantified_negated_mixed_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal quantified_values_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal quantified_values_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal uninitialized_antecedent_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal uninitialized_antecedent_terminates (Cfg) (Trivial)
+[wp] 42 goals scheduled
+[wp] [Passed] (Unsuccess) typed_nocast_quantified_values_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_quantified_values_assert_value_preserved (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_quantified_values_assert_value_invalid (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_quantified_values_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_forall_exists_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_forall_exists_assert_off_diagonal_preserved (Z3) (Cached)
+[wp] [Unsuccess] typed_nocast_forall_exists_assert_diagonal_invalid (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_forall_exists_assert_off_diagonal_invalid (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_forall_exists_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_exists_forall_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_exists_forall_assert_row_preserved (Z3) (Cached)
+[wp] [Unsuccess] typed_nocast_exists_forall_assert_row_invalid (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_exists_forall_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_free_variable_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_free_variable_assert_free_preserved (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_free_variable_assert_free_invalid (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_free_variable_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_initialized_antecedent_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_initialized_antecedent_assert_initialized_antecedent (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_initialized_antecedent_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_uninitialized_antecedent_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_uninitialized_antecedent_assert_uninitialized_antecedent (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_uninitialized_antecedent_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_negated_mixed_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Unsuccess] typed_nocast_negated_mixed_assert_negated_mixed_invalid (Z3) (Cached)
+[wp] [Valid] typed_nocast_negated_mixed_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_negated_mixed_opposite_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Unsuccess] typed_nocast_negated_mixed_opposite_assert_negated_mixed_opposite (Z3) (Cached)
+[wp] [Valid] typed_nocast_negated_mixed_opposite_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_negative_initialized_conjunct_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Valid] typed_nocast_negative_initialized_conjunct_assert_negative_init (Qed)
+[wp] [Unsuccess] typed_nocast_negative_initialized_conjunct_assert_negative_init_invalid (Z3) (Cached)
+[wp] [Valid] typed_nocast_negative_initialized_conjunct_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_only_initialized_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_only_initialized_assert_only_initialized_invalid (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_only_initialized_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_quantified_initialized_antecedent_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_quantified_initialized_antecedent_assert_quantified (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_quantified_initialized_antecedent_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_quantified_negated_mixed_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_quantified_negated_mixed_assert_quantified_negation_invalid (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_quantified_negated_mixed_assigns (Qed)
+[wp] Proved goals:   53 / 66
+  Terminating:    12
+  Unreachable:    12
+  Qed:            13
+  Alt-Ergo:       11
+  Z3:              5
+  Unsuccess:      13
+  Smoke Tests:    12 / 12
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  quantified_values         3        2        6      83.3%
+  forall_exists             3        1        7      71.4%
+  exists_forall             3        1        6      83.3%
+  free_variable             3        2        6      83.3%
+  initialized_antecedent    3        1        5      80.0%
+  uninitialized_antecedent   3       1        5      80.0%
+  negated_mixed             3        1        5      80.0%
+  negated_mixed_opposite    3        1        5      80.0%
+  negative_initialized_conjunct   4   1       6      83.3%
+  only_initialized          3        1        5      80.0%
+  quantified_initialized_antecedent   3   1   5      80.0%
+  quantified_negated_mixed   3       1        5      80.0%
+------------------------------------------------------------

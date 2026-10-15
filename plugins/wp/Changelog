@@ -32,6 +32,9 @@ Plugin WP <next-release>
 * WP          [2026-10-05] Record trivial tactic leaves through Qed
 * WP          [2026-10-05] Preserve source offsets in compound-copy tactics
 * WP          [2026-10-05] Correct range separation and inclusion tactics
+* WP          [2026-10-15] Dispatch equality builtins with their recognized operand first
+- WP          [2026-10-15] Simplify signed bitmask order and power-of-two remainders
+* WP          [2026-10-15] Preserve quantified value facts when filtering initialization
 
 ###############################################################################
 Plugin WP 34.0 (Selenium)

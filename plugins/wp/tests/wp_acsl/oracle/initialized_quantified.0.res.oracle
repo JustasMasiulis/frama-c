@@ -1,0 +1,909 @@
+# frama-c -wp -wp-rte -wp-model 'Typed (Nocast)' -wp-timeout 3 [...]
+[kernel] Parsing initialized_quantified.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function exists_forall
+[rte:annot] annotating function forall_exists
+[rte:annot] annotating function free_variable
+[rte:annot] annotating function initialized_antecedent
+[rte:annot] annotating function negated_mixed
+[rte:annot] annotating function negated_mixed_opposite
+[rte:annot] annotating function negative_initialized_conjunct
+[rte:annot] annotating function only_initialized
+[rte:annot] annotating function quantified_initialized_antecedent
+[rte:annot] annotating function quantified_negated_mixed
+[rte:annot] annotating function quantified_values
+[rte:annot] annotating function uninitialized_antecedent
+[wp] [Valid] Goal exists_forall_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal exists_forall_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal forall_exists_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal forall_exists_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal free_variable_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal free_variable_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal initialized_antecedent_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal initialized_antecedent_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal negated_mixed_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal negated_mixed_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal negated_mixed_opposite_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal negated_mixed_opposite_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal negative_initialized_conjunct_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal negative_initialized_conjunct_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal only_initialized_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal only_initialized_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal quantified_initialized_antecedent_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal quantified_initialized_antecedent_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal quantified_negated_mixed_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal quantified_negated_mixed_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal quantified_values_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal quantified_values_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal uninitialized_antecedent_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal uninitialized_antecedent_terminates (Cfg) (Trivial)
+[wp] 42 goals scheduled
+[wp] [Passed] (Unsuccess) typed_nocast_quantified_values_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_quantified_values_assert_value_preserved (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_quantified_values_assert_value_invalid (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_quantified_values_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_forall_exists_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_forall_exists_assert_off_diagonal_preserved (Z3) (Cached)
+[wp] [Unsuccess] typed_nocast_forall_exists_assert_diagonal_invalid (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_forall_exists_assert_off_diagonal_invalid (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_forall_exists_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_exists_forall_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_exists_forall_assert_row_preserved (Z3) (Cached)
+[wp] [Unsuccess] typed_nocast_exists_forall_assert_row_invalid (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_exists_forall_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_free_variable_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_free_variable_assert_free_preserved (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_free_variable_assert_free_invalid (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_free_variable_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_initialized_antecedent_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_initialized_antecedent_assert_initialized_antecedent (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_initialized_antecedent_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_uninitialized_antecedent_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_uninitialized_antecedent_assert_uninitialized_antecedent (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_uninitialized_antecedent_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_negated_mixed_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Unsuccess] typed_nocast_negated_mixed_assert_negated_mixed_invalid (Z3) (Cached)
+[wp] [Valid] typed_nocast_negated_mixed_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_negated_mixed_opposite_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Unsuccess] typed_nocast_negated_mixed_opposite_assert_negated_mixed_opposite (Z3) (Cached)
+[wp] [Valid] typed_nocast_negated_mixed_opposite_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_negative_initialized_conjunct_wp_smoke_default_requires (Z3) (Cached)
+[wp] [Valid] typed_nocast_negative_initialized_conjunct_assert_negative_init (Qed)
+[wp] [Unsuccess] typed_nocast_negative_initialized_conjunct_assert_negative_init_invalid (Z3) (Cached)
+[wp] [Valid] typed_nocast_negative_initialized_conjunct_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_only_initialized_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_only_initialized_assert_only_initialized_invalid (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_only_initialized_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_quantified_initialized_antecedent_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_quantified_initialized_antecedent_assert_quantified (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_quantified_initialized_antecedent_assigns (Qed)
+[wp] [Passed] (Unsuccess) typed_nocast_quantified_negated_mixed_wp_smoke_default_requires (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_nocast_quantified_negated_mixed_assert_quantified_negation_invalid (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_quantified_negated_mixed_assigns (Qed)
+[wp] Proved goals:   53 / 66
+  Terminating:    12
+  Unreachable:    12
+  Qed:            13
+  Alt-Ergo:       11
+  Z3:              5
+  Unsuccess:      13
+  Smoke Tests:    12 / 12
+------------------------------------------------------------
+  Function exists_forall
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'exists_forall':
+Assume {
+  Type: is_uint32(count_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: (0 <= i) /\ (i < count_0) /\
+      (forall i_1 : Z. ((0 <= i_1) -> ((i_1 < count_0) ->
+       P_related(cells_0, i, i_1)))).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 53-59) in 'exists_forall':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 53-59) in 'exists_forall':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'row_preserved' ("initialized_quantified.c", lines 55-56):
+Assume {
+  Type: is_uint32(count_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: (0 <= i) /\ (i < count_0) /\
+      (forall i_2 : Z. ((0 <= i_2) -> ((i_2 < count_0) ->
+       P_related(cells_0, i, i_2)))).
+  (* Pre-condition *)
+  Have: (0 <= i_1) /\ (i_1 < count_0) /\
+      (forall i_2 : Z. ((0 <= i_2) -> ((i_2 < count_0) ->
+       P_related(cells_0, i_1, i_2)))).
+}
+Prove: exists i_2 : Z. (0 <= i_2) /\ (i_2 < count_0) /\
+    (forall i_3 : Z. ((0 <= i_3) -> ((i_3 < count_0) ->
+     P_related(cells_0, i_2, i_3)))).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'row_invalid' ("initialized_quantified.c", lines 57-58):
+Assume {
+  Type: is_uint32(count_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Goal *)
+  When: (0 <= i) /\ (i < count_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: (0 <= i_1) /\ (i_1 < count_0) /\
+      (forall i_4 : Z. ((0 <= i_4) -> ((i_4 < count_0) ->
+       P_related(cells_0, i_1, i_4)))).
+  (* Pre-condition *)
+  Have: (0 <= i_2) /\ (i_2 < count_0) /\
+      (forall i_4 : Z. ((0 <= i_4) -> ((i_4 < count_0) ->
+       P_related(cells_0, i_2, i_4)))).
+  (* Assertion 'row_preserved' *)
+  Have: (0 <= i_3) /\ (i_3 < count_0) /\
+      (forall i_4 : Z. ((0 <= i_4) -> ((i_4 < count_0) ->
+       P_related(cells_0, i_3, i_4)))).
+}
+Prove: exists i_4 : Z. (0 <= i_4) /\ (i_4 < count_0) /\
+    (!P_related(cells_0, i, i_4)).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'exists_forall':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function forall_exists
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'forall_exists':
+Assume {
+  Type: is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (index_0 < count_0) /\ (2 <= count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < count_0) ->
+      (exists i_1 : Z. (i != i_1) /\ (0 <= i_1) /\ (i_1 < count_0) /\
+       P_related(cells_0, i, i_1)))).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 37-44) in 'forall_exists':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 37-44) in 'forall_exists':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'off_diagonal_preserved' ("initialized_quantified.c", lines 39-40):
+Assume {
+  Type: is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (index_0 < count_0) /\ (2 <= count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < count_0) ->
+      (exists i_1 : Z. (i != i_1) /\ (0 <= i_1) /\ (i_1 < count_0) /\
+       P_related(cells_0, i, i_1)))).
+}
+Prove: exists i : Z. (i != index_0) /\ (0 <= i) /\ (i < count_0) /\
+    P_related(cells_0, index_0, i).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'diagonal_invalid' ("initialized_quantified.c", line 41):
+Assume {
+  Type: is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (index_0 < count_0) /\ (2 <= count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < count_0) ->
+      (exists i_2 : Z. (i_1 != i_2) /\ (0 <= i_2) /\ (i_2 < count_0) /\
+       P_related(cells_0, i_1, i_2)))).
+  (* Assertion 'off_diagonal_preserved' *)
+  Have: (index_0 != i) /\ (0 <= i) /\ (i < count_0) /\
+      P_related(cells_0, index_0, i).
+}
+Prove: P_related(cells_0, index_0, index_0).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assertion 'off_diagonal_invalid' ("initialized_quantified.c", lines 42-43):
+Assume {
+  Type: is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Goal *)
+  When: (0 <= i) /\ (i < count_0).
+  (* Pre-condition *)
+  Have: (index_0 < count_0) /\ (2 <= count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: forall i_2 : Z. ((0 <= i_2) -> ((i_2 < count_0) ->
+      (exists i_3 : Z. (i_2 != i_3) /\ (0 <= i_3) /\ (i_3 < count_0) /\
+       P_related(cells_0, i_2, i_3)))).
+  (* Assertion 'off_diagonal_preserved' *)
+  Have: (index_0 != i_1) /\ (0 <= i_1) /\ (i_1 < count_0) /\
+      P_related(cells_0, index_0, i_1).
+  (* Assertion 'diagonal_invalid' *)
+  Have: P_related(cells_0, index_0, index_0).
+}
+Prove: !P_related(cells_0, index_0, i).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'forall_exists':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function free_variable
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'free_variable':
+Assume {
+  Type: is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (index_0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < count_0) ->
+      P_related(cells_0, index_0, i))).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 68-72) in 'free_variable':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 68-72) in 'free_variable':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'free_preserved' ("initialized_quantified.c", line 70):
+Assume {
+  Type: is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (index_0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < count_0) ->
+      P_related(cells_0, index_0, i))).
+}
+Prove: P_related(cells_0, index_0, index_0).
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'free_invalid' ("initialized_quantified.c", line 71):
+Assume {
+  Type: is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (index_0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < count_0) ->
+      P_related(cells_0, index_0, i))).
+  (* Assertion 'free_preserved' *)
+  Have: P_related(cells_0, index_0, index_0).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'free_variable':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function initialized_antecedent
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'initialized_antecedent':
+Assume {
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0) /\ scinit(Init_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, cells_0, 1).
+  (* Pre-condition *)
+  Have: ((Init_0[cells_0]=true) -> P_borrowed(cells_0, 0)).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 79-82) in 'initialized_antecedent':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 79-82) in 'initialized_antecedent':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'initialized_antecedent_invalid' ("initialized_quantified.c", line 81):
+Assume {
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0) /\ scinit(Init_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, cells_0, 1).
+  (* Pre-condition *)
+  Have: ((Init_0[cells_0]=true) -> P_borrowed(cells_0, 0)).
+}
+Prove: P_borrowed(cells_0, 0).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'initialized_antecedent':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function negated_mixed
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'negated_mixed':
+Assume {
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, cells_0, 1).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 99-102) in 'negated_mixed':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 99-102) in 'negated_mixed':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'negated_mixed_invalid' ("initialized_quantified.c", line 101):
+Assume {
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, cells_0, 1).
+}
+Prove: P_borrowed(cells_0, 0).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'negated_mixed':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function negated_mixed_opposite
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'negated_mixed_opposite':
+Assume {
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, cells_0, 1).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 109-112) in 'negated_mixed_opposite':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 109-112) in 'negated_mixed_opposite':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'negated_mixed_opposite_invalid' ("initialized_quantified.c", line 111):
+Assume {
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, cells_0, 1).
+}
+Prove: !P_borrowed(cells_0, 0).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'negated_mixed_opposite':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function negative_initialized_conjunct
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'negative_initialized_conjunct':
+Assume {
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, cells_0, 1).
+  (* Pre-condition *)
+  Have: P_borrowed(cells_0, 0).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 119-123) in 'negative_initialized_conjunct':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 119-123) in 'negative_initialized_conjunct':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'negative_init_preserved' ("initialized_quantified.c", line 121):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'negative_init_invalid' ("initialized_quantified.c", line 122):
+Assume {
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, cells_0, 1).
+  (* Pre-condition *)
+  Have: P_borrowed(cells_0, 0).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'negative_initialized_conjunct':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function only_initialized
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'only_initialized':
+Assume {
+  Type: is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (index_0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 131-134) in 'only_initialized':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 131-134) in 'only_initialized':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'only_initialized_invalid' ("initialized_quantified.c", line 133):
+Assume {
+  Type: is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (index_0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+}
+Prove: P_borrowed(cells_0, index_0).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'only_initialized':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function quantified_initialized_antecedent
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'quantified_initialized_antecedent':
+Assume {
+  Type: is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0) /\ scinit(Init_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (index_0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < count_0) ->
+      ((Init_0[shift_sint32(cells_0, i)]=true) -> P_borrowed(cells_0, i)))).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 143-146) in 'quantified_initialized_antecedent':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 143-146) in 'quantified_initialized_antecedent':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'quantified_antecedent_invalid' ("initialized_quantified.c", line 145):
+Assume {
+  Type: is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0) /\ scinit(Init_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (index_0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < count_0) ->
+      ((Init_0[shift_sint32(cells_0, i)]=true) -> P_borrowed(cells_0, i)))).
+}
+Prove: P_borrowed(cells_0, index_0).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'quantified_initialized_antecedent':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function quantified_negated_mixed
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'quantified_negated_mixed':
+Assume {
+  Type: is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (index_0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 155-158) in 'quantified_negated_mixed':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 155-158) in 'quantified_negated_mixed':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'quantified_negation_invalid' ("initialized_quantified.c", line 157):
+Assume {
+  Type: is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (index_0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+}
+Prove: P_borrowed(cells_0, index_0).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'quantified_negated_mixed':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function quantified_values
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'quantified_values':
+Assume {
+  Type: is_sint32_chunk(Mint_0) /\ is_uint32(count_0) /\
+      is_uint32(index_0) /\
+      is_sint32(Mint_0[shift_sint32(cells_0, index_0)]).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (index_0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < count_0) ->
+      (Mint_0[shift_sint32(cells_0, i)] = 7))).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 23-27) in 'quantified_values':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 23-27) in 'quantified_values':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'value_preserved' ("initialized_quantified.c", line 25):
+Let x = Mint_0[shift_sint32(cells_0, index_0)].
+Assume {
+  Type: is_sint32_chunk(Mint_0) /\ is_uint32(count_0) /\
+      is_uint32(index_0) /\ is_sint32(x).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (index_0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < count_0) ->
+      (Mint_0[shift_sint32(cells_0, i)] = 7))).
+}
+Prove: x = 7.
+Prover Alt-Ergo returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'value_invalid' ("initialized_quantified.c", line 26):
+Assume {
+  Type: is_sint32_chunk(Mint_0) /\ is_uint32(count_0) /\ is_uint32(index_0).
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0).
+  (* Pre-condition *)
+  Have: (0 < count_0) /\ (index_0 < count_0) /\ (count_0 <= 4).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, shift_sint32(cells_0, 0), count_0).
+  (* Pre-condition *)
+  Have: forall i : Z. ((0 <= i) -> ((i < count_0) ->
+      (Mint_0[shift_sint32(cells_0, i)] = 7))).
+  (* Assertion 'value_preserved' *)
+  Have: Mint_0[shift_sint32(cells_0, index_0)] = 7.
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'quantified_values':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+------------------------------------------------------------
+  Function uninitialized_antecedent
+------------------------------------------------------------
+
+Goal Wp_smoke_default_requires in 'uninitialized_antecedent':
+Assume {
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0) /\ scinit(Init_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, cells_0, 1).
+  (* Pre-condition *)
+  Have: ((Init_0[cells_0]=false) -> P_borrowed(cells_0, 0)).
+}
+Prove: false.
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Termination-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 89-92) in 'uninitialized_antecedent':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Exit-condition (generated by Frama-C kernel from "initialized_quantified.c", lines 89-92) in 'uninitialized_antecedent':
+Prove: true.
+Prover CFG returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'uninitialized_antecedent_invalid' ("initialized_quantified.c", line 91):
+Assume {
+  (* Heap *)
+  Type: (region(cells_0.base) <= 0) /\ linked(Malloc_0) /\ scinit(Init_0).
+  (* Pre-condition *)
+  Have: valid_rd(Malloc_0, cells_0, 1).
+  (* Pre-condition *)
+  Have: ((Init_0[cells_0]=false) -> P_borrowed(cells_0, 0)).
+}
+Prove: P_borrowed(cells_0, 0).
+Prover Alt-Ergo returns Unsuccess
+Prover CVC5 returns Unsuccess
+Prover Z3 returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns nothing in 'uninitialized_antecedent':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

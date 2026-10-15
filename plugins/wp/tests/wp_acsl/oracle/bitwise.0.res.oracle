@@ -522,8 +522,8 @@ Prove: true.
 ------------------------------------------------------------
 
 Goal Check 'zbit,a4' ("bitwise.i", line 117, characters 23-62):
-Assume { Type: is_uint32(a) /\ is_uint32(b). }
-Prove: ((a land b) % 256) = (255 land a land b).
+Let x = a land b. Assume { Type: is_uint32(a) /\ is_uint32(b). }
+Prove: ((x % 256) = 0) \/ (0 <= x).
 
 ------------------------------------------------------------
 
