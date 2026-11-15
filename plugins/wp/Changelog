@@ -33,6 +33,7 @@ Plugin WP <next-release>
 * WP          [2026-10-05] Preserve source offsets in compound-copy tactics
 * WP          [2026-10-05] Correct range separation and inclusion tactics
 * WP          [2026-10-05] Reuse Why3 prover drivers and their transformation caches
+* WP          [2026-10-06] Prevent fresh-variable capture in tactical child goals
 * WP          [2026-10-06] Reserve target variables when reusing cached substitutions
 * WP          [2026-10-15] Dispatch equality builtins with their recognized operand first
 - WP          [2026-10-15] Simplify signed bitmask order and power-of-two remainders

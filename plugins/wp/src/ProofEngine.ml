@@ -510,6 +510,13 @@ struct
     let axioms , sequent = Wpo.compute anchor.goal in
     let vars = Conditions.vars_seq sequent in
     let dseqs = Lang.local ~vars process sequent in
+    (* [process] may open binders of the child goals in its local pool.
+       Tactics on the children allocate from the tree's pool instead:
+       reserve the children's variables there, or a fresh variable could
+       capture one of them. *)
+    let pool = pool tree in
+    List.iter
+      (fun (_,s) -> Lang.F.add_vars pool (Conditions.vars_seq s)) dseqs ;
     let title = tactic.ProofScript.header in
     let goals = List.map
         (fun (part,s) -> part , mk_goal tree ~title ~part ~axioms s) dseqs

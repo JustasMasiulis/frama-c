@@ -1,0 +1,74 @@
+# frama-c -wp [...]
+[kernel] Parsing unfold_freshness.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] [Valid] Goal deeper_negative_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal deeper_negative_terminates (Cfg) (Trivial)
+[wp] Warning: Missing RTE guards
+[wp] [Valid] Goal deeper_positive_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal deeper_positive_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal function_negative_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal function_negative_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal function_positive_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal function_positive_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal inline_negative_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal inline_negative_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal inline_positive_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal inline_positive_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal labeled_negative_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal labeled_negative_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal labeled_positive_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal labeled_positive_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal predicate_negative_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal predicate_negative_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal predicate_positive_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal predicate_positive_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal recursive_negative_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal recursive_negative_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal recursive_positive_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal recursive_positive_terminates (Cfg) (Trivial)
+[wp] 24 goals scheduled
+[wp] [Valid] typed_predicate_positive_ensures_predicate_positive (CVC5) (Cached)
+[wp] [Valid] typed_predicate_positive_assigns (Qed)
+[wp] [Valid] typed_predicate_negative_assigns (Qed)
+[wp] [Valid] typed_function_positive_ensures_function_positive (CVC5) (Cached)
+[wp] [Valid] typed_function_positive_assigns (Qed)
+[wp] [Valid] typed_function_negative_assigns (Qed)
+[wp] [Valid] typed_deeper_positive_ensures_deeper_positive (CVC5) (Cached)
+[wp] [Valid] typed_deeper_positive_assigns (Qed)
+[wp] [Valid] typed_deeper_negative_assigns (Qed)
+[wp] [Valid] typed_recursive_positive_ensures_recursive_positive (CVC5) (Cached)
+[wp] [Valid] typed_recursive_positive_assigns (Qed)
+[wp] [Valid] typed_recursive_negative_assigns (Qed)
+[wp] [Valid] typed_labeled_positive_ensures_labeled_positive (CVC5) (Cached)
+[wp] [Valid] typed_labeled_positive_assigns (Qed)
+[wp] [Valid] typed_labeled_negative_assigns (Qed)
+[wp] [Valid] typed_inline_positive_ensures_inline_positive (CVC5) (Cached)
+[wp] [Valid] typed_inline_positive_assigns (Qed)
+[wp] [Unsuccess] typed_inline_negative_ensures_inline_negative (CVC5) (Cached)
+[wp] [Valid] typed_inline_negative_assigns (Qed)
+[wp] [Unsuccess] typed_predicate_negative_ensures_predicate_negative (Tactics 2) (CVC5) (Cached)
+[wp] [Unsuccess] typed_function_negative_ensures_function_negative (Tactics 2) (CVC5) (Cached)
+[wp] [Unsuccess] typed_labeled_negative_ensures_labeled_negative (Tactics 2) (CVC5) (Cached)
+[wp] [Unsuccess] typed_deeper_negative_ensures_deeper_negative (Tactics 3) (CVC5) (Cached)
+[wp] [Unsuccess] typed_recursive_negative_ensures_recursive_negative (Tactics 5) (CVC5) (Cached)
+[wp] Proved goals:   42 / 48
+  Terminating:    12
+  Unreachable:    12
+  Qed:            12
+  CVC5:            6
+  Unsuccess:       6
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  predicate_positive        3        -        4       100%
+  predicate_negative        3        -        4      75.0%
+  function_positive         3        -        4       100%
+  function_negative         3        -        4      75.0%
+  deeper_positive           3        -        4       100%
+  deeper_negative           3        -        4      75.0%
+  recursive_positive        3        -        4       100%
+  recursive_negative        3        -        4      75.0%
+  labeled_positive          3        -        4       100%
+  labeled_negative          3        -        4      75.0%
+  inline_positive           3        -        4       100%
+  inline_negative           3        -        4      75.0%
+------------------------------------------------------------
