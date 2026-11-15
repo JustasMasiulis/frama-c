@@ -716,6 +716,10 @@ struct
   let p_bind = e_bind
   let p_forall = e_forall
   let p_exists = e_exists
+  (* Qed requires the substitution pool to cover the transformed term. Cached
+     substitutions are applied to terms built after them: reserve each target's
+     free variables before opening its binders. *)
+  let e_subst sigma e = Subst.add_term sigma e ; e_subst sigma e
   let p_subst = e_subst
   let p_subst_var = e_subst_var
 
@@ -889,6 +893,8 @@ let alpha () =
 let subst xs vs =
   let sigma = sigma () in
   begin
+    List.iter (fun x -> F.Subst.add_term sigma (e_var x)) xs ;
+    List.iter (F.Subst.add_term sigma) vs ;
     try List.iter2 (fun x v -> F.Subst.add sigma (e_var x) v) xs vs
     with Invalid_argument _ -> raise (Invalid_argument "Wp.Lang.Subst.sigma")
   end ; sigma

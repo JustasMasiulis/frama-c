@@ -45,6 +45,8 @@ struct
     end
 
   let add_sigma env a b =
+    Subst.add_term env.sigma a ;
+    Subst.add_term env.sigma b ;
     Subst.add env.sigma a b
 
   let add_clause env h =
@@ -202,6 +204,7 @@ struct
     | Some s -> s
     | None ->
       let s = Lang.sigma () in
+      F.Subst.add_vars s (Vars.union sigma.dall sigma.dcod) ;
       F.Subst.add_fun s (lookup sigma.def) ;
       F.Subst.add_fun s (fun e -> Tmap.find e sigma.cst) ;
       F.Subst.add_filter s (filter sigma.dall) ;

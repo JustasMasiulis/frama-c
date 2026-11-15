@@ -336,9 +336,14 @@ sig
     val add : sigma -> term -> term -> unit
     val add_fun : sigma -> (term -> term) -> unit
     val add_filter : sigma -> (term -> bool) -> unit
+    val add_vars : sigma -> Vars.t -> unit
+    val add_term : sigma -> term -> unit
+    (** Reserve variables in the fresh-variable pool, so that opened binders
+        cannot capture them: the substitution's domain and codomain. *)
   end
 
   val e_subst : sigma -> term -> term
+  (** Also reserves the target's free variables in [sigma]'s pool. *)
   val p_subst : sigma -> pred -> pred
   val p_subst_var : var -> term -> pred -> pred
 
