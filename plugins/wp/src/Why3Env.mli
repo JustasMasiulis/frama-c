@@ -22,6 +22,9 @@ val set_procs : int -> unit
 
 type prover = Why3.Whyconf.prover
 
+val prover_driver : prover -> Why3.Driver.driver * Why3.Whyconf.config_prover
+(** Reuse the driver within the current Why3 configuration and environment. *)
+
 val ident_why3 : prover -> string
 val ident_wp : prover -> string
 val title : ?version:bool -> prover -> string

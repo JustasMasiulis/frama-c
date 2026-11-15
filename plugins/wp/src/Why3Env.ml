@@ -39,6 +39,7 @@ let extend_config config =
 
 let the_config = ref None
 let the_env = ref None
+let the_drivers = ref Why3.Whyconf.Mprover.empty
 
 let () =
   begin
@@ -46,6 +47,7 @@ let () =
       begin
         the_config := None ;
         the_env := None ;
+        the_drivers := Why3.Whyconf.Mprover.empty ;
       end in
     Wp_parameters.Why3Config.add_update_hook must_reload_config ;
     Wp_parameters.Why3ExtraConfig.add_update_hook must_reload_config ;
@@ -119,6 +121,20 @@ let set_procs = Why3.Controller_itp.set_session_max_tasks
 (* -------------------------------------------------------------------------- *)
 
 type prover = Why3.Whyconf.prover
+
+let prover_driver prover =
+  match Why3.Whyconf.Mprover.find_opt prover !the_drivers with
+  | Some driver -> driver
+  | None ->
+    let config = config () in
+    let pconf = Why3.Whyconf.get_prover_config config prover in
+    let driver = Why3.Driver.load_driver_for_prover
+        (Why3.Whyconf.get_main config) (env ()) pconf in
+    (* Why3 keeps transformation caches per driver identity. Reloading the
+       same driver for every goal retains redundant caches for shared tasks. *)
+    let entry = driver, pconf in
+    the_drivers := Why3.Whyconf.Mprover.add prover entry !the_drivers ;
+    entry
 
 let ident_why3 = Why3.Whyconf.prover_parseable_format
 let ident_wp s =

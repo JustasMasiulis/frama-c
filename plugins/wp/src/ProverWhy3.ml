@@ -20,11 +20,8 @@ let task_of_wpo ~ce wpo =
 (* --- Prover Task                                                        --- *)
 (* -------------------------------------------------------------------------- *)
 
-let prover_task env prover task =
-  let config = Why3Env.config () in
-  let prover_config = Why3.Whyconf.get_prover_config config prover in
-  let drv = Why3.Driver.load_driver_for_prover (Why3.Whyconf.get_main config)
-      env prover_config in
+let prover_task prover task =
+  let drv, prover_config = Why3Env.prover_driver prover in
   drv , prover_config , Why3.Driver.prepare_task drv task
 
 (* -------------------------------------------------------------------------- *)
@@ -392,9 +389,8 @@ let build_proof_task ?(mode=Prover.InteractiveMode.Batch) ?timeout ?steplimit ?m
     if Wp_parameters.Generate.get ()
     then Task.return VCS.no_result (* Only generate *)
     else
-      let env = Why3Env.env () in
       let config = Why3.Whyconf.get_main @@ Why3Env.config () in
-      let drv , pconf , task = prover_task env prover task in
+      let drv , pconf , task = prover_task prover task in
       if Wp_parameters.is_debug_key_enabled dkey_pp_task then
         print_debug_task wpo drv prover task ;
       if is_trivial task then
