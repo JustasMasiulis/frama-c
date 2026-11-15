@@ -1,0 +1,34 @@
+# frama-c -wp [...]
+[kernel] Parsing product_sign.i (no preprocessing)
+[wp] Running WP plugin...
+[wp] [Valid] Goal product_factors_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal product_factors_terminates (Cfg) (Trivial)
+[wp] Warning: Missing RTE guards
+[wp] [Valid] Goal product_sign_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal product_sign_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal product_zero_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal product_zero_terminates (Cfg) (Trivial)
+[wp] 12 goals scheduled
+[wp] [Unsuccess] typed_product_sign_ensures_invalid_product_sign (Qed)
+[wp] [Unsuccess] typed_product_sign_ensures_invalid_shifted_sign (Qed)
+[wp] [Valid] typed_product_sign_ensures_xor_sign (Qed)
+[wp] [Valid] typed_product_sign_assigns (Qed)
+[wp] [Valid] typed_product_zero_ensures_product_zero (Qed)
+[wp] [Valid] typed_product_zero_ensures_shifted_zero (Qed)
+[wp] [Valid] typed_product_zero_assigns (Qed)
+[wp] [Valid] typed_product_factors_ensures_even_negative (Qed)
+[wp] [Valid] typed_product_factors_ensures_odd_negative (Qed)
+[wp] [Valid] typed_product_factors_ensures_positive_factor (Qed)
+[wp] [Unsuccess] typed_product_factors_ensures_invalid_zero_factor (Qed)
+[wp] [Valid] typed_product_factors_assigns (Qed)
+[wp] Proved goals:   15 / 18
+  Terminating:     3
+  Unreachable:     3
+  Qed:             9
+  Unsuccess:       3
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  product_sign              4        -        6      66.7%
+  product_zero              5        -        5       100%
+  product_factors           6        -        7      85.7%
+------------------------------------------------------------
