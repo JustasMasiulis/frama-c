@@ -382,6 +382,13 @@ sig
      of the substitution, and the transformed values.
   *)
 
+  val e_replace_nth : pool:pool -> src:term -> value:term -> int -> term ->
+    (term, int) result
+  (** Replace the one-based nth occurrence of [src], counting paths in
+      [lc_iter] order in the original term, including under binders.
+      Zero requires exactly one occurrence. On failure return the number
+      found (capped at two for zero). All three terms must be lc-closed. *)
+
   val e_subst_var : var -> term -> term -> term
 
   (** {3 Locally Nameless Representation}
@@ -409,6 +416,7 @@ sig
   (** Pass and open binders, maps its direct sub-terms
       and then close then opened binders
       Raises Invalid_argument in case of a bind-term without pool.
+      On a non-binder, [f] visits direct subterms in [lc_iter] order.
       The optional pool must contain all free variables of the term. *)
 
   val f_iter : ?pool:pool -> ?forall:bool -> ?exists:bool -> ?lambda:bool

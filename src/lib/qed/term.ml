@@ -2167,7 +2167,7 @@ struct
     | If(e,a,b) -> c_if (f e) (f a) (f b)
     | Imply(hs,p) -> c_imply (List.map f hs) (f p)
     | Fun(g,xs) -> c_fun g (List.map f xs) e0.tau
-    | Acst(t,v) -> c_const t v
+    | Acst(t,v) -> c_const t (f v)
     | Aget(x,y) -> c_get (f x) (f y)
     | Aset(x,y,z) -> c_set (f x) (f y) (f z)
     | Rget(x,g) -> c_getfield (f x) g
@@ -2219,17 +2219,17 @@ struct
         else lc in
       walk mu lc
 
+  let rec lc_open_at mu k lc =
+    if Bvars.contains k lc.bind then get mu (lc_alpha (lc_open_at mu k)) lc
+    else lc
+
   (* Alpha-convert top-most bound variable with free-variable x *)
   let lc_open x (lc : lc_term) : lc_term =
-    let rec walk mu k lc =
-      if Bvars.contains k lc.bind then
-        get mu (lc_alpha (walk mu k)) lc
-      else lc in
     let k = Bvars.order lc.bind in
     let t = tau_of_var x in
     let mu = cache () in
     set mu (c_bvar k t) (e_var x) ;
-    walk mu k lc
+    lc_open_at mu k lc
 
   (* -------------------------------------------------------------------------- *)
   (* --- Non-Binding Morphism                                               --- *)
@@ -2253,7 +2253,7 @@ struct
     | If(e,a,b) -> e_if (f e) (f a) (f b)
     | Imply(hs,p) -> e_imply (List.map f hs) (f p)
     | Fun(g,xs) -> e_fungen g (List.map f xs) e0.tau
-    | Acst(t,v) -> e_const t v
+    | Acst(t,v) -> e_const t (f v)
     | Aget(x,y) -> e_get (f x) (f y)
     | Aset(x,y,z) -> e_set (f x) (f y) (f z)
     | Rget(x,g) -> e_getfield (f x) g
@@ -2653,7 +2653,19 @@ struct
 
   let f_map ?pool ?forall ?exists ?lambda f e =
     match e.repr with
-    | Apply(a,xs) -> e_apply (f a) (List.map f xs)
+    (* Same callback order as [lc_iter], independent of argument evaluation
+       order. Internal substitution uses [rebuild] and needs no such order. *)
+    | Mod(x,y) -> let x = f x in e_mod x (f y)
+    | Div(x,y) -> let x = f x in e_div x (f y)
+    | Eq(x,y)  -> let x = f x in e_eq x (f y)
+    | Neq(x,y) -> let x = f x in e_neq x (f y)
+    | Lt(x,y)  -> let x = f x in e_lt x (f y)
+    | Leq(x,y) -> let x = f x in e_leq x (f y)
+    | If(e,a,b) -> let e = f e in let a = f a in e_if e a (f b)
+    | Imply(hs,p) -> let hs = List.map f hs in e_imply hs (f p)
+    | Aget(x,y) -> let x = f x in e_get x (f y)
+    | Aset(x,y,z) -> let x = f x in let y = f y in e_set x y (f z)
+    | Apply(a,xs) -> let a = f a in e_apply a (List.map f xs)
     | Bind _ ->
       let pool = match pool with
         | None -> raise (Invalid_argument "Qed.ogic.Term.f_map")
@@ -2661,6 +2673,48 @@ struct
       let ctx,a = e_open ~pool ?forall ?exists ?lambda e in
       e_close ctx (rebuild f a)
     | _ -> rebuild f e
+
+  let e_replace_nth ~pool ~src ~value n root =
+    if n < 0 || not (lc_closed src && lc_closed value && lc_closed root) then
+      invalid_arg "Qed.e_replace_nth" ;
+    (* Count paths, not DAG nodes. Saturate at the first decisive count. *)
+    let limit = if n = 0 then 2 else n in
+    let counts = cache () in
+    let rec count t = if t == src then 1 else get counts count_children t
+    and count_children t =
+      let k = ref 0 in
+      lc_iter (fun child ->
+          if !k < limit then k := !k + min (limit - !k) (count child)) t ;
+      !k in
+    let found = count root in
+    if found = 0 || n > found || (n = 0 && found > 1) then Error found else
+      (* Select children in the original representation. Opening a binder
+         first can reorder canonical operands. Open siblings only as we
+         rebuild, so constructors never receive an exposed bound variable. *)
+      let rec replace open_vars n t =
+        if t == src then value else
+          match t.repr with
+          | Bind(q,tau,body) ->
+            let x = fresh pool tau in
+            let k = Bvars.order body.bind in
+            let mu = cache () in
+            set mu (c_bvar k tau) (e_var x) ;
+            let open_body child = open_vars (lc_open_at mu k child) in
+            e_bind q x (replace open_body n body)
+          | _ ->
+            let remaining = ref n in
+            f_map (fun child ->
+                if !remaining = 0 then open_vars child else
+                  let k = count child in
+                  if !remaining > k then
+                    (remaining := !remaining - k ; open_vars child)
+                  else
+                    let i = !remaining in remaining := 0 ; replace open_vars i child
+              ) t in
+      if not (Bvars.is_empty root.bind) then begin
+        add_vars pool root.vars ; add_vars pool value.vars
+      end ;
+      Ok (replace Stdlib.Fun.id (max 1 n) root)
 
   let f_iter ?pool ?forall ?exists ?lambda f e =
     match e.repr with
