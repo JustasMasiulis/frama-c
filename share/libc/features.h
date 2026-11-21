@@ -147,7 +147,7 @@
 #endif
 
 #define __FC_CAN_INCLUDE_MACHDEP__
-#include "__fc_machdep.h"
+#include <__fc_machdep.h>
 #undef __FC_CAN_INCLUDE_MACHDEP__
 
 /* end __FC_FEATURES_H */

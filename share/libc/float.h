@@ -11,9 +11,7 @@
 #ifndef __FC_FLOAT_H
 #define __FC_FLOAT_H
 
-/* Note: Values for long double are only valid for x86 extended format.
-   Some black magic will be needed if some other format (or none) is
-   supposed to be provided. */
+#include "features.h"
 
 // *_TRUE_MIN and *_HAS_SUBNORM are C11 constants not present in POSIX-1.2008
 
@@ -21,49 +19,41 @@
 
 #define FLT_MANT_DIG		24
 #define DBL_MANT_DIG		53
-#define LDBL_MANT_DIG		64
 #define FLT32_MANT_DIG		24
 #define FLT64_MANT_DIG		64
 
 #define FLT_DIG			6
 #define DBL_DIG			15
-#define LDBL_DIG		18
 #define FLT32_DIG		6
 #define FLT64_DIG		15
 
 #define FLT_MIN_EXP		-125
 #define DBL_MIN_EXP		-1021
-#define LDBL_MIN_EXP		-16381
 #define FLT32_MIN_EXP		-125
 #define FLT64_MIN_EXP		-1021
 
 #define FLT_MIN_10_EXP		-37
 #define DBL_MIN_10_EXP		-307
-#define LDBL_MIN_10_EXP		-4931
 #define FLT32_MIN_10_EXP	-37
 #define FLT64_MIN_10_EXP	-307
 
 #define FLT_MAX_EXP		128
 #define DBL_MAX_EXP		1024
-#define LDBL_MAX_EXP		16384
 #define FLT32_MAX_EXP		128
 #define FLT64_MAX_EXP		1024
 
 #define FLT_MAX_10_EXP		38
 #define DBL_MAX_10_EXP		308
-#define LDBL_MAX_10_EXP		4932
 #define FLT32_MAX_10_EXP	38
 #define FLT64_MAX_10_EXP	308
 
 #define FLT_MAX			0x1.fffffep+127
 #define DBL_MAX			0x1.fffffffffffffp+1023
-#define LDBL_MAX		0x1.fffffffffffffffep+16383L
 #define FLT32_MAX		0x1.fffffep+127
 #define FLT64_MAX		0x1.fffffffffffffp+1023
 
 #define FLT_EPSILON		0x1p-23
 #define DBL_EPSILON		0x1p-52
-#define LDBL_EPSILON		0x1p-63L
 #define FLT32_EPSILON		0x1p-23
 #define FLT64_EPSILON		0x1p-52
 
@@ -75,15 +65,39 @@
 
 #define FLT_MIN			0x1p-126
 #define DBL_MIN			0x1p-1022
-#define LDBL_MIN		0x1p-16382L
 #define FLT32_MIN		0x1p-126
 #define FLT64_MIN		0x1p-1022
 
 #define FLT_TRUE_MIN 0x1p-149
 #define DBL_TRUE_MIN 0x1p-1074
-#define LDBL_TRUE_MIN 0x1p-16445L
 #define FLT32_TRUE_MIN 0x1p-149
 #define FLT64_TRUE_MIN 0x1p-1074
+
+/* MSVC represents long double as binary64, not x87 extended. */
+#ifdef __FC_MACHDEP_MSVC_X86_64
+# define LDBL_MANT_DIG DBL_MANT_DIG
+# define LDBL_DIG DBL_DIG
+# define LDBL_MIN_EXP DBL_MIN_EXP
+# define LDBL_MIN_10_EXP DBL_MIN_10_EXP
+# define LDBL_MAX_EXP DBL_MAX_EXP
+# define LDBL_MAX_10_EXP DBL_MAX_10_EXP
+# define LDBL_MAX 0x1.fffffffffffffp+1023L
+# define LDBL_EPSILON 0x1p-52L
+# define LDBL_MIN 0x1p-1022L
+# define LDBL_TRUE_MIN 0x1p-1074L
+#else
+/* Other targets currently use the model's historical x87 constants. */
+# define LDBL_MANT_DIG 64
+# define LDBL_DIG 18
+# define LDBL_MIN_EXP (-16381)
+# define LDBL_MIN_10_EXP (-4931)
+# define LDBL_MAX_EXP 16384
+# define LDBL_MAX_10_EXP 4932
+# define LDBL_MAX 0x1.fffffffffffffffep+16383L
+# define LDBL_EPSILON 0x1p-63L
+# define LDBL_MIN 0x1p-16382L
+# define LDBL_TRUE_MIN 0x1p-16445L
+#endif
 
 // By default, force IEEE evaluation, but leave
 // the possibility to work at a more abstract level
