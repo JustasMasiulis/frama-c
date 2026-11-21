@@ -203,6 +203,11 @@ let anonymous_attribute = (anonymous_attribute_name, [])
 
 let () = register_noprint AttrUnknown anonymous_attribute_name
 
+(* Frontend metadata, not a source-level C attribute. An enum with a fixed
+   base is a complete object type even when it has no enumerators. *)
+let fixed_enum_base = "fc:fixed-enum-base"
+let () = register_noprint AttrType fixed_enum_base
+
 (* AttrType attributes. *)
 
 let bitfield_attribute_name = "FRAMA_C_BITFIELD_SIZE"
@@ -297,6 +302,7 @@ let find_fc_stdlib_extern_replacement attributes =
 let fc_internal_attributes =
   [ fc_stdlib
   ; anonymous_attribute_name
+  ; fixed_enum_base
   ; frama_c_keep_block
   ; frama_c_ghost_else
   ; frama_c_ghost_formal

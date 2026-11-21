@@ -1741,6 +1741,10 @@ class cil_printer () = object (self)
     'a. global -> (formatter -> 'a -> unit) -> formatter -> 'a -> unit =
     fun _g pp fmt x -> pp fmt x
 
+  method private enum_base fmt enum =
+    if Ast_attributes.(contains fixed_enum_base enum.eattr) then
+      fprintf fmt " : %a" self#ikind enum.ekind
+
   method global fmt (g:global) =
     if print_global g then
       match g with
@@ -1781,22 +1785,24 @@ class cil_printer () = object (self)
           fprintf fmt "/* Following enum is equivalent to %a */@\n"
             (self#typ None)
             (Cil_const.mk_tint enum.ekind);
-        fprintf fmt "%a@[ %a {@\n%a@]@\n}%a;@\n"
+        fprintf fmt "%a@[ %a%a {@\n%a@]@\n}%a;@\n"
           self#pp_keyword "enum"
           (self#typedef g self#enumname) enum
+          self#enum_base enum
           (Pretty_utils.pp_list ~sep:",@\n"
              (fun fmt item ->
                 fprintf fmt "%a = %a"
                   self#varname item.einame
                   self#exp item.eival))
           enum.eitems
-          self#attributes enum.eattr
+          self#attributes Ast_attributes.(drop fixed_enum_base enum.eattr)
 
       | GEnumTagDecl (enum, l) -> (* This is a declaration of a tag *)
         self#line_directive fmt l;
-        fprintf fmt "%a %a;@\n"
+        fprintf fmt "%a %a%a;@\n"
           self#pp_keyword "enum"
           (self#typeref (Cil_const.mk_tenum enum) self#enumname) enum
+          self#enum_base enum
 
       | GCompTag (comp, l) -> (* This is a definition of a tag *)
         let sto_mod, rest_attr = Ast_attributes.split_storage_modifiers comp.cattr in

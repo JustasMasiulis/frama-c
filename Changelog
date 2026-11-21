@@ -18,6 +18,8 @@
 Open Source Release <next-release>
 ###############################################################################
 
+-    Kernel   [2026-11-21] Preserve fixed enum bases from external frontends,
+                          including opaque tags and standalone declarations in printed C.
 *    Libc     [2026-11-21] Use binary64 long-double limits on msvc_x86_64.
 -*   Libc     [2026-10-05] Specify exact GCC clz, ctz and popcount results
 *    Kernel   [2026-10-05] Guard the GCC builtin specification header in printed C

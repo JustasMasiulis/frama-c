@@ -44,6 +44,9 @@ type typeSpecifier = (* Merge all specifiers into one type *)
   | Tstruct of string * field_group list option * attribute list
   | Tunion of string * field_group list option * attribute list
   | Tenum of string * enum_item list option * attribute list
+  (** Enumeration whose representation has already been specified (e.g. a
+      C++ opaque declaration or a definition with an explicit enum-base). *)
+  | TenumFixed of string * specifier * enum_item list option
   | TtypeofE of expression                      (* GCC __typeof__ *)
   | TtypeofT of specifier * decl_type       (* GCC __typeof__ *)
 (* This attribute is common for all types in the mutually recursive group of

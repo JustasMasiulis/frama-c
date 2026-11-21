@@ -5629,7 +5629,8 @@ let rec isCompleteType ?(allowZeroSizeArrays=Machine.gccMode ())
   | TComp { cfields = None } -> false
   | TComp { cstruct ; cfields = Some flds } -> (* Struct or union *)
     complete_type_fields ~allowZeroSizeArrays cstruct flds
-  | TEnum {eitems = []} -> false
+  | TEnum { eitems = []; eattr } ->
+    Ast_attributes.(contains fixed_enum_base eattr)
   | TEnum _ -> true
   | TInt _ | TFloat _ | TPtr _ | TBuiltin_va_list -> true
   | TFun _ -> true (* only object types can be incomplete (6.2.5§1) *)

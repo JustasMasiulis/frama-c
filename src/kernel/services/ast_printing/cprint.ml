@@ -198,6 +198,9 @@ and print_type_spec fmt = function
     fprintf fmt "@[<hov 2>%a@ {@ %a@;}@]"
       (print_struct_name_attr "enum") (n, extraAttrs)
       print_enum_items enum_items
+  | TenumFixed (n, base, items) ->
+    fprintf fmt "enum %s : %a" n print_specifiers base;
+    Option.iter (fprintf fmt "@ {@ %a@;}" print_enum_items) items
   | TtypeofE e -> fprintf fmt "__typeof__(@[%a@])" print_expression e
   | TtypeofT (s,d) ->
     fprintf fmt "__typeof__(@[%a@])"print_onlytype (s, d)

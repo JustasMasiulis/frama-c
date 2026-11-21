@@ -33,6 +33,9 @@ val anonymous_attribute_name : string
 (** Attribute identifying anonymous function parameters. *)
 val anonymous_attribute : attribute
 
+(** Enuminfo with a known fixed underlying integer type. *)
+val fixed_enum_base : string
+
 (** Internal attributes of Frama-C.  *)
 val fc_internal_attributes : string list
 

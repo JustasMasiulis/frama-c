@@ -1231,6 +1231,7 @@ let mkStartOfAndMark loc ((b, _off) as lval) : exp =
 (* Keep a set of self compinfo for composite types *)
 let compInfoNameEnv : (string, compinfo) H.t = H.create 113
 let enumInfoNameEnv : (string, enuminfo) H.t = H.create 113
+let fixedEnumDefinitions : (string, unit) H.t = H.create 17
 
 
 let lookupTypeNoError ghost kind name =
@@ -1280,6 +1281,36 @@ let createEnumInfo (n: string) ~(norig:string) : enuminfo * bool =
     end
 
 
+let set_fixed_enum_kind enum k =
+  if Ast_attributes.(contains fixed_enum_base enum.eattr) && enum.ekind <> k then
+    Errorloc.abort_context "Conflicting underlying types for enum %s" enum.ename;
+  enum.ekind <- k;
+  enum.eattr <- Ast_attributes.(add (fixed_enum_base, []) enum.eattr)
+
+(* A fixed-base declaration establishes both the scoped type and its size,
+   even before the enumerator list is seen. *)
+let declare_fixed_enum ~definition ghost name ~norig kind =
+  let key = kindPlusName "enum" name in
+  let enum =
+    if declared_in_current_scope ~ghost key then
+      match (fst (lookupTypeNoError ghost "enum" name)).tnode with
+      | TEnum ei when Ast_attributes.(contains fixed_enum_base ei.eattr) -> ei
+      | TEnum _ -> Errorloc.abort_context "Enum %s was declared without a fixed base" name
+      | _ -> assert false
+    else
+      let fresh, _ = newAlphaName ghost true "enum" name in
+      let ei, _ = createEnumInfo fresh ~norig in
+      addLocalToEnv ghost key (EnvTyp (mk_tenum ei));
+      ei
+  in
+  set_fixed_enum_kind enum kind;
+  if definition then begin
+    if H.mem fixedEnumDefinitions enum.ename then
+      Errorloc.abort_context "Redefinition of enum %s" name;
+    H.add fixedEnumDefinitions enum.ename ()
+  end;
+  enum
+
 (* kind is either "struct" or "union" or "enum" and n is a name *)
 let findCompType ghost kind name tattr =
   let makeForward () =
@@ -1311,7 +1342,7 @@ let findCompType ghost kind name tattr =
       try List.for_all2 Cil_datatype.Attribute.equal olda tattr
       with Invalid_argument _ -> false
     in
-    if equal then old else makeForward ()
+    if equal || (kind = "enum" && tattr = []) then old else makeForward ()
   with Not_found -> makeForward ()
 
 
@@ -4187,6 +4218,16 @@ let rec doSpecList loc ghost
     at
   in
 
+  let fixed_enum_kind, sortedspecs =
+    match sortedspecs with
+    | [Cabs.TenumFixed (name, base, items)] ->
+      let t = doOnlyType loc ghost base Cabs.JUSTBASE in
+      begin match Ast_types.C.unroll_node t with
+        | TInt k -> Some k, [Cabs.Tenum (name, items, [])]
+        | _ -> Errorloc.abort_context "Non-integral enumeration base"
+      end
+    | _ -> None, sortedspecs
+  in
   (* And now try to make sense of it. See ISO 6.7.2 *)
   let bt =
     match sortedspecs with
@@ -4287,17 +4328,20 @@ let rec doSpecList loc ghost
       if n = "" then
         Kernel.error ~once:true ~current:true
           "Missing enum tag on incomplete enum";
-      findCompType ghost "enum" n []
+      begin match fixed_enum_kind with
+        | None -> findCompType ghost "enum" n []
+        | Some k -> mk_tenum (declare_fixed_enum ~definition:false ghost n ~norig:n k)
+      end
 
     | [Cabs.Tenum (n, Some eil, extraAttrs)] -> (* A definition of an enum *)
       let n' =
         if n <> "" then n else anonStructName "enum" suggestedAnonName in
-      (* make a new name for this enumeration *)
-      let n'', _  = newAlphaName ghost true "enum" n' in
-
-      (* Create the enuminfo, or use one that was created already for a
-       * forward reference *)
-      let enum, _ = createEnumInfo n'' ~norig:n in
+      let enum = match fixed_enum_kind with
+        | Some k -> declare_fixed_enum ~definition:true ghost n' ~norig:n k
+        | None ->
+          let fresh, _ = newAlphaName ghost true "enum" n' in
+          fst (createEnumInfo fresh ~norig:n)
+      in
       let a = extraAttrs @ (getTypeAttrs ()) in
       enum.eattr <- enum.eattr @ (doAttributes ghost a);
       let res = mk_tenum enum in
@@ -4329,10 +4373,19 @@ let rec doSpecList loc ghost
         Cil.increm i 1, item
       in
 
+      let fixed_next = ref Z.zero in
+      let check_fixed kname v =
+        Option.iter (fun k ->
+            if not (Cil.fitsInInt k v) then
+              Errorloc.abort_context "Enumerator %s does not fit its underlying type" kname;
+            fixed_next := Z.succ v
+          ) fixed_enum_kind
+      in
       let loop i item =
         match item with
         | (kname, { expr_node = Cabs.NOTHING}, cloc) ->
           (* use the passed-in 'i' as the value, since none specified *)
+          check_fixed kname !fixed_next;
           processName kname i (convLoc cloc)
         | (kname, e, cloc) ->
           (* constant-eval 'e' to determine tag value *)
@@ -4343,6 +4396,7 @@ let rec doSpecList loc ghost
               "Constant initializer %a not an integer"
               Cil_printer.pp_exp e'
           | Some e'' ->
+            check_fixed kname e'';
             updateEnum e'';
             processName kname e' (convLoc cloc)
       in
@@ -4370,16 +4424,14 @@ let rec doSpecList loc ghost
            – if the enum is packed or sizeof(T) >= sizeof(int), then EI = T
            – otherwise EI = int if T is signed and unsigned int otherwise
            Note that these rules make the enum unsigned if possible *)
-        let unsigned = Z.geq !smallest Z.zero in
-        let smallKind = Cil.intKindForValue !smallest unsigned in
-        let largeKind = Cil.intKindForValue !largest unsigned in
-        let real_kind =
-          if (Cil.bytesSizeOfInt smallKind) > (Cil.bytesSizeOfInt largeKind) then
-            smallKind
-          else
-            largeKind
-        in
-        let ekind =
+        let inferred_kind () =
+          let unsigned = Z.geq !smallest Z.zero in
+          let smallKind = Cil.intKindForValue !smallest unsigned in
+          let largeKind = Cil.intKindForValue !largest unsigned in
+          let real_kind =
+            if Cil.bytesSizeOfInt smallKind > Cil.bytesSizeOfInt largeKind
+            then smallKind else largeKind
+          in
           match Kernel.Enums.get () with
           | Int -> IInt
           | Default when Machine.msvcMode () -> IInt
@@ -4391,7 +4443,7 @@ let rec doSpecList loc ghost
             then real_kind
             else if unsigned then IUInt else IInt
         in
-        enum.ekind <- ekind;
+        if Option.is_none fixed_enum_kind then enum.ekind <- inferred_kind ();
         (* Now that we found the enum's type, retype every item to this type. *)
         let newt = mk_tint enum.ekind in
         let zero = Cil.kinteger ~loc:(Current_loc.get()) enum.ekind 0 in
@@ -4408,7 +4460,8 @@ let rec doSpecList loc ghost
         ignore (List.fold_left2 retype zero eil enum.eitems);
       end;
       (* Record the enum name in the environment *)
-      addLocalToEnv ghost (kindPlusName "enum" n') (EnvTyp res);
+      if Option.is_none fixed_enum_kind then
+        addLocalToEnv ghost (kindPlusName "enum" n') (EnvTyp res);
       (* And define the tag *)
       cabsPushGlobal (GEnumTag (enum, Current_loc.get ()));
       res
@@ -9863,6 +9916,7 @@ and doOnlyTypedef ghost (specs: Cabs.spec_elem list) : unit =
           Cabs.SpecType(Cabs.Tstruct(_, Some _, _)) -> true
         | Cabs.SpecType(Cabs.Tunion(_, Some _, _)) -> true
         | Cabs.SpecType(Cabs.Tenum(_, Some _, _)) -> true
+        | Cabs.SpecType(Cabs.TenumFixed(_, _, Some _)) -> true
         | _ -> false) specs
   in
   match restyp.tnode with
@@ -10419,6 +10473,7 @@ let convFile (path, f) =
   startFile ();
   H.clear compInfoNameEnv;
   H.clear enumInfoNameEnv;
+  H.clear fixedEnumDefinitions;
   IH.clear mustTurnIntoDef;
   H.clear alreadyDefined;
   H.clear staticLocals;
@@ -10450,6 +10505,7 @@ let convFile (path, f) =
   H.clear alreadyDefined;
   H.clear compInfoNameEnv;
   H.clear enumInfoNameEnv;
+  H.clear fixedEnumDefinitions;
   H.clear staticLocals;
   H.clear typedefs;
   Datatype.String.Hashtbl.clear env;

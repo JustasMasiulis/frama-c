@@ -527,6 +527,11 @@ let compare_int e1 e2 =
   | e1,e2 -> Cil_datatype.Exp.compare e1 e2
 (* not strictly accurate, but should do the trick anyway *)
 
+let has_fixed_base ei = Ast_attributes.(contains fixed_enum_base ei.eattr)
+
+let same_enum_representation ei1 ei2 =
+  ei1.ekind = ei2.ekind && has_fixed_base ei1 = has_fixed_base ei2
+
 let have_same_enum_items oldei ei =
   if List.length oldei.eitems <> List.length ei.eitems then
     raise (Failure "different number of enumeration elements");
@@ -564,7 +569,7 @@ module EnumMerging =
         Datatype.String.hash key
       let equal e1 e2 =
         (is_anonymous_enum e1 && is_anonymous_enum e2 &&
-         (same_enum_items e1 e2 ||
+         ((same_enum_representation e1 e2 && same_enum_items e1 e2) ||
           (e1.ename = e2.ename &&
            (e2.ename <-
               fst
@@ -895,6 +900,12 @@ let rec global_annot_pass1 g =
       (ExtMerging.getNode extEq extSyn !currentFidx
          ext ext (Some (l,!currentDeclIdx)))
 
+let rename_enum_tag ei loc =
+  let name = if ei.eorig_name = "" then ei.ename else ei.eorig_name in
+  ei.ename <- fst (Alpha.newAlphaName ~alphaTable:eAlpha ~undolist:None
+                     ~lookupname:name ~data:loc);
+  ei.ereferenced <- true
+
 (* invalid C name. Can't clash with anything. *)
 let enumInfoName kind =
   Format.asprintf "!!!%aEnumInfo!!!" Cil_types.pp_ikind kind
@@ -1021,24 +1032,32 @@ let matchEnumInfoGen (oldei: enuminfo) (ei: enuminfo) : unit =
     (* Replace with the representative data *)
     let oldei = oldeinode.ndata in
     let ei = einode.ndata in
-    (* Try to match them. But if you cannot just make them both integers *)
+    (* A synonym is only a candidate. Let its caller try the next class;
+       an external declaration, on the other hand, reports the mismatch. *)
+    if not (same_enum_representation oldei ei) then begin
+      let pp fmt e =
+        Format.fprintf fmt "%s%a" (if has_fixed_base e then "fixed " else "")
+          Cil_printer.pp_ikind e.ekind
+      in
+      failwith (Format.asprintf "different enumeration representations: %a and %a"
+                  pp oldei pp ei)
+    end;
+    let fixed = has_fixed_base ei in
     try
-      have_same_enum_items oldei ei;
+      (* A fixed-base declaration need not list the enumerators. [union]
+         prefers the definition, including one with an empty body. *)
+      if not fixed || (oldeinode.nloc <> None && einode.nloc <> None) then
+        have_same_enum_items oldei ei;
       (* Set the representative *)
       let newrep, _ = EnumMerging.union oldeinode einode in
       (* We get here if the enumerations match *)
       newrep.ndata.eattr <- Ast_attributes.add_list oldei.eattr ei.eattr
-    with (Cil.Cannot_combine msg | Failure msg) ->
+    with (Cil.Cannot_combine msg | Failure msg) when not fixed ->
       let pp_items = Pretty_utils.pp_list ~pre:"{" ~suf:"}" ~sep:",@ "
           (fun fmt item ->
              Format.fprintf fmt "%s=%a" item.eiorig_name
                Cil_printer.pp_exp item.eival)
       in
-      if ei.ekind <> oldei.ekind then
-        Kernel.abort
-          "@[multiple definitions of enum %s using different int kind@ (%s);@ int kind %a and@ %a@]"
-          oldei.ename msg
-          Cil_printer.pp_ikind oldei.ekind Cil_printer.pp_ikind ei.ekind;
       let oldEnumInfoName = enumInfoName oldei.ekind in
       let enumInfoName = enumInfoName ei.ekind in
       let enumNode = intEnumInfoNode oldei.ekind in
@@ -1766,17 +1785,9 @@ let oneFilePass1 (f:file) : unit =
                 (Some (l, !currentDeclIdx)))
     | GCompTagDecl (ci,_) -> ci.creferenced <- false
     | GEnumTagDecl (ei,_) -> ei.ereferenced <- false
-    | GEnumTag (ei, l) ->
+    | GEnumTag (ei, _) ->
       incr currentDeclIdx;
-      let orig_name =
-        if ei.eorig_name = "" then ei.ename else ei.eorig_name
-      in
-      ignore (Alpha.newAlphaName ~alphaTable:aeAlpha ~undolist:None
-                ~lookupname:orig_name ~data:l);
-      ei.ereferenced <- false;
-      ignore
-        (EnumMerging.getNode eEq eSyn !currentFidx ei ei
-           (Some (l, !currentDeclIdx)))
+      ei.ereferenced <- false
     | GAnnot (gannot, _) ->
       incr currentDeclIdx;
       global_annot_pass1 gannot
@@ -2951,6 +2962,16 @@ let oneFilePass2 (f: file) =
             end
         end
       end
+    | GEnumTagDecl (ei, l) when has_fixed_base ei ->
+      if not ei.ereferenced then begin
+        let rep = EnumMerging.getNode eEq eSyn !currentFidx ei ei None in
+        if not rep.ndata.ereferenced then begin
+          (* Point even the forward declaration at the chosen definition.
+             If no definition follows, reserve the tag name here instead. *)
+          if rep.nloc = None then rename_enum_tag rep.ndata l;
+          mergePushGlobal (GEnumTagDecl (rep.ndata, l))
+        end
+      end
     | GEnumTag (ei, _) as g -> begin
         incr currentDeclIdx;
         if ei.ereferenced then
@@ -2960,15 +2981,7 @@ let oneFilePass2 (f: file) =
             EnumMerging.findReplacement true eEq !currentFidx ei
           with
           | None -> (* We must rename it *)
-            let orig_name =
-              if ei.eorig_name = "" then ei.ename else ei.eorig_name
-            in
-            let newname, _ =
-              Alpha.newAlphaName ~alphaTable:eAlpha ~undolist:None
-                ~lookupname:orig_name ~data:(Current_loc.get ())
-            in
-            ei.ename <- newname;
-            ei.ereferenced <- true;
+            rename_enum_tag ei (Current_loc.get ());
             (* And we must rename the items to using the same name space
              * as the variables *)
             List.iter
@@ -3269,10 +3282,26 @@ let move_spec globals =
        print_missing to_declare);
   List.rev res
 
-let mark_referenced f =
+(* Register definitions before comparing any external declarations: even an
+   empty enum body is a definition and can occur after the first use. *)
+let prepare_file fidx f =
+  let enum_idx = ref 0 in
   let vis =
     object
       inherit Cil.nopCilVisitor
+      method! vglob g =
+        begin match g with
+          | GEnumTag (ei, l) ->
+            incr enum_idx;
+            let name = if ei.eorig_name = "" then ei.ename else ei.eorig_name in
+            ignore (Alpha.newAlphaName ~alphaTable:aeAlpha ~undolist:None
+                      ~lookupname:name ~data:l);
+            ignore (EnumMerging.getNode eEq eSyn fidx ei ei (Some (l, !enum_idx)))
+          | GEnumTagDecl (ei, _) when has_fixed_base ei ->
+            ignore (EnumMerging.getNode eEq eSyn fidx ei ei None)
+          | _ -> ()
+        end;
+        Cil.DoChildren
       method! vvrbl vi = vi.vreferenced <- true; Cil.DoChildren
     end
   in
@@ -3280,7 +3309,7 @@ let mark_referenced f =
 
 let merge (files: file list) (newname: string) : file =
   init ();
-  List.iter mark_referenced files;
+  List.iteri prepare_file files;
   Errorloc.clear_errors ();
 
   (* Make the first pass over the files *)

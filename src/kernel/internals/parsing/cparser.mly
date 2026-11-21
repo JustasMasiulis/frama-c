@@ -1076,8 +1076,22 @@ declaration:                                /* ISO 6.7.*/
     !Lexerhack.reset_typedef();
     doDeclaration spec loc (fst specif) decls
   }
+/* Standalone tag declarations emitted by the fixed-base enum printer.
+   Keep this out of type_spec: `enum E : 3` in a struct is a bit-field. */
+| spec=ioption(SPEC) ENUM n=id_or_typename COLON base=nonempty_list(integer_type_word)
+  body=fixed_enum_body? attrs=attributes SEMICOLON {
+    let loc = Errorloc.convert_loc $sloc in
+    let base = List.map (fun (t,_) -> SpecType t) base in
+    !Lexerhack.reset_typedef();
+    doDeclaration spec loc (SpecType(TenumFixed(n, base, body)) :: List.map (fun a -> SpecAttr a) attrs) []
+  }
 | static_assert_declaration SEMICOLON
     { let (e, m, loc) = $1 in STATIC_ASSERT (e, m, loc) }
+;
+
+fixed_enum_body:
+| LBRACE RBRACE { [] }
+| LBRACE enum_list maybecomma RBRACE { $2 }
 ;
 
 static_assert_declaration:
@@ -1213,8 +1227,7 @@ decl_spec_list_opt_no_named:
 | any_decl_spec decl_spec_list_opt_no_named { $1 :: $2 }
 ;
 
-type_spec:   /* ISO 6.7.2 */
-| VOID     { Tvoid, $1}
+%inline integer_type_word:
 | CHAR     { Tchar, $1 }
 | BOOL     { Tbool, $1 }
 | SHORT    { Tshort, $1 }
@@ -1222,12 +1235,17 @@ type_spec:   /* ISO 6.7.2 */
 | LONG     { Tlong, $1 }
 | INT64    { Tint64, $1 }
 | INT128   { Tint128, $1 }
+| SIGNED   { Tsigned, $1 }
+| UNSIGNED { Tunsigned, $1 }
+;
+
+type_spec:   /* ISO 6.7.2 */
+| integer_type_word { $1 }
+| VOID     { Tvoid, $1 }
 | FLOAT    { Tfloat, $1 }
 | DOUBLE   { Tdouble, $1 }
 | FLOAT32  { Tfloat32, $1 }
 | FLOAT64  { Tfloat64, $1 }
-| SIGNED   { Tsigned, $1 }
-| UNSIGNED { Tunsigned, $1 }
 | STRUCT                 id_or_typename
                                                    { Tstruct ($2, None,    []), $1 }
 | STRUCT just_attributes id_or_typename

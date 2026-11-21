@@ -101,15 +101,32 @@ and childrenTypeSpecifier vis ts =
   | Tunion (n, Some fg, extraAttrs) ->
     let fg' = List.map_no_copy childrenFieldGroup fg in
     if fg' != fg then Tunion( n, Some fg', extraAttrs) else ts
-  | Tenum (n, Some ei, extraAttrs) ->
+  | (Tenum (_, Some _, _) | TenumFixed _) as ts ->
     let doOneEnumItem ((s, e, loc) as ei) =
       let e' = visitCabsExpression vis e in
       if e' != e then (s, e', loc) else ei
     in
-    vis#vEnterScope ();
-    let ei' = List.map_no_copy doOneEnumItem ei in
-    vis#vExitScope();
-    if ei' != ei then Tenum( n, Some ei', extraAttrs) else ts
+    let visit_items ei =
+      vis#vEnterScope ();
+      let ei' = List.map_no_copy doOneEnumItem ei in
+      vis#vExitScope ();
+      ei'
+    in
+    begin match ts with
+      | Tenum (n, Some ei, attrs) ->
+        let ei' = visit_items ei in
+        if ei' == ei then ts else Tenum (n, Some ei', attrs)
+      | TenumFixed (n, base, items) ->
+        let base' = visitCabsSpecifier vis base in
+        begin match items with
+          | None -> if base == base' then ts else TenumFixed (n, base', None)
+          | Some ei ->
+            let ei' = visit_items ei in
+            if base == base' && ei == ei' then ts
+            else TenumFixed (n, base', Some ei')
+        end
+      | _ -> assert false
+    end
   | TtypeofE e ->
     let e' = visitCabsExpression vis e in
     if e' != e then TtypeofE e' else ts
