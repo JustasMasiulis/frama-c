@@ -370,6 +370,12 @@ and explore_tactic env process strategy alternative node =
   match ProofStrategy.tactic env.tree node strategy alternative with
   | None -> failed
   | Some [node'] when not (progress node node') ->
+    begin match alternative.value with
+      | ProofStrategy.Tactic { required = true; tactic } ->
+        Wp_parameters.error ~loc:tactic.loc "[%a] Required '%s' made no progress"
+          pp_node node tactic.value
+      | _ -> ()
+    end ;
     Wp_parameters.debug ~dkey:dkey_strategy
       "@[<hov 2>[%a] tactic has made no progress"
       pp_node node ;
@@ -422,8 +428,13 @@ let explore_hints env process =
 (* --- Automated Solving                                                  --- *)
 (* -------------------------------------------------------------------------- *)
 
-let automated env process : solver =
-  auto env +>> if env.Env.strategies then explore_hints env process else unknown
+let automated env process node =
+  if not env.Env.strategies then auto env node else
+  match ProofStrategy.exact_hint (ProofEngine.main env.tree) with
+  | Some _ when Option.is_some (ProofEngine.get_hint node) ->
+    explore_local_hint env process node
+  | Some _ -> auto env node
+  | None -> (auto env +>> explore_hints env process) node
 
 (* -------------------------------------------------------------------------- *)
 (* --- Apply Script Tactic                                                --- *)
@@ -538,16 +549,18 @@ let task
     then
       ( success wpo (Some Prover.Qed) ; Task.return ())
     else
-      let script =
-        if scratch then [] else
-          Priority.sort @@ ProofScript.decode @@ ProofSession.load wpo
-      in
       let tree = ProofEngine.proof ~main:wpo in
       let env = Env.make tree
           ~valid ~failed ~provers
           ~depth ~width ~backtrack ~auto ~strategies
           ~progress ~result ~success in
-      crawl env (process env) None script >>= fun _ ->
+      (match if strategies then ProofStrategy.exact_hint wpo else None with
+       | Some strategy ->
+         explore_strategy env (process env) strategy (ProofEngine.root tree)
+       | None ->
+         let script = if scratch then [] else
+             Priority.sort @@ ProofScript.decode @@ ProofSession.load wpo in
+         crawl env (process env) None script) >>= fun _ ->
       Env.validate env ;
       ProofEngine.forward tree ;
       Task.return ()

@@ -15,6 +15,8 @@ open Strategy
 val unfold : Lang.lfun -> Lang.F.term list -> Lang.F.term
 
 val tactical : tactical
+val require_local : tactical -> unit
+(** For the unfold tactic, require a single occurrence in the selected clause. *)
 val strategy : ?priority:float -> selection -> strategy
 
 (**************************************************************************)

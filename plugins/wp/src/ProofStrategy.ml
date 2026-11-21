@@ -27,6 +27,7 @@ type strategy = {
 
 and tactic = {
   tactic : string loc ;
+  required : bool ;
   lookup : lookup list ;
   select : value list ;
   params : (string loc * value) list ;
@@ -41,7 +42,8 @@ and alternative =
   | Auto of string loc (* deprecated -wp-auto *)
   | Tactic of tactic
 
-type hint = string * string list (* strategy name, targets *)
+type targets = Properties of string list | GoalId of string loc
+type hint = string * targets
 
 (* -------------------------------------------------------------------------- *)
 (* --- Registry                                                           --- *)
@@ -53,7 +55,9 @@ let kid = ref 0
 let hid : (int,hint) Hashtbl.t = Hashtbl.create 0
 let sid : (int,strategy) Hashtbl.t = Hashtbl.create 0
 let strategies : (string,strategy) Hashtbl.t = Hashtbl.create 0
-let revhints : hint list ref = ref []
+let revhints = ref []
+module IdMap = Map.Make(String)
+let exact = ref IdMap.empty
 
 (* -------------------------------------------------------------------------- *)
 (* --- Printers                                                           --- *)
@@ -62,17 +66,17 @@ let revhints : hint list ref = ref []
 let pp_name fmt { value = s } = Format.pp_print_string fmt s
 let pp_quoted fmt { value = s } = Format.fprintf fmt "%S" s
 
-let pp_lookup fmt = function
-  | { head = true ; goal = true ; hyps = false ; pattern } ->
-    Format.fprintf fmt "\\goal(%a)" Pattern.pp_pattern pattern
-  | { head = true ; goal = false ; pattern } ->
-    Format.fprintf fmt "\\when(%a)" Pattern.pp_pattern pattern
-  | { head = false ; goal = true ; hyps = false ; pattern } ->
-    Format.fprintf fmt "\\ingoal(%a)" Pattern.pp_pattern pattern
-  | { head = false ; goal = false ; pattern } ->
-    Format.fprintf fmt "\\incontext(%a)" Pattern.pp_pattern pattern
-  | { goal = true ; hyps = true ; pattern } ->
-    Format.fprintf fmt "\\pattern(%a)" Pattern.pp_pattern pattern
+let pp_lookup fmt p =
+  let name = match p.head, p.goal, p.hyps with
+    | true, true, _ -> "goal"
+    | true, false, _ -> "when"
+    | false, true, true -> "pattern"
+    | false, true, false -> "ingoal"
+    | false, false, _ -> "incontext" in
+  match p.nth with
+  | None -> Format.fprintf fmt "\\%s(%a)" name Pattern.pp_pattern p.pattern
+  | Some n ->
+    Format.fprintf fmt "\\%s(\\nth_match(%d,%a))" name n Pattern.pp_pattern p.pattern
 
 let pp_select fmt s =
   Format.fprintf fmt "\\select(%a)" Pattern.pp_value s
@@ -100,8 +104,9 @@ let pp_alternative_node fmt = function
     Format.fprintf fmt "@[<hov 2>\\prover(" ;
     List.iter (Format.fprintf fmt "%a,@," pp_quoted) ps ;
     Format.fprintf fmt "%.1f)@]" tm ;
-  | Tactic { tactic ; lookup ; select ; params ; children ; default } ->
-    Format.fprintf fmt "@[<hv 2>\\tactic(%a" pp_quoted tactic ;
+  | Tactic { required ; tactic ; lookup ; select ; params ; children ; default } ->
+    Format.fprintf fmt "@[<hv 2>\\%s(%a"
+      (if required then "required" else "tactic") pp_quoted tactic ;
     List.iter (Format.fprintf fmt ",@ %a" pp_lookup) lookup ;
     List.iter (Format.fprintf fmt ",@ %a" pp_select) select ;
     List.iter (Format.fprintf fmt ",@ %a" pp_param) params ;
@@ -125,7 +130,9 @@ let pp_option fmt s =
 
 let pp_hint fmt ((s,ps): hint) =
   Format.fprintf fmt "%s:@ " s ;
-  Pretty_utils.pp_list ~sep:",@ " pp_option fmt ps
+  match ps with
+  | GoalId id -> Format.fprintf fmt "\\vc(%a)" pp_quoted id
+  | Properties ps -> Pretty_utils.pp_list ~sep:",@ " pp_option fmt ps
 
 (* -------------------------------------------------------------------------- *)
 (* --- Alternative Parser                                                 --- *)
@@ -184,11 +191,18 @@ let parse_name ctxt ~kind ?check p =
 
 let parse_lookup ctxt
     ?(head=true) ?(goal=false) ?(hyps=false) ?(split=false) p =
+  let nth,p = match p.lexpr_node with
+    | PLapp("\\nth_match",[],[{lexpr_node=PLconstant(IntConstant s)};q]) ->
+      begin match int_of_string_opt s with
+        | Some n when n > 0 -> Some n, q
+        | _ -> error ctxt p.lexpr_loc "Expected a positive match index"
+      end
+    | _ -> None,p in
   let name = Format.asprintf "$%d" ctxt.last in
   ctxt.last <- ctxt.last + 1 ;
   let pattern = Pattern.(named name @@ pa_pattern ctxt.p_ctxt p) in
   Hashtbl.add ctxt.dbg_tbl name pattern ;
-  Pattern.{ goal ; hyps ; head ; split ; pattern }
+  Pattern.{ goal ; hyps ; head ; split ; nth ; pattern }
 
 let autoselect select lookup =
   match select , lookup with
@@ -198,21 +212,21 @@ let autoselect select lookup =
   | _ -> select, lookup
 
 let rec parse_tactic_params ctxt
-    ~tactic ~select ~lookup ~params ~children ~default ps =
+    ~required ~tactic ~select ~lookup ~params ~children ~default ps =
   match ps with
   | [] ->
     let select = List.rev select in
     let lookup = List.rev lookup in
     let select,lookup = autoselect select lookup in
     Tactic {
-      tactic ; select ; lookup ;
+      required ; tactic ; select ; lookup ;
       params = List.rev params ;
       children = List.rev children ;
       default ;
     }
   | p::ps ->
     let loc = p.lexpr_loc in
-    let cc = parse_tactic_params ctxt ~tactic in
+    let cc = parse_tactic_params ctxt ~required ~tactic in
     match p.lexpr_node with
     | PLapp("\\goal",[],qs) ->
       let qs = List.map (parse_lookup ~goal:true ctxt) qs in
@@ -262,10 +276,10 @@ let parse_alternative ctxt p =
   | PLapp("\\prover",[],ps) ->
     let prvs,timeout = parse_provers ctxt [] None ps in
     [ localize ~loc @@ Provers(prvs,timeout) ]
-  | PLapp("\\tactic",[],p::ps) ->
+  | PLapp(("\\tactic" | "\\required") as kind,[],p::ps) ->
     let tactic = parse_name ctxt ~kind:"tactic" p in
     [ localize ~loc @@
-      parse_tactic_params ctxt ~tactic
+      parse_tactic_params ctxt ~required:(kind = "\\required") ~tactic
         ~select:[] ~lookup:[] ~params:[] ~children:[] ~default:None ps ]
   | PLapp("\\auto",[],ps) ->
     List.map
@@ -318,9 +332,19 @@ let parse_proofs ctxt loc ps =
   let strategy = name.value in
   if not (Hashtbl.mem strategies strategy) then
     error ctxt name.loc "Unknown strategy '%s'" strategy ;
-  let props = List.concat @@ List.map (parse_hints ctxt) ps in
+  let props = match ps with
+    | [{lexpr_node=PLapp("\\vc",[],[{lexpr_node=PLconstant(StringConstant value)}]);
+        lexpr_loc=loc}] ->
+      if value = "" then error ctxt loc "Empty generated goal id" ;
+      if IdMap.mem value !exact then
+        error ctxt loc "Duplicate proof hint for generated goal '%s'" value ;
+      exact := IdMap.add value (Hashtbl.find strategies strategy,loc) !exact ;
+      GoalId {loc;value}
+    | _ ->
+      let ps = List.concat_map (parse_hints ctxt) ps in
+      revhints := (strategy,ps) :: !revhints ;
+      Properties ps in
   let hint = (strategy, props) in
-  revhints := hint :: !revhints ;
   let id = incr kid ; !kid in
   Hashtbl.add hid id hint ; Ext_id id
 
@@ -446,6 +470,20 @@ let default () =
     ) @@
   Wp_parameters.DefaultStrategies.get ()
 
+let exact_hint goal =
+  Option.map fst (IdMap.find_opt (Wpo.get_gid goal) !exact)
+
+let check_exact_hints goals =
+  if not (IdMap.is_empty !exact) then begin
+    let missing = ref !exact in
+    Bag.iter (fun goal -> missing := IdMap.remove (Wpo.get_gid goal) !missing) goals ;
+    IdMap.iter (fun id (s,loc) ->
+        Wp_parameters.error ~loc
+          "No generated VC '%s' for strategy '%s' in this WP run. \
+           Check -wp-fct/-wp-prop, model and splitting; copy the full id \
+           from -wp-prover none." id s.name.value) !missing
+  end
+
 let hints ?node goal =
   let smoke = Wpo.is_smoke_test goal in
   let pool = ref [] in
@@ -455,8 +493,8 @@ let hints ?node goal =
   let pid = goal.Wpo.po_pid in
   List.iter
     (fun (name,ps) ->
-       if not smoke || List.mem "smoke" ps then
-         if WpPropId.select_by_name ps pid then addname name
+       if (not smoke || List.mem "smoke" ps) && WpPropId.select_by_name ps pid
+       then addname name
     ) !revhints ;
   if not smoke then
     List.iter add @@ List.rev @@ default () ;
@@ -465,9 +503,9 @@ let hints ?node goal =
 let has_hint goal =
   let smoke = Wpo.is_smoke_test goal in
   let pid = goal.Wpo.po_pid in
+  Option.is_some (exact_hint goal) ||
   List.exists (fun (_,ps) ->
-      (not smoke || List.mem "smoke" ps) &&
-      WpPropId.select_by_name ps pid
+      (not smoke || List.mem "smoke" ps) && WpPropId.select_by_name ps pid
     ) !revhints
 
 (* -------------------------------------------------------------------------- *)
@@ -508,8 +546,19 @@ let auto alt =
 
 let dkey_tactical = Wp_parameters.register_category "tactical"
 
-let tactical a =
-  match resolve_tactic a with None -> raise Not_found | Some t -> t
+let with_tactical a run =
+  let t = match resolve_tactic a with None -> raise Not_found | Some t -> t in
+  let save : type v. v Tactical.field -> unit -> unit = fun fd ->
+    let value = t#get_field fd in fun () -> t#set_field fd value in
+  let restore = List.map (function
+      | Tactical.Checkbox fd -> save fd
+      | Spinner(fd,_) -> save fd
+      | Composer(fd,_) -> save fd
+      | Selector(fd,_,_) -> save fd
+      | Search(fd,_,_) -> save fd) t#params in
+  t#reset ;
+  Fun.protect (fun () -> run t)
+    ~finally:(fun () -> t#reset ; List.iter (fun f -> f ()) restore)
 
 let parameter env (t : Tactical.tactical) a =
   try List.find (fun p -> Tactical.pident p = a.value) t#params
@@ -518,18 +567,22 @@ let parameter env (t : Tactical.tactical) a =
       "Parameter '%s' not found (skipped alternative)." a.value ;
     raise Not_found
 
-let rec bind sigma sequent = function
+exception Selection_error of string
+
+let rec bind ~required sigma sequent = function
   | [] -> sigma
   | lookup::binders ->
-    match Pattern.psequent lookup sigma sequent with
-    | None ->
+    match Pattern.psequent ~required lookup sigma sequent with
+    | Error why ->
       Wp_parameters.debug ~dkey:dkey_tactical "[failed] %a@."
         pp_lookup lookup ;
-      raise Not_found
-    | Some sigma ->
+      if required then
+        raise (Selection_error (Format.asprintf "%a: %s" pp_lookup lookup why))
+      else raise Not_found
+    | Ok sigma ->
       Wp_parameters.debug ~dkey:dkey_tactical "[found] %a@."
         pp_lookup lookup ;
-      bind sigma sequent binders
+      bind ~required sigma sequent binders
 
 let select sigma ?goal = function
   | [] ->
@@ -564,7 +617,12 @@ let configure env tactic sigma (a,v) =
         raise Not_found
     end
   | Composer(fd,_) ->
-    tactic#set_field fd (Pattern.select sigma v)
+    let value = Pattern.select sigma v in
+    if Tactical.is_empty value then begin
+      typecheck_error env a.loc "No value for parameter '%s'" a.value ;
+      raise Not_found
+    end ;
+    tactic#set_field fd value
   | Selector(fd,vs,_) ->
     begin
       try
@@ -609,8 +667,12 @@ let tactic tree node strategy alt =
   match alt.value with
   | Default | Strategy _ | Auto _ | Provers _ -> None
   | Tactic t ->
-    try
-      let tactic = tactical t.tactic in
+    let error why =
+      Wp_parameters.error ~loc:t.tactic.loc
+        "[%s] Strategy '%s': required '%s' failed: %s"
+        (Wpo.get_gid (ProofEngine.goal node)) strategy.name.value t.tactic.value why ;
+      None in
+    try with_tactical t.tactic @@ fun tactic ->
       let pool = ProofEngine.pool tree in
       let title = tactic#title in
       let ctxt = ProofEngine.node_context node in
@@ -619,10 +681,11 @@ let tactic tree node strategy alt =
       let subgoals = WpContext.on_context ctxt
           begin fun () ->
             let env = Pattern.env () in
-            let sigma = bind Pattern.empty sequent t.lookup in
+            let sigma = bind ~required:t.required Pattern.empty sequent t.lookup in
             let goal = if t.lookup = [] then Some (snd sequent) else None in
             let selection = select sigma ?goal t.select in
             List.iter (configure env tactic sigma) t.params ;
+            if t.required then TacUnfold.require_local tactic ;
             match Lang.local ~pool (tactic#select console) selection with
             | exception (Not_found | Exit) -> raise Not_found
             | Not_applicable ->
@@ -632,18 +695,29 @@ let tactic tree node strategy alt =
                 "Tactical '%s' configuration error (%s)"
                 t.tactic.value (Printexc.to_string exn) ;
               raise Not_found
+            | Applicable _ when t.required && console#has_error ->
+              raise (Selection_error (Option.value ~default:"not configured" console#get_error))
             | Not_configured ->
+              let why = Option.value ~default:"not configured" console#get_error in
+              if t.required then raise (Selection_error why) ;
               Wp_parameters.error ~loc:t.tactic.loc
-                "Tactical '%s' configuration error"
-                t.tactic.value ;
+                "Tactical '%s' configuration error: %s" t.tactic.value why ;
               raise Not_found
             | Applicable process ->
               let strategy = strategy.name.value in
               let script = ProofScript.jtactic ~strategy tactic selection in
+              if t.required then
+                Wp_parameters.debug ~dkey:dkey_tactical "[%s] %s: %a; params: %a"
+                  (Wpo.get_gid (ProofEngine.goal node)) t.tactic.value
+                  Tactical.pp_selection selection Json.pp script.params ;
               let fork = ProofEngine.fork tree ~anchor:node script process in
               snd @@ ProofEngine.commit fork
           end () in
       Some (List.map (subgoal t.children t.default) subgoals)
-    with Not_found -> None
+    with
+    | Selection_error why -> error why
+    | Not_found ->
+      if t.required then error "not applicable; inspect the sequent with -wp-print"
+      else None
 
 (* -------------------------------------------------------------------------- *)

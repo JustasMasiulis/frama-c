@@ -366,9 +366,10 @@ let debug_tactic env ctxt loc (tac: ProofStrategy.tactic) node =
     let rec apply_all sigma = function
       | [] -> (* we successfully matched all patterns *)
         let goal = if tac.lookup = [] then Some (snd sequent) else None in
-        let tactical = ProofStrategy.tactical tac.tactic in
+        ProofStrategy.with_tactical tac.tactic @@ fun tactical ->
         let select = ProofStrategy.select sigma ?goal tac.select in
         let params, diags = configure env sigma tactical tac.params in
+        if tac.required then TacUnfold.require_local tactical ;
         let fields = extract_matchings dtable printer ~select ~params sigma in
         if diags <> [] then
           result ~loc ~fields diags
@@ -376,13 +377,13 @@ let debug_tactic env ctxt loc (tac: ProofStrategy.tactic) node =
           result ~loc ~fields @@ debug_apply ~loc tactical select sequent
 
       | p::ps ->
-        match Pattern.psequent p sigma sequent with
-        | Some sigma -> (* there are still patterns to match *)
+        match Pattern.psequent ~required:tac.required p sigma sequent with
+        | Ok sigma ->
           apply_all sigma ps
-        | None -> (* we failed to match all patterns *)
+        | Error why ->
           let loc = Pattern.pattern_loc p.pattern in
           let fields = extract_matchings dtable printer sigma in
-          let diag = warning ~loc ~message:"Unmatched pattern" in
+          let diag = warning ~loc ~message:("Unmatched pattern: " ^ why) in
           result ~loc ~fields [diag]
 
     in apply_all Pattern.empty tac.lookup

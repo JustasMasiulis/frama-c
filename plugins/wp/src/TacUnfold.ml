@@ -68,6 +68,7 @@ let condition original p = (* keep original kind of simple condition *)
   | When _ -> When p
   | Core _ -> Core p
   | Init _ -> Init p
+  | Branch(_,yes,no) -> Branch(p,yes,no)
   | _ -> assert false
 
 let collect_term_to_unfold (g, m) = function
@@ -153,15 +154,58 @@ let fold_selection goal_unfolds step_unfolds sequent =
 
 let process (f: sequent -> string * sequent) s = [ f s ]
 
+(* Negative preserves the legacy sequent-wide rewrite. Zero requires a unique
+   occurrence in the clause; positive indices address one syntax-tree use,
+   even if Qed has hash-consed it with other uses. *)
+let occurrence, parameter = Tactical.spinner ~id:"occurrence" ~title:"Occurrence"
+    ~descr:"In selected clause: 0 = unique, n > 0 = nth; -1 = all clauses."
+    ~vmin:(-1) ~default:(-1) ()
+
+let in_clause n (feedback : Tactical.feedback) clause src value =
+  let root = F.e_prop (Tactical.head clause) in
+  match F.QED.e_replace_nth ~pool:feedback#pool ~src ~value n root with
+  | Error found when n = 0 && found > 1 ->
+    feedback#set_error "Repeated term in %a; set parameter 'occurrence' (one-based)"
+      Tactical.pp_clause clause ;
+    Not_configured
+  | Error found ->
+    feedback#set_error "Occurrence %d requested in %a; found %d"
+      (max 1 n) Tactical.pp_clause clause found ;
+    Not_configured
+  | Ok result ->
+    let n = max 1 n in
+    let descr = Format.asprintf "Unfold %a in %a (occurrence %d)"
+        F.pp_term src Tactical.pp_clause clause n in
+    let p = F.p_bool result in
+    match clause with
+    | Goal _ -> Applicable (fun (hs,_) -> [descr,(hs,p)])
+    | Step ({condition = (Type _ | Have _ | When _ | Core _ | Init _ | Branch _)} as s) ->
+      let step = Conditions.update_cond s (condition s p) in
+      Applicable (fun seq -> [descr, Conditions.replace ~at:s.id step seq])
+    | Step _ -> Not_applicable
+
 class unfold =
-  object
+  object(self)
     inherit Tactical.make ~id:"Wp.unfold"
         ~title:"Definition"
         ~descr:"Unfold definitions of predicates and functions."
-        ~params:[]
+        ~params:[parameter]
 
-    method select _feedback (s : Tactical.selection) =
+    method select feedback (s : Tactical.selection) =
       let unfoldings = [ definition ; range ] in
+      let n = self#get_field occurrence in
+      if n >= 0 then
+        match s with
+        | Clause clause | Inside(clause,_) ->
+          let src = Tactical.selected s in
+          begin match F.repr src with
+            | Qed.Logic.Fun(f,es) ->
+              (try in_clause n feedback clause src (unfold f es)
+               with Not_found | Invalid_argument _ -> Not_applicable)
+            | _ -> Not_applicable
+          end
+        | _ -> Not_applicable
+      else
       match s with
       | Multi es ->
         let goal, steps =
@@ -179,4 +223,6 @@ class unfold =
   end
 
 let tactical = Tactical.export (new unfold)
+let require_local (t : Tactical.tactical) =
+  if t#id = tactical#id && t#get_field occurrence < 0 then t#set_field occurrence 0
 let strategy = Strategy.make tactical ~arguments:[]

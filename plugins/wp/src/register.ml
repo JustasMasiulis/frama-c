@@ -752,6 +752,7 @@ let do_wpo_display goal =
 let do_wp_proofs ?provers ?interactive_mode ?scripts ?strategies (goals : Wpo.t Bag.t) =
   let script = script ?provers ?interactive_mode ?scripts ?strategies () in
   ProofStrategy.typecheck () ;
+  if script.strategies then ProofStrategy.check_exact_hints goals ;
   let spawned = script.proverscript || script.provers <> [] in
   begin
     if spawned then do_list_scheduled goals ;

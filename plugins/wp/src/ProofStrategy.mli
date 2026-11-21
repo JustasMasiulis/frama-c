@@ -23,6 +23,7 @@ type strategy = {
 
 and tactic = {
   tactic : string loc ;
+  required : bool ;
   lookup : lookup list ;
   select : value list ;
   params : (string loc * value) list ;
@@ -56,9 +57,11 @@ val loc : strategy -> Fileloc.t
 val find : string -> strategy option
 val hints : ?node:ProofEngine.node -> Wpo.t -> strategy list
 val has_hint : Wpo.t -> bool
+val exact_hint : Wpo.t -> strategy option
+val check_exact_hints : Wpo.t Bag.t -> unit
 
 
-val tactical: string loc -> Tactical.tactical
+val with_tactical: string loc -> (Tactical.tactical -> 'a) -> 'a
 val select:
   sigma -> ?goal:Lang.F.pred -> value list -> Tactical.selection
 val configure:

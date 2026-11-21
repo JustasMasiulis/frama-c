@@ -1967,6 +1967,27 @@ e.g. \verb$"@requires"$.  A proof hint specification applies for all properties
 matching the property filter.  Many proof hints might apply, in which
 case, proof hints will be tried in order.
 
+Use \verb+\vc("full-generated-id")+ as the \emph{only} target to address one
+generated obligation rather than every VC of an ACSL property. For example,
+\begin{verbatim}
+/*@ \wp::strategy instantiate:
+      \required("Wp.instance", \ingoal(P_stamped(slot)),
+        \incontext(h: (\forall integer k; _ ==> P_stamped(k))),
+        \select(h), \param("P1",slot));
+    \wp::strategy open_certificate:
+      \required("Wp.unfold", \ingoal(P_certified(_)), \children(instantiate));
+    \wp::proof open_certificate: \vc("typed_walk_loop_invariant_kept_established");
+*/
+\end{verbatim}
+Find the full id with \verb+frama-c file.c -wp -wp-prover none+ and inspect
+the simplified sequent with \verb+-wp-print+. Run headlessly with
+\verb+-wp-prover tip -wp-script dry+. An exact hint runs on the still-open
+root instead of replaying a saved script or trying unrelated root strategies.
+It is not inherited by its children or by siblings such as \verb+kept_preserved+.
+Qed may discharge a goal before any strategy is needed. In strategy mode a
+missing id in the selected batch is an error: when changing the model,
+splitting, or property filters, update the hint or the batch accordingly.
+
 Strategies shall be defined \emph{before} being used as proof hints. It is
 recommended to write strategies in separated \verb$*.c$ or \verb$*.i$ files and
 to write proof hints right after their target definition.
@@ -1978,6 +1999,7 @@ Strategy consists of list of alternatives with the following syntax:
     \textit{alternative} $::=$ \\
     \quad$|$\quad\verb+\prover+(\verb+"p"+\pdots\verb+"p"+, \textit{timeout}) \\
     \quad$|$\quad\verb+\tactic+(\verb+"id"+, \textit{param}\pdots\textit{param}) \\
+    \quad$|$\quad\verb+\required+(\verb+"id"+, \textit{param}\pdots\textit{param}) \\
     \quad$|$\quad\verb+\auto+(\verb+"id"+\pdots\verb+"id"+) \\
     \quad$|$\quad\verb+\default+ \\
     \quad$|$\quad\textit{strategy}
@@ -1995,6 +2017,12 @@ Each form \emph{alternative} consists of one possible solution to discharge a pr
 \item \verb+\tactic(id,prm...)+ will try to apply the specified tactic with the
   associated parameters. Tactic parameters allow to select the target of the tactic,
   and the strategy to be used on generated sub-goals.
+\item \verb+\required+ has the same parameters, but each lookup must select a
+  unique (clause, term) pair. A missing or ambiguous match, bad configuration,
+  or inapplicable tactic is an error, not a silently skipped alternative.
+  A failed required step makes the command unsuccessful even if a later
+  alternative proves the goal. Use \verb+-wp-msg-key tactical+ to trace the VC,
+  selection and parameters.
 \item \verb+\auto(id,...)+ will try to apply the (deprecated) auto-strategies
   available in \textsf{WP} versions prior to Cobalt.
 \item \textit{name} or \verb$\default$ tries the specified strategy.
@@ -2030,6 +2058,13 @@ Tactic parameters are interpreted as follows:
   \verb+\pattern(ps)+ searches in the entire proof obligation.
   When several patterns are given, all must apply and agree on common pattern variables.
   Pattern syntax is specified below.
+  Within a lookup use \verb+\nth_match(n,pattern)+ to choose the $n$th match
+  (one-based). Matching visits the goal first if included, then hypotheses
+  breadth-first, by existing WP step priority and sequent order. Within a
+  clause it visits distinct terms in preorder. Prefer a distinguishing pattern
+  over an index if possible; indices refer to this generated sequent, not ACSL
+  source positions. Lookups are resolved in order: refine the first ambiguous
+  lookup rather than relying on later lookups to disambiguate it.
 \item \verb+\select(v)+ defines the main target of the selected tactic. The
   value \verb+v+ uses the same syntax as patterns, with pattern variables
   replaced with their matched values. Few tactics support multiple selection,
@@ -2039,6 +2074,14 @@ Tactic parameters are interpreted as follows:
   is selected, the default selection is the proof goal.
 \item \verb+\param(p,v)+ configures the parameter value \verb+p+ of the selected
   tactic with the associated value.
+  Each strategy tactic starts with its default parameter values.
+  With \verb+\required("Wp.unfold",...)+ only one occurrence in the selected
+  goal or hypothesis is unfolded. If the very same term occurs several times
+  there, use e.g. \verb+\param("occurrence",2)+ to rewrite only its second
+  use. This counts uses in the clause's term tree rather than distinct
+  matches. The ordinary Qed simplifications of the rewritten formula still
+  apply. Legacy \verb+\tactic("Wp.unfold",...)+ retains its sequent-wide
+  single-selection behavior unless a nonnegative occurrence is specified.
 \item \verb+\child(a,s)+ applies strategy \verb+s+ to prove the sub-goal named
   \verb+a+ of the tactic.
 \item \verb+\children(s)+ applies strategy \verb+s+ on (other) sub-goals of the

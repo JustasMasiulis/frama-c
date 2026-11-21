@@ -63,6 +63,7 @@ type lookup = {
   goal: bool ;
   hyps: bool ;
   split: bool ;
+  nth: int option ; (** One-based index of a distinct (clause, term) match. *)
   pattern: pattern ;
 }
 
@@ -78,7 +79,8 @@ val iter_sigma : (string -> Tactical.selection -> unit) -> sigma -> unit
 val empty : sigma
 
 (** Matching sequent *)
-val psequent : lookup -> sigma -> Conditions.sequent -> sigma option
+val psequent :
+  required:bool -> lookup -> sigma -> Conditions.sequent -> (sigma, string) result
 
 (** Composing values from matching results *)
 val select : sigma -> value -> Tactical.selection

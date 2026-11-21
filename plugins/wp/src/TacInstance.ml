@@ -145,11 +145,22 @@ class instance =
         let tooltip = fieldname ~range env.index x in
         env.feedback#update_field
           ~tooltip ~range ~enabled:true ~filter:(filter tau) fd ;
+        (* A strategy or replay sets fields directly; a UI filter is not a
+           type check. Do not construct an ill-sorted substitution. *)
+        if not (Tactical.is_empty v) &&
+           not (try F.Tau.equal tau (F.typeof (Tactical.selected v))
+                with Not_found -> false)
+        then env.feedback#set_error "P%d: expected a value of type %a"
+            env.index F.Tau.pretty tau ;
         let lemma = F.QED.e_unbind x phi in
         let bindings,property = self#wrap env lemma fields in
         (x,v) :: bindings , property
       | _ ->
-        List.iter (env.feedback#update_field ~enabled:false) fields ;
+        List.iter (fun fd ->
+            env.feedback#update_field ~enabled:false fd ;
+            if not (Tactical.is_empty (self#get_field fd)) then
+              env.feedback#set_error "No quantified variable for %s" (Tactical.ident fd)
+          ) fields ;
         [] , lemma
 
     method private configure ~side feedback p =
@@ -158,6 +169,7 @@ class instance =
       if has_binder binder lemma then
         let env = { index = 0 ; feedback ; binder } in
         let bindings,phi = self#wrap env lemma fields in
+        if feedback#has_error then Not_configured else
         if List.exists (fun (_,v) -> not (Tactical.is_empty v)) bindings
         then
           match cardinal 1000 bindings with

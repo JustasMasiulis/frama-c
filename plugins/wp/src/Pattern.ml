@@ -348,10 +348,12 @@ let unbind env (binders,bvars) =
   end
 
 let merge env (x : pvar) e =
-  if not @@ Lang.F.Vars.intersect env.bvars (Lang.F.vars e) then
-    match get env x with
-    | Some v -> if not (Lang.F.equal v e) then raise Not_found
-    | None ->
+  match get env x with
+  | Some v -> if not (Lang.F.equal v e) then raise Not_found
+  | None ->
+    (* A captured term must not escape an opened quantifier. Its bound
+       variables, however, are still compared by identity above. *)
+    if not @@ Lang.F.Vars.intersect env.bvars (Lang.F.vars e) then
       env.sigma <- Vmap.add x.value (env.select e) env.sigma
 
 let rec is_any (p : pattern) =
@@ -519,31 +521,6 @@ and pbind env loc q qs p e =
     | _ -> raise Not_found
 
 (* -------------------------------------------------------------------------- *)
-(* --- Deep matching with marking                                         --- *)
-(* -------------------------------------------------------------------------- *)
-
-let rec pchildren env p e =
-  let rs = ref [] in
-  Lang.F.lc_iter (fun e -> rs := e :: !rs) e ;
-  List.exists (pchild env p) (List.rev !rs)
-
-and pchild env p e = (* populate content *)
-  if Lang.F.lc_closed e then
-    not (Lang.F.Tset.mem e env.marked) &&
-    begin
-      env.marked <- Lang.F.Tset.add e env.marked ;
-      ptry env p e || pchildren env p e
-    end
-  else
-    pchildren env p e
-
-let rec plist f =
-  function [] -> None | x::xs ->
-  match f x with
-  | Some _ as result -> result
-  | None -> plist f xs
-
-(* -------------------------------------------------------------------------- *)
 (* --- Pattern Lookup                                                     --- *)
 (* -------------------------------------------------------------------------- *)
 
@@ -552,10 +529,11 @@ type lookup = {
   goal: bool ;
   hyps: bool ;
   split: bool ;
+  nth: int option ;
   pattern: pattern ;
 }
 
-let pclause ~pool { head ; pattern ; split } clause sigma prop =
+let pclause ~pool emit { head ; pattern ; split } clause sigma prop =
   let tprop = Lang.F.e_prop prop in
   let select t =
     if t == tprop then Tactical.Clause clause else Tactical.Inside(clause,t) in
@@ -565,18 +543,23 @@ let pclause ~pool { head ; pattern ; split } clause sigma prop =
     bvars = Lang.F.Vars.empty ;
     marked = Lang.F.Tset.empty ;
   } in
-  let pcond t =
-    (* replace ptry with a populating content version *)
-    if ptry env pattern t || (not head && pchildren env pattern t)
-    then Some env.sigma else None
+  (* A term shared within a clause is one Tactical.Inside selection. Two
+     hypotheses containing that very same term are distinct selections. *)
+  let rec visit t =
+    if not (Lang.F.Tset.mem t env.marked) then begin
+      env.marked <- Lang.F.Tset.add t env.marked ;
+      if Lang.F.lc_closed t && ptry env pattern t then begin
+        emit env.sigma ;
+        env.sigma <- sigma
+      end ;
+      if not head then Lang.F.lc_iter visit t
+    end
   in
   match Lang.F.repr tprop with
-  | And ts when split -> plist pcond ts
-  | _ -> pcond tprop
+  | And ts when split -> List.iter visit ts
+  | _ -> visit tprop
 
 (* --- Step Ordering --- *)
-
-let queue = Queue.create ()
 
 let order (s : Conditions.step) : int =
   match s.condition with
@@ -592,51 +575,47 @@ let order (s : Conditions.step) : int =
 
 let priority sa sb = order sa - order sb
 
-let push (step : Conditions.step) =
+let push queue (step : Conditions.step) =
   match step.condition with
   | Have _ | When _ | Core _ | Init _ | Type _ | State _ | Probe _ -> ()
   | Branch(_,sa,sb) -> Queue.push sa queue ; Queue.push sb queue
   | Either cs -> List.iter (fun s -> Queue.push s queue) cs
 
-(* --- Step Matching --- *)
-
-let pstep ctxt sigma (step : Conditions.step) =
-  let term = Conditions.head step in
-  let clause = Tactical.Step step in
-  pclause ctxt clause sigma term
-
-(* --- Sequence Matching --- *)
-
-let rec psequence ~pool ctxt sigma (seq : Conditions.sequence) =
-  let steps = List.sort priority (Conditions.list seq) in
-  match plist (pstep ~pool ctxt sigma) steps with
-  | Some _ as result ->
-    Queue.clear queue ; result
-  | None ->
-    List.iter push steps ;
-    if Queue.is_empty queue then None else
-      psequence ~pool ctxt sigma (Queue.pop queue)
-
-(* --- Hypotheses Matching --- *)
-
-let phyps ~pool ctxt sigma (seq : Conditions.sequent) =
-  if not ctxt.hyps then None else
-    psequence ~pool ctxt sigma (fst seq)
-
-let pgoal ~pool ctxt sigma (seq : Conditions.sequent) =
-  if not ctxt.goal then None else
-    let goal = snd seq in
-    let clause = Tactical.Goal goal in
-    pclause ~pool ctxt clause sigma goal
-
 let empty = Vmap.empty
 
-let psequent ctxt sigma (seq : Conditions.sequent) =
+let psequent ~required ctxt sigma ((hs,goal) as seq) =
   Conditions.index seq ;
   let pool = Lang.new_pool ~vars:(Conditions.vars_seq seq) () in
-  match pgoal ~pool ctxt sigma seq with
-  | Some _ as result -> result
-  | None -> phyps ~pool ctxt sigma seq
+  let count = ref 0 and first = ref None in
+  let exception Found of sigma in
+  let exception Ambiguous in
+  let emit s =
+    incr count ;
+    match ctxt.nth with
+    | Some n -> if n = !count then raise (Found s)
+    | None when not required -> raise (Found s)
+    | None -> if !count = 1 then first := Some s else raise Ambiguous
+  in
+  try
+    if ctxt.goal then pclause ~pool emit ctxt (Tactical.Goal goal) sigma goal ;
+    if ctxt.hyps then begin
+      let queue = Queue.create () in
+      Queue.push hs queue ;
+      while not (Queue.is_empty queue) do
+        let steps = List.stable_sort priority (Conditions.list (Queue.pop queue)) in
+        List.iter (fun step ->
+            pclause ~pool emit ctxt (Tactical.Step step) sigma (Conditions.head step) ;
+            push queue step
+          ) steps
+      done
+    end ;
+    match ctxt.nth, !first with
+    | None, Some s -> Ok s
+    | None, None -> Error "no match"
+    | Some n, _ -> Error (Printf.sprintf "match %d requested; found %d" n !count)
+  with
+  | Found s -> Ok s
+  | Ambiguous -> Error "ambiguous match; refine the pattern or use \\nth_match(n,pattern)"
 
 (* -------------------------------------------------------------------------- *)
 (* --- Composing Values                                                   --- *)
