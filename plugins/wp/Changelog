@@ -25,6 +25,7 @@ Plugin WP <next-release>
 ###############################################################################
 
 - WP          [2026-11-21] Route strategies by exact generated VC id; require unambiguous tactic selections and unfold individual occurrences
+* WP          [2026-11-25] Initialize aggregate call results; RTE checks returned aggregates
 * WP          [2026-11-14] Fix left-shift comparisons of a common nonzero base of unknown sign
 * WP          [2026-10-05] Use arbitrary-precision bitwise tactic masks
 * WP          [2026-10-05] Preserve value facts in initialization predicates

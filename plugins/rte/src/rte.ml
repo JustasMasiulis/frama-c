@@ -109,6 +109,13 @@ let lval_initialized_assertion ~remove_trivial:_ ~on_alarm lv =
     if not Ast_types.C.(is_fun typ || is_struct_or_union typ) then
       on_alarm ~invalid:false (Alarms.Uninitialized lv)
 
+(* assertion for the initialization of a returned structure or union: WP
+   callers assume every field of an aggregate call result initialized, as
+   they do for scalar results, whose returned reads are checked above. *)
+let returned_initialized_assertion ~remove_trivial:_ ~on_alarm lv =
+  if Ast_types.C.is_struct_or_union (Cil.typeOfLval lv) then
+    on_alarm ~invalid:false (Alarms.Uninitialized lv)
+
 (* assertion for unary minus signed overflow *)
 let uminus_assertion ~remove_trivial ~on_alarm exp =
   (* - expr overflows if exp is TYPE_MIN *)

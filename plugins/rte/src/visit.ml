@@ -117,6 +117,9 @@ class annot_visitor kf flags on_alarm = object (self)
       let no_lval = List.map (fun (s, _, _, _, sref) -> s, [], [], [], sref) l in
       let s' = { s with skind = UnspecifiedSequence no_lval } in
       Cil.ChangeDoChildrenPost (s', fun _ -> s)
+    | Return (Some { enode = Lval lv }, _) when self#do_initialized () ->
+      self#generate_assertion Rte.returned_initialized_assertion lv;
+      Cil.DoChildren
     | _ -> Cil.DoChildren
 
   method private check_mem_access ~kind dest =

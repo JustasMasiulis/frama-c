@@ -1372,11 +1372,13 @@ struct
         let re = L.in_frame call.frame_post L.result () in
         let te = L.in_frame call.frame_post L.return () in
         let value = C.result call.sigma_pre tr re in
+        (* Callers assume aggregate results fully initialized: with
+           -rte-initialized, RTE makes the callee prove it at each return. *)
         let init = match obj with
-          | Ctypes.C_int _ | Ctypes.C_float _ | Ctypes.C_pointer _ ->
+          | Ctypes.C_int _ | Ctypes.C_float _ | Ctypes.C_pointer _
+          | Ctypes.C_comp _ ->
             M.stored_init call.seq_result obj loc (Cvalues.initialized_obj obj)
-          (* Returning an aggregate does not initialize all of its fields. *)
-          | Ctypes.C_comp _ | Ctypes.C_array _ -> []
+          | Ctypes.C_array _ -> []
         in
         C.equal_typ tr vr (C.cast tr te (Val value)) ::
         List.map Cvalues.equation init

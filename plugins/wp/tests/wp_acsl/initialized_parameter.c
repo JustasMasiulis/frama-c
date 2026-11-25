@@ -308,9 +308,9 @@ struct pair complete_result(void)
   return value;
 }
 
-/* Returning aggregates still does not transport their initialization shape.
-   This safe native caller remains an unsupported proof boundary, rather than
-   being certified from numerical result-field postconditions. */
+/* Callers assume an aggregate call result fully initialized; with
+   -rte-initialized the callee proves it at its return (partial_result's
+   return is the unproved obligation, not partial_returned_expression). */
 /*@ assigns \nothing; */
 int returned_expression(void)
 {

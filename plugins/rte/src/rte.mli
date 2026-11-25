@@ -19,6 +19,7 @@ type 'a alarm_gen =
 
 val lval_assertion: read_only: Alarms.access_kind -> lval alarm_gen
 val lval_initialized_assertion: lval alarm_gen
+val returned_initialized_assertion: lval alarm_gen
 val divmod_assertion: exp alarm_gen
 val signed_div_assertion: (exp * exp * exp) alarm_gen
 val shift_width_assertion: (exp * typ) alarm_gen
