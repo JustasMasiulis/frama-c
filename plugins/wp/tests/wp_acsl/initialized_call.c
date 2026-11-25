@@ -64,6 +64,9 @@ void discard(void)
 
 struct pair { int first; int second; };
 
+/* Not provable: value.second is left uninitialized at the return. This RTE
+   initialization assertion is the obligation that a structure result is
+   fully initialized. */
 /*@ assigns \nothing; ensures \result.first == 4; */
 struct pair partial(void)
 {
@@ -72,12 +75,13 @@ struct pair partial(void)
   return value;
 }
 
-/* Returning a struct must not make its uninitialized fields readable. */
+/* Callers assume every field of a structure result initialized: proved here,
+   and checked by partial's return assertion. */
 /*@ assigns \nothing; */
 void use_partial(void)
 {
   struct pair value = partial();
-  //@ check invalid_initialized: \initialized(&value.second);
+  //@ check assumed_initialized: \initialized(&value.second);
 }
 
 /* Initializing the destination must preserve other initialization states. */

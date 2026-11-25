@@ -1372,13 +1372,19 @@ struct
         let re = L.in_frame call.frame_post L.result () in
         let te = L.in_frame call.frame_post L.return () in
         let value = C.result call.sigma_pre tr re in
-        (* Callers assume aggregate results fully initialized: with
-           -rte-initialized, RTE makes the callee prove it at each return. *)
-        let init = match obj with
-          | Ctypes.C_int _ | Ctypes.C_float _ | Ctypes.C_pointer _
-          | Ctypes.C_comp _ ->
+        (* Callers assume the results of RteGen.initialized_result structures
+           fully initialized: with -rte-initialized, RTE makes the callee
+           prove each of their fields at each return. Returning another
+           aggregate (with a union...) does not initialize it. *)
+        let assumed = match obj with
+          | Ctypes.C_int _ | Ctypes.C_float _ | Ctypes.C_pointer _ -> true
+          | Ctypes.C_comp _ -> RteGen.initialized_result tr
+          | Ctypes.C_array _ -> false
+        in
+        let init =
+          if assumed then
             M.stored_init call.seq_result obj loc (Cvalues.initialized_obj obj)
-          | Ctypes.C_array _ -> []
+          else []
         in
         C.equal_typ tr vr (C.cast tr te (Val value)) ::
         List.map Cvalues.equation init

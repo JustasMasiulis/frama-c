@@ -109,12 +109,77 @@ let lval_initialized_assertion ~remove_trivial:_ ~on_alarm lv =
     if not Ast_types.C.(is_fun typ || is_struct_or_union typ) then
       on_alarm ~invalid:false (Alarms.Uninitialized lv)
 
-(* assertion for the initialization of a returned structure or union: WP
-   callers assume every field of an aggregate call result initialized, as
-   they do for scalar results, whose returned reads are checked above. *)
+(* Structures whose initialization is checked field by field: no union and
+   no array of unknown length anywhere inside, recursing through structure
+   fields and array elements. *)
+let rec fields_initialization_checkable typ =
+  match Ast_types.C.unroll_node typ with
+  | TComp { cstruct = true; cfields = Some fields } ->
+    List.for_all (fun fi -> fields_initialization_checkable fi.ftype) fields
+  | TComp _ -> false
+  | TArray (elt, Some size) ->
+    Option.is_some (Cil.constFoldToInt size)
+    && fields_initialization_checkable elt
+  | TArray (_, None) -> false
+  | _ -> true
+
+(* Call results of these structure types are assumed fully initialized by WP
+   callers (Wp.CfgWP.cc_result, through RteGen.initialized_result), and are
+   checked by [returned_initialized_assertion] at each [return]. Other
+   aggregate results are neither assumed nor checked. *)
+let initialized_result typ =
+  Ast_types.C.is_struct typ && fields_initialization_checkable typ
+
+(* [true] when every bit of a value of the checkable type [typ] belongs to a
+   field, so that [\initialized] on the whole value does not cover padding.
+   Bit-fields are conservatively considered padded. *)
+let rec without_padding typ =
+  match Ast_types.C.unroll_node typ with
+  | TComp { cfields = Some fields } ->
+    List.for_all
+      (fun fi -> fi.fbitfield = None && without_padding fi.ftype)
+      fields
+    && Cil.bitsSizeOf typ
+       = List.fold_left (fun bits fi -> bits + Cil.bitsSizeOf fi.ftype) 0 fields
+  | TArray (elt, _) -> without_padding elt
+  | _ -> true
+
+(* One alarm per scalar field and per non-empty array field of the checkable
+   value [lv], recursing through structure fields and through the elements of
+   arrays whose elements contain padding: padding itself is never required to
+   be initialized (Eva reads it as uninitialized bytes). *)
+let rec fields_initialized_assertion ~on_alarm lv typ =
+  match Ast_types.C.unroll_node typ with
+  | TComp { cfields = Some fields } ->
+    List.iter
+      (fun fi ->
+         let field = Cil.addOffsetLval (Field (fi, NoOffset)) lv in
+         fields_initialized_assertion ~on_alarm field fi.ftype)
+      fields
+  | TArray (elt, Some size) ->
+    let length = Z.to_int (Option.get (Cil.constFoldToInt size)) in
+    if length > 0 && without_padding elt then
+      on_alarm ~invalid:false (Alarms.Uninitialized lv)
+    else
+      for i = 0 to length - 1 do
+        let index = Cil.integer ~loc:Options.gen_loc i in
+        let element = Cil.addOffsetLval (Index (index, NoOffset)) lv in
+        fields_initialized_assertion ~on_alarm element elt
+      done
+  | _ -> on_alarm ~invalid:false (Alarms.Uninitialized lv)
+
+(* assertion for the initialization of a returned structure: WP callers
+   assume the fields of [initialized_result] call results initialized, as
+   they do for scalar results, whose returned reads are checked above.
+   As in [lval_initialized_assertion], a global variable is considered
+   initialized (at program start, then only written with initialized
+   values). *)
 let returned_initialized_assertion ~remove_trivial:_ ~on_alarm lv =
-  if Ast_types.C.is_struct_or_union (Cil.typeOfLval lv) then
-    on_alarm ~invalid:false (Alarms.Uninitialized lv)
+  match lv with
+  | Var vi, NoOffset when vi.vglob -> ()
+  | _ ->
+    let typ = Cil.typeOfLval lv in
+    if initialized_result typ then fields_initialized_assertion ~on_alarm lv typ
 
 (* assertion for unary minus signed overflow *)
 let uminus_assertion ~remove_trivial ~on_alarm exp =

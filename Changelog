@@ -18,6 +18,9 @@
 Open Source Release <next-release>
 ###############################################################################
 
+-*   Rte      [2026-11-25] With -rte-initialized, check each field (not the padding)
+                          at each return of a structure without union, except of a
+                          global variable; WP callers assume these results initialized.
 -    Kernel   [2026-11-21] Preserve fixed enum bases from external frontends,
                           including opaque tags and standalone declarations in printed C.
 *    Libc     [2026-11-21] Use binary64 long-double limits on msvc_x86_64.

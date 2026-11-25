@@ -20,6 +20,13 @@ type 'a alarm_gen =
 val lval_assertion: read_only: Alarms.access_kind -> lval alarm_gen
 val lval_initialized_assertion: lval alarm_gen
 val returned_initialized_assertion: lval alarm_gen
+
+val initialized_result: typ -> bool
+(** Structure types whose call results are assumed fully initialized by WP
+    callers and checked at [return] by [returned_initialized_assertion]:
+    structures with no union and no array of unknown length, recursing
+    through structure fields and array elements. *)
+
 val divmod_assertion: exp alarm_gen
 val signed_div_assertion: (exp * exp * exp) alarm_gen
 val shift_width_assertion: (exp * typ) alarm_gen

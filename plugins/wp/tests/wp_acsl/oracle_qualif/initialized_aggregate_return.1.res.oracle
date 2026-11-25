@@ -1,0 +1,167 @@
+# frama-c -wp -wp-rte -wp-model 'Typed (Nocast)' -wp-timeout 3 [...]
+[kernel] Parsing initialized_aggregate_return.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function copy_initialized
+[rte:annot] annotating function copy_unknown
+[rte:annot] annotating function flags_partial
+[rte:annot] annotating function full
+[rte:annot] annotating function get_current
+[rte:annot] annotating function identity_initialized
+[rte:annot] annotating function identity_unknown
+[rte:annot] annotating function make_optional
+[rte:annot] annotating function make_word
+[rte:annot] annotating function nested_full
+[rte:annot] annotating function nested_partial_array
+[rte:annot] annotating function nested_partial_struct
+[rte:annot] annotating function partial
+[rte:annot] annotating function table_full
+[rte:annot] annotating function table_partial
+[rte:annot] annotating function use
+[kernel:annot:missing-spec] initialized_aggregate_return.c:23: Warning: 
+  Neither code nor explicit exits and terminates for function make, generating
+  default clauses. See -generated-spec-* options for more info.
+[rte:annot] annotating function use_flags
+[rte:annot] annotating function use_optional
+[rte:annot] annotating function use_partial
+[rte:annot] annotating function use_word
+[wp] [Valid] Goal copy_initialized_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal copy_initialized_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal copy_unknown_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal copy_unknown_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal flags_partial_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal flags_partial_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal full_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal full_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal get_current_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal get_current_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal identity_initialized_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal identity_initialized_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal identity_unknown_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal identity_unknown_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal make_optional_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal make_optional_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal make_word_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal make_word_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal nested_full_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal nested_full_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal nested_partial_array_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal nested_partial_array_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal nested_partial_struct_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal nested_partial_struct_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal partial_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal partial_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal table_full_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal table_full_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal table_partial_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal table_partial_terminates (Cfg) (Trivial)
+[wp:unsupported:bitfield] initialized_aggregate_return.c:121: Warning: 
+  Accessing bitfields with Hoare model might be unsound.
+  Please refer to WP manual.
+[wp:unsupported:bitfield] initialized_aggregate_return.c:129: Warning: 
+  Accessing bitfields with Hoare model might be unsound.
+  Please refer to WP manual.
+[wp:unsupported:union] initialized_aggregate_return.c:171: Warning: 
+  Accessing union fields with Hoare model might be unsound.
+  Please refer to WP manual.
+[wp:unsupported:union] initialized_aggregate_return.c:179: Warning: 
+  Accessing union fields with Hoare model might be unsound.
+  Please refer to WP manual.
+[wp:unsupported:union] initialized_aggregate_return.c:191: Warning: 
+  Accessing union fields with Hoare model might be unsound.
+  Please refer to WP manual.
+[wp] 66 goals scheduled
+[wp] [Valid] typed_nocast_use_terminates (Qed)
+[wp] [Valid] typed_nocast_use_exits (Qed)
+[wp] [Valid] typed_nocast_use_check_returned (Qed)
+[wp] [Valid] typed_nocast_use_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_use_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_use_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_use_assigns_normal_part4 (Qed)
+[wp] [Valid] typed_nocast_use_assigns_exit (Qed)
+[wp] [Valid] typed_nocast_full_assigns_part1 (Qed)
+[wp] [Valid] typed_nocast_full_assigns_part2 (Qed)
+[wp] [Valid] typed_nocast_partial_assigns (Qed)
+[wp] [Valid] typed_nocast_use_partial_terminates (Qed)
+[wp] [Valid] typed_nocast_use_partial_exits (Qed)
+[wp] [Valid] typed_nocast_use_partial_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_use_partial_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_use_partial_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_use_partial_assigns_exit (Qed)
+[wp] [Valid] typed_nocast_nested_full_assigns_part1 (Qed)
+[wp] [Valid] typed_nocast_nested_full_assigns_part2 (Qed)
+[wp] [Valid] typed_nocast_nested_full_assigns_part3 (Qed)
+[wp] [Valid] typed_nocast_nested_full_assigns_part4 (Qed)
+[wp] [Valid] typed_nocast_nested_full_assigns_part5 (Qed)
+[wp] [Valid] typed_nocast_nested_partial_struct_assigns_part1 (Qed)
+[wp] [Valid] typed_nocast_nested_partial_struct_assigns_part2 (Qed)
+[wp] [Valid] typed_nocast_nested_partial_struct_assigns_part3 (Qed)
+[wp] [Valid] typed_nocast_nested_partial_struct_assigns_part4 (Qed)
+[wp] [Valid] typed_nocast_nested_partial_array_assigns_part1 (Qed)
+[wp] [Valid] typed_nocast_nested_partial_array_assigns_part2 (Qed)
+[wp] [Valid] typed_nocast_nested_partial_array_assigns_part3 (Qed)
+[wp] [Valid] typed_nocast_nested_partial_array_assigns_part4 (Qed)
+[wp] [Valid] typed_nocast_table_full_assigns_part1 (Qed)
+[wp] [Valid] typed_nocast_table_full_assigns_part2 (Qed)
+[wp] [Valid] typed_nocast_table_full_assigns_part3 (Qed)
+[wp] [Valid] typed_nocast_table_full_assigns_part4 (Qed)
+[wp] [Valid] typed_nocast_table_partial_assigns_part1 (Qed)
+[wp] [Valid] typed_nocast_table_partial_assigns_part2 (Qed)
+[wp] [Valid] typed_nocast_table_partial_assigns_part3 (Qed)
+[wp] [Valid] typed_nocast_flags_partial_assigns (Qed)
+[wp] [Valid] typed_nocast_use_flags_terminates (Qed)
+[wp] [Valid] typed_nocast_use_flags_exits (Qed)
+[wp] [Valid] typed_nocast_use_flags_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_use_flags_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_use_flags_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_use_flags_assigns_exit (Qed)
+[wp] [Valid] typed_nocast_copy_initialized_assert_rte_mem_access (Qed)
+[wp] [Valid] typed_nocast_copy_initialized_assigns (Qed)
+[wp] [Valid] typed_nocast_copy_unknown_assert_rte_mem_access (Qed)
+[wp] [Valid] typed_nocast_copy_unknown_assigns (Qed)
+[wp] [Valid] typed_nocast_identity_initialized_assigns (Qed)
+[wp] [Valid] typed_nocast_identity_unknown_assigns (Qed)
+[wp] [Valid] typed_nocast_get_current_assigns (Qed)
+[wp] [Valid] typed_nocast_make_word_assigns (Qed)
+[wp] [Valid] typed_nocast_use_word_terminates (Qed)
+[wp] [Valid] typed_nocast_use_word_exits (Qed)
+[wp] [Valid] typed_nocast_use_word_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_use_word_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_use_word_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_use_word_assigns_exit (Qed)
+[wp] [Valid] typed_nocast_make_optional_assigns_part1 (Qed)
+[wp] [Valid] typed_nocast_make_optional_assigns_part2 (Qed)
+[wp] [Valid] typed_nocast_use_optional_terminates (Qed)
+[wp] [Valid] typed_nocast_use_optional_exits (Qed)
+[wp] [Valid] typed_nocast_use_optional_assigns_normal_part1 (Qed)
+[wp] [Valid] typed_nocast_use_optional_assigns_normal_part2 (Qed)
+[wp] [Valid] typed_nocast_use_optional_assigns_normal_part3 (Qed)
+[wp] [Valid] typed_nocast_use_optional_assigns_exit (Qed)
+[wp] Proved goals:   96 / 96
+  Terminating:    15
+  Unreachable:    15
+  Qed:            66
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  use                       8        -        8       100%
+  full                      4        -        4       100%
+  partial                   3        -        3       100%
+  use_partial               6        -        6       100%
+  nested_full               7        -        7       100%
+  nested_partial_struct     6        -        6       100%
+  nested_partial_array      6        -        6       100%
+  table_full                6        -        6       100%
+  table_partial             5        -        5       100%
+  flags_partial             3        -        3       100%
+  use_flags                 6        -        6       100%
+  copy_initialized          4        -        4       100%
+  copy_unknown              4        -        4       100%
+  identity_initialized      3        -        3       100%
+  identity_unknown          3        -        3       100%
+  get_current               3        -        3       100%
+  make_word                 3        -        3       100%
+  use_word                  6        -        6       100%
+  make_optional             4        -        4       100%
+  use_optional              6        -        6       100%
+------------------------------------------------------------

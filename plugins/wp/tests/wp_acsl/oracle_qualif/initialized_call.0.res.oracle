@@ -28,7 +28,7 @@
 [wp] [Valid] Goal pointer_terminates (Cfg) (Trivial)
 [wp] [Valid] Goal with_result_exits (Cfg) (Unreachable)
 [wp] [Valid] Goal with_result_terminates (Cfg) (Trivial)
-[wp] 64 goals scheduled
+[wp] 66 goals scheduled
 [wp] [Valid] typed_nocast_plain_ensures (Qed)
 [wp] [Valid] typed_nocast_plain_assigns (Qed)
 [wp] [Valid] typed_nocast_with_result_ensures (Qed)
@@ -78,10 +78,12 @@
 [wp] [Valid] typed_nocast_discard_assigns_normal (Qed)
 [wp] [Valid] typed_nocast_discard_assigns_exit (Qed)
 [wp] [Valid] typed_nocast_partial_ensures (Qed)
+[wp] [Valid] typed_nocast_partial_assert_rte_initialization (Qed)
+[wp] [Unsuccess] typed_nocast_partial_assert_rte_initialization_2 (Alt-Ergo) (Cached)
 [wp] [Valid] typed_nocast_partial_assigns (Qed)
 [wp] [Valid] typed_nocast_use_partial_terminates (Qed)
 [wp] [Valid] typed_nocast_use_partial_exits (Qed)
-[wp] [Unsuccess] typed_nocast_use_partial_check_invalid_initialized (Alt-Ergo) (Cached)
+[wp] [Valid] typed_nocast_use_partial_check_assumed_initialized (Qed)
 [wp] [Valid] typed_nocast_use_partial_assigns_normal_part1 (Qed)
 [wp] [Valid] typed_nocast_use_partial_assigns_normal_part2 (Qed)
 [wp] [Valid] typed_nocast_use_partial_assigns_exit (Qed)
@@ -93,10 +95,10 @@
 [wp] [Valid] typed_nocast_store_result_assigns_normal_part1 (Qed)
 [wp] [Valid] typed_nocast_store_result_assigns_normal_part2 (Qed)
 [wp] [Valid] typed_nocast_store_result_assigns_exit (Qed)
-[wp] Proved goals:   74 / 76
+[wp] Proved goals:   76 / 78
   Terminating:     6
   Unreachable:     6
-  Qed:            61
+  Qed:            63
   Alt-Ergo:        1
   Unsuccess:       2
 ------------------------------------------------------------
@@ -111,7 +113,7 @@
   use_pointer               7        -        7       100%
   use_floating              7        -        7       100%
   discard                   4        -        4       100%
-  partial                   4        -        4       100%
-  use_partial               5        -        6      83.3%
+  partial                   5        -        6      83.3%
+  use_partial               6        -        6       100%
   store_result              6        1        8      87.5%
 ------------------------------------------------------------

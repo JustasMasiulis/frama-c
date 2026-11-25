@@ -66,7 +66,7 @@
 [wp] [Valid] Goal read_pair_terminates (Cfg) (Trivial)
 [wp] [Valid] Goal read_second_exits (Cfg) (Unreachable)
 [wp] [Valid] Goal read_second_terminates (Cfg) (Trivial)
-[wp] 237 goals scheduled
+[wp] 241 goals scheduled
 [wp] [Valid] typed_nocast_read_pair_ensures (Qed)
 [wp] [Valid] typed_nocast_read_pair_assert_rte_initialization (Qed)
 [wp] [Valid] typed_nocast_read_pair_assigns (Qed)
@@ -285,6 +285,8 @@
 [wp] [Valid] typed_nocast_outside_matrix_assigns (Qed)
 [wp] [Valid] typed_nocast_complete_result_ensures (Qed)
 [wp] [Valid] typed_nocast_complete_result_ensures_2 (Qed)
+[wp] [Valid] typed_nocast_complete_result_assert_rte_initialization (Qed)
+[wp] [Valid] typed_nocast_complete_result_assert_rte_initialization_2 (Qed)
 [wp] [Valid] typed_nocast_complete_result_assigns (Qed)
 [wp] [Valid] typed_nocast_returned_expression_terminates (Qed)
 [wp] [Valid] typed_nocast_returned_expression_exits (Qed)
@@ -293,8 +295,10 @@
 [wp] [Valid] typed_nocast_returned_expression_assigns_normal_part3 (Qed)
 [wp] [Valid] typed_nocast_returned_expression_assigns_exit_part1 (Qed)
 [wp] [Valid] typed_nocast_returned_expression_assigns_exit_part2 (Qed)
-[wp] [Unsuccess] typed_nocast_returned_expression_call_read_pair_requires (CVC5) (Cached)
+[wp] [Valid] typed_nocast_returned_expression_call_read_pair_requires (Qed)
 [wp] [Valid] typed_nocast_partial_result_ensures (Qed)
+[wp] [Valid] typed_nocast_partial_result_assert_rte_initialization (Qed)
+[wp] [Unsuccess] typed_nocast_partial_result_assert_rte_initialization_2 (CVC5) (Cached)
 [wp] [Valid] typed_nocast_partial_result_assigns (Qed)
 [wp] [Valid] typed_nocast_partial_returned_expression_terminates (Qed)
 [wp] [Valid] typed_nocast_partial_returned_expression_exits (Qed)
@@ -303,13 +307,13 @@
 [wp] [Valid] typed_nocast_partial_returned_expression_assigns_normal_part3 (Qed)
 [wp] [Valid] typed_nocast_partial_returned_expression_assigns_exit_part1 (Qed)
 [wp] [Valid] typed_nocast_partial_returned_expression_assigns_exit_part2 (Qed)
-[wp] [Unsuccess] typed_nocast_partial_returned_expression_call_read_pair_requires (CVC5) (Cached)
-[wp] Proved goals:  246 / 263
+[wp] [Valid] typed_nocast_partial_returned_expression_call_read_pair_requires (Qed)
+[wp] Proved goals:  251 / 267
   Terminating:    13
   Unreachable:    13
-  Qed:           215
+  Qed:           220
   CVC5:            5
-  Unsuccess:      17
+  Unsuccess:      16
 ------------------------------------------------------------
  Functions                 WP     Alt-Ergo  Total   Success
   read_pair                 5        -        5       100%
@@ -345,8 +349,8 @@
   after_matrix_row          5        -        6      83.3%
   after_matrix_column       5        -        6      83.3%
   outside_matrix            3        -        5      60.0%
-  complete_result           5        -        5       100%
-  returned_expression       7        -        8      87.5%
-  partial_result            4        -        4       100%
-  partial_returned_expression   7    -        8      87.5%
+  complete_result           7        -        7       100%
+  returned_expression       8        -        8       100%
+  partial_result            5        -        6      83.3%
+  partial_returned_expression   8    -        8       100%
 ------------------------------------------------------------

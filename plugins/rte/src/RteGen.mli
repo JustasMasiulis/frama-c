@@ -50,6 +50,14 @@ end
 (** Same result as having [-rte] on the command line *)
 val compute : unit -> unit
 
+(** [true] for the structure types whose call results WP callers assume fully
+    initialized; with [-rte-initialized], RTE checks each of their scalar
+    and array fields, not their padding, at every [return] of such a value,
+    except of a global variable. Unions, and structures containing a union or
+    an array of unknown length (recursing through structure fields and array
+    elements) are excluded: such results are neither assumed nor checked. *)
+val initialized_result : Cil_types.typ -> bool
+
 module Options : sig
 
   module DoShift : Parameter_sig.Bool

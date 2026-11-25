@@ -308,9 +308,10 @@ struct pair complete_result(void)
   return value;
 }
 
-/* Callers assume an aggregate call result fully initialized; with
-   -rte-initialized the callee proves it at its return (partial_result's
-   return is the unproved obligation, not partial_returned_expression). */
+/* Callers assume a structure call result (without union) fully initialized;
+   with -rte-initialized the callee proves each field at its return
+   (partial_result's return is the unproved obligation, not
+   partial_returned_expression). */
 /*@ assigns \nothing; */
 int returned_expression(void)
 {

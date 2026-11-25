@@ -17,6 +17,8 @@ module Visit = Visit
 
 let compute = Register.compute
 
+let initialized_result = Rte.initialized_result
+
 (** Options  *)
 module Options = struct
 
