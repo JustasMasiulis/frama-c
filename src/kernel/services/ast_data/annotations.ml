@@ -1689,10 +1689,19 @@ let remove_declared_global c_vars logic_vars = function
 let insert_global_in_ast annot =
   let glob = GAnnot(annot, Cil_datatype.Global_annotation.loc annot) in
   let file = Ast.get () in
+  (* Keep global annotations after all previously-declared global annotations
+     so that imported ACSL files preserve exact declaration/lemma order and
+     stay in the trailing Toplevel section rather than being hoisted above
+     earlier axiomatics or reversed with sibling lemmas. *)
+  let remaining_gannots =
+    List.fold_left
+      (fun n g -> match g with GAnnot _ -> n + 1 | _ -> n)
+      0 file.globals
+  in
   (* We always put global annotations after types, so there's no need to
      trace their dependencies. *)
   let deps = dependencies_of_global annot in
-  let rec insert_after (c_vars, logic_vars as deps) acc l =
+  let rec insert_after (c_vars, logic_vars as deps) rem acc l =
     match l with
     | [] ->
       (* Some dependencies might be missing, but we suppose that
@@ -1700,17 +1709,19 @@ let insert_global_in_ast annot =
       List.rev (glob :: acc)
     | (GType _ | GCompTag _ | GCompTagDecl _
       | GEnumTag _ | GEnumTagDecl _ as g) :: l ->
-      insert_after deps (g :: acc) l
+      insert_after deps rem (g :: acc) l
     | g :: l ->
-      if Cil_datatype.Varinfo.Set.is_empty c_vars &&
+      if rem = 0 &&
+         Cil_datatype.Varinfo.Set.is_empty c_vars &&
          Cil_datatype.Logic_info.Set.is_empty logic_vars
       then List.rev acc @ glob :: g :: l
       else begin
         let deps = remove_declared_global c_vars logic_vars g in
-        insert_after deps (g :: acc) l
+        let rem = match g with GAnnot _ -> rem - 1 | _ -> rem in
+        insert_after deps rem (g :: acc) l
       end
   in
-  let globs = insert_after deps [] file.globals in
+  let globs = insert_after deps remaining_gannots [] file.globals in
   file.globals <- globs
 
 let add_model_field e m =
