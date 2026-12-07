@@ -114,6 +114,7 @@ let normalize_fct_allocation kf bhv alloc =
     | Some id -> AllocationInfo(id, true)
 
 let get_behavior_goals kf ?(smoking=false) ?(exits=false) bhv =
+  ClassInvariant.ensure kf ;
   let pre_cond = normalize_pre ~goal:false kf bhv in
   let post_cond = normalize_post ~goal:true kf bhv in
   let p_asgn, e_asgn = normalize_fct_assigns kf ~exits bhv bhv.b_assigns in
@@ -211,6 +212,7 @@ let ensure_default_terminates kf =
       Annotations.add_terminates default_terminates_emitter kf p
 
 let get_terminates_goal kf =
+  ClassInvariant.ensure kf ;
   ensure_default_terminates kf ;
   let make_pred_info p =
     WpPropId.mk_terminates_id kf Kglobal p, normalize_terminates p in
@@ -334,7 +336,8 @@ module CallContract = WpContext.StaticGenerator(Kernel_function)
       type data = contract
       let name = "Wp.CfgAnnot.CallContract"
       let compile kf =
-              let wcond : WpPropId.pred_info list ref = ref [] in
+        ClassInvariant.ensure kf ;
+        let wcond : WpPropId.pred_info list ref = ref [] in
         let whpre : WpPropId.pred_info list ref = ref [] in
         let wpost : WpPropId.pred_info list ref = ref [] in
         let wexit : WpPropId.pred_info list ref = ref [] in

@@ -148,6 +148,7 @@ let add_with_behaviors behaviors props kf =
   end
 
 let compute_kf model bhv prop kf =
+  ClassInvariant.ensure kf ;
   let rtes = Wp_parameters.RTE.get () in
   if rtes then WpRTE.generate model kf ;
   add_with_behaviors bhv prop kf
@@ -157,6 +158,7 @@ let compute model
     ?(bhv=Wp_parameters.Behaviors.get())
     ?(prop=Wp_parameters.Properties.get ()) ()
   =
+  ClassInvariant.ensure_all () ;
   Wp_parameters.iter_fct (compute_kf model bhv prop) fct
 
 let compute_kf model kf =

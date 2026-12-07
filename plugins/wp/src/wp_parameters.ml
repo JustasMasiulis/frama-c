@@ -449,6 +449,13 @@ module AutoVariants =
     let help = "Synthesize candidate loop variants for canonical loops lacking an explicit variant (still proved soundly by WP)."
   end)
 
+let () = Parameter_customize.set_group wp_strategy
+module ClassInvariants =
+  False(struct
+    let option_name = "-wp-class-invariants"
+    let help = "Enforce ACSL 'type invariant' declarations on C++ member functions taking 'this' (ensures on ctors/methods, requires on methods/dtors)."
+  end)
+
 (* ------------------------------------------------------------------------ *)
 (* ---  Qed Simplifications                                             --- *)
 (* ------------------------------------------------------------------------ *)
