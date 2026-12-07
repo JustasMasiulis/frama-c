@@ -221,6 +221,9 @@ struct
           action pp_prim p pp_prim q
 
     let load_int sigma iota loc : term =
+      match loc with
+      | Raw l -> L.load_int sigma iota l
+      | _ ->
       let l,r = localized "load int" loc in
       match R.kind r with
       | Garbled -> L.load_int sigma iota l
@@ -234,6 +237,9 @@ struct
           (M.pointer_val l)
 
     let load_float sigma flt loc : term =
+      match loc with
+      | Raw l -> L.load_float sigma flt l
+      | _ ->
       let l,r = localized "load float" loc in
       match R.kind r with
       | Garbled -> L.load_float sigma flt l
@@ -247,6 +253,9 @@ struct
           (M.pointer_val l)
 
     let load_pointer sigma ty loc : loc =
+      match loc with
+      | Raw l -> make (L.load_pointer sigma ty l) None
+      | _ ->
       let l,r = localized "load pointer" loc in
       match R.points_to r with
       | None ->
@@ -275,6 +284,9 @@ struct
     (* ---------------------------------------------------------------------- *)
 
     let store_int sigma iota loc v : Sigma.chunk * term =
+      match loc with
+      | Raw l -> L.store_int sigma iota l v
+      | _ ->
       let l,r = localized "store int" loc in
       match R.kind r with
       | Garbled -> L.store_int sigma iota l v
@@ -287,6 +299,9 @@ struct
         State.chunk rc, e_set (State.value sigma rc) (M.pointer_val l) v
 
     let store_float sigma flt loc v : Sigma.chunk * term =
+      match loc with
+      | Raw l -> L.store_float sigma flt l v
+      | _ ->
       let l,r = localized "store float" loc in
       match R.kind r with
       | Garbled -> L.store_float sigma flt l v
@@ -299,6 +314,9 @@ struct
         State.chunk rc, e_set (State.value sigma rc) (M.pointer_val l) v
 
     let store_pointer sigma ty loc v : Sigma.chunk * term =
+      match loc with
+      | Raw l -> L.store_pointer sigma ty l v
+      | _ ->
       let l,r = localized "store pointer" loc in
       match R.kind r with
       | Garbled -> L.store_pointer sigma ty l v
@@ -315,23 +333,29 @@ struct
     (* ---------------------------------------------------------------------- *)
 
     let load_init_atom sigma obj loc : term =
-      let l,r = localized "init atom" loc in
-      match R.kind r with
-      | Garbled -> L.load_init_atom sigma obj l
-      | Single _-> State.value sigma { data = ValInit ; region = r }
-      | Many _ ->
-        e_get
-          (State.value sigma { data = ArrInit ; region = r })
-          (M.pointer_val l)
+      match loc with
+      | Raw l -> L.load_init_atom sigma obj l
+      | _ ->
+        let l,r = localized "init atom" loc in
+        match R.kind r with
+        | Garbled -> L.load_init_atom sigma obj l
+        | Single _-> State.value sigma { data = ValInit ; region = r }
+        | Many _ ->
+          e_get
+            (State.value sigma { data = ArrInit ; region = r })
+            (M.pointer_val l)
 
     let store_init_atom sigma obj loc v : Sigma.chunk * term =
-      let l,r = localized "init atom" loc in
-      match R.kind r with
-      | Garbled -> L.store_init_atom sigma obj l v
-      | Single _-> State.chunk { data = ValInit ; region = r }, v
-      | Many _ ->
-        let rc = Chunk.{ data = ArrInit ; region = r } in
-        State.chunk rc, e_set (State.value sigma rc) (M.pointer_val l) v
+      match loc with
+      | Raw l -> L.store_init_atom sigma obj l v
+      | _ ->
+        let l,r = localized "init atom" loc in
+        match R.kind r with
+        | Garbled -> L.store_init_atom sigma obj l v
+        | Single _-> State.chunk { data = ValInit ; region = r }, v
+        | Many _ ->
+          let rc = Chunk.{ data = ArrInit ; region = r } in
+          State.chunk rc, e_set (State.value sigma rc) (M.pointer_val l) v
 
     (* ---------------------------------------------------------------------- *)
     (* --- Footprints                                                     --- *)
@@ -436,7 +460,17 @@ struct
     | _ -> M.separated (rloc a) (rloc b)
 
   let alloc = M.alloc
-  let scope = M.scope
+  let scope seq s xs =
+    let hmem = M.scope seq s xs in
+    match s with
+    | Leave -> hmem
+    | Enter ->
+      let init_var x =
+        if Cvalues.always_initialized x && Option.is_some (R.cvar x) then
+          Some (initialized seq.post (Rloc (object_of x.vtype, cvar x)))
+        else None
+      in
+      List.filter_map init_var xs @ hmem
   let global = M.global
 
   let frame sigma =
