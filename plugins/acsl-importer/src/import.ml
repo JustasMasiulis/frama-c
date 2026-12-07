@@ -112,6 +112,7 @@ let typecheck ~iDir ext_spec_file ast =
       | "indirect_call"::number::[] -> (try AtCallF (None, decode_pos number) with _ -> AtError)
       | "call"::id::number::[] -> (try AtCallF (Some (Paste.find_kf id), decode_pos number) with _ -> AtError)
       | "return"::[]  -> AtReturn
+      | "proof"::tag::[] -> AtLabel ("__proof_" ^ tag)
       | markup::[] -> (try AtStmt (decode_pos markup) with _ -> AtLabel markup)
       | _ -> AtError
   in

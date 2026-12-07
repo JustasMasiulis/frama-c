@@ -688,11 +688,52 @@ end = struct
                          (fun _ -> new_index M_SymbolCode.empty)
                          na) ;
              in
+             let index_cxx_aliases na sy =
+               let len = String.length na in
+               if len >= 4 && na.[0] = '_' && na.[1] = 'Z' then begin
+                 let read_part i =
+                   let j = ref i in
+                   while !j < len && na.[!j] >= '0' && na.[!j] <= '9' do incr j done;
+                   if !j = i then None
+                   else
+                     match int_of_string_opt (String.sub na i (!j - i)) with
+                     | Some n when n > 0 && !j + n <= len ->
+                       Some (String.sub na !j n, !j + n)
+                     | _ -> None
+                 in
+                 let rec read_all acc i =
+                   if i >= len then Some (List.rev acc)
+                   else if na.[i] = 'E' then read_all acc (i + 1)
+                   else
+                     match read_part i with
+                     | Some (p, next) -> read_all (p :: acc) next
+                     | None -> None
+                 in
+                 let start = if na.[2] = 'N' then 3 else 2 in
+                 match read_all [] start with
+                 | Some (_ :: _ as parts) ->
+                   let joined = String.concat "__" parts in
+                   if joined <> na then index joined sy;
+                   (match List.rev parts with
+                    | leaf :: _ when leaf <> na && leaf <> joined -> index leaf sy
+                    | _ -> ())
+                 | _ -> ()
+               end
+             in
              index name symb; (* indexing the symbol *)
+             (match symb with
+              | Symbol.Sdef _ | Symbol.Sdec _
+              | Symbol.Udef _ | Symbol.Udec _
+              | Symbol.Edef _ | Symbol.Edec _
+              | Symbol.Tdef _ | Symbol.Gdef _ | Symbol.Gdec _ ->
+                index_cxx_aliases name symb
+              | _ -> ());
              match symb with
              | Symbol.Edef (enum) ->
                List.iter
-                 (fun it -> index it.eiorig_name (Symbol.Item (it)))
+                 (fun it ->
+                    index it.eiorig_name (Symbol.Item (it));
+                    index_cxx_aliases it.eiorig_name (Symbol.Item (it)))
                  enum.eitems
              | _ -> ()
 
@@ -837,10 +878,21 @@ end = struct
 
   (** Find [Kernel_function] related to a global annotation. *)
   let find_kf ~file x =
-    let vi = (* look at file first *)
-      find_kf_varinfo ~file x
-    in
-    Globals.Functions.get vi
+    try
+      let vi = (* look at file first *)
+        find_kf_varinfo ~file x
+      in
+      Globals.Functions.get vi
+    with Not_found ->
+      let matches = Parameter_customize.get_c_ified_functions x in
+      match Cil_datatype.Kf.Set.elements matches with
+      | [kf] -> kf
+      | [] -> raise Not_found
+      | kfs ->
+        Options.abort
+          "ambiguous function name %S for ACSL importer; matching symbols: %a"
+          x
+          (Pretty_utils.pp_list ~sep:", " Kernel_function.pretty) kfs
 
 
   (** Find variables related to a function contract. *)

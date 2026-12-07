@@ -1198,6 +1198,7 @@ ext_module_markup:
 
 ext_function_markup:
 | EXT_SPEC_FUNCTION ext_identifier COLON { $2, loc $sloc }
+| EXT_SPEC_FUNCTION STRING_LITERAL COLON { snd $2, loc $sloc }
 ;
 
 ext_contract_markup:
@@ -1207,6 +1208,7 @@ ext_contract_markup:
 stmt_markup:
 | any_identifier { $1 }
 | INT_CONSTANT   { $1 }
+| STRING_LITERAL { snd $1 }
 ;
 
 stmt_markup_attr:
