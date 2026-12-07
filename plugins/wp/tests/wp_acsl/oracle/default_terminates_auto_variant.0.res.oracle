@@ -1,0 +1,260 @@
+# frama-c -wp -wp-rte -warn-unsigned-overflow [...]
+[kernel] Parsing default_terminates_auto_variant.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function count_up
+[rte:annot] annotating function drain_bits
+[rte:annot] annotating function halve_up
+[rte:annot] annotating function chunk_down
+[rte:annot] annotating function two_pointer
+[rte:annot] annotating function explicit_retry
+[wp] [Valid] Goal count_up_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal drain_bits_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal halve_up_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal chunk_down_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal two_pointer_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal explicit_retry_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal explicit_retry_assigns (Cfg) (Unreachable)
+[wp] 27 goals scheduled
+[wp] [Valid] typed_count_up_loop_invariant_established (Qed)
+[wp] [Valid] typed_count_up_loop_invariant_preserved (Qed)
+[wp] [Valid] typed_count_up_assert_rte_unsigned_overflow (Qed)
+[wp] [Valid] typed_count_up_loop_assigns (Qed)
+[wp] [Valid] typed_count_up_loop_variant_positive (Qed)
+[wp] [Valid] typed_count_up_loop_variant_decrease (Qed)
+[wp] [Unsuccess] typed_drain_bits_assert_rte_unsigned_overflow (Qed)
+[wp] [Valid] typed_drain_bits_loop_assigns (Qed)
+[wp] [Valid] typed_drain_bits_loop_variant_positive (Qed)
+[wp] [Valid] typed_drain_bits_loop_variant_decrease (Qed)
+[wp] [Unsuccess] typed_halve_up_assert_rte_unsigned_overflow (Qed)
+[wp] [Valid] typed_halve_up_loop_assigns (Qed)
+[wp] [Valid] typed_halve_up_loop_variant_positive (Qed)
+[wp] [Unsuccess] typed_halve_up_loop_variant_decrease (Qed)
+[wp] [Valid] typed_chunk_down_assert_rte_unsigned_overflow (Qed)
+[wp] [Valid] typed_chunk_down_loop_assigns (Qed)
+[wp] [Valid] typed_chunk_down_loop_variant_positive (Qed)
+[wp] [Valid] typed_chunk_down_loop_variant_decrease (Qed)
+[wp] [Unsuccess] typed_two_pointer_loop_invariant_established (Qed)
+[wp] [Unsuccess] typed_two_pointer_loop_invariant_preserved (Qed)
+[wp] [Valid] typed_two_pointer_assert_rte_unsigned_overflow (Qed)
+[wp] [Valid] typed_two_pointer_assert_rte_unsigned_overflow_2 (Qed)
+[wp] [Valid] typed_two_pointer_loop_assigns (Qed)
+[wp] [Unsuccess] typed_two_pointer_loop_variant_positive (Qed)
+[wp] [Valid] typed_two_pointer_loop_variant_decrease (Qed)
+[wp] [Valid] typed_explicit_retry_terminates (Qed)
+[wp] [Valid] typed_explicit_retry_loop_assigns (Qed)
+[wp] Proved goals:   28 / 34
+  Unreachable:     7
+  Qed:            21
+  Unsuccess:       6
+
+Goal Establishment of Invariant ("default_terminates_auto_variant.c", line 14):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant ("default_terminates_auto_variant.c", line 14):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,unsigned_overflow' ("default_terminates_auto_variant.c", line 16):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Loop assigns ("default_terminates_auto_variant.c", line 15):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Positivity of Loop variant at loop ("default_terminates_auto_variant.c", lines 16-18):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Decreasing of Loop variant at loop ("default_terminates_auto_variant.c", lines 16-18):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,unsigned_overflow' ("default_terminates_auto_variant.c", line 24):
+Assume { Type: is_uint64(pending_0). (* Then *) Have: pending_0 != 0. }
+Prove: 0 < pending_0.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Loop assigns ("default_terminates_auto_variant.c", line 22):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Positivity of Loop variant at loop ("default_terminates_auto_variant.c", lines 23-25):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Decreasing of Loop variant at loop ("default_terminates_auto_variant.c", lines 23-25):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,unsigned_overflow' ("default_terminates_auto_variant.c", line 31):
+Assume { Type: is_uint32(hole_0). (* Then *) Have: hole_0 != 0. }
+Prove: 0 < hole_0.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Loop assigns ("default_terminates_auto_variant.c", line 29):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Positivity of Loop variant at loop ("default_terminates_auto_variant.c", lines 30-32):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Decreasing of Loop variant at loop ("default_terminates_auto_variant.c", lines 30-32):
+Let x = (hole_0 - 1) / 2.
+Assume {
+  Type: is_uint32(hole_0) /\ is_uint32(x).
+  (* Then *)
+  Have: hole_0 != 0.
+  (* Assertion 'rte,unsigned_overflow' *)
+  Have: 0 < hole_0.
+}
+Prove: x < hole_0.
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,unsigned_overflow' ("default_terminates_auto_variant.c", line 38):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Loop assigns ("default_terminates_auto_variant.c", line 36):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Positivity of Loop variant at loop ("default_terminates_auto_variant.c", lines 37-39):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Decreasing of Loop variant at loop ("default_terminates_auto_variant.c", lines 37-39):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Establishment of Invariant ("default_terminates_auto_variant.c", line 45):
+Assume { Type: is_uint32(na_0) /\ is_uint32(nb_0). }
+Prove: (0 <= na_0) /\ (0 <= nb_0).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Preservation of Invariant ("default_terminates_auto_variant.c", line 45):
+Assume {
+  Type: is_uint32(a_1) /\ is_uint32(a) /\ is_uint32(b_1) /\ is_uint32(b) /\
+      is_uint32(na_0) /\ is_uint32(nb_0).
+  (* Invariant *)
+  Have: (0 <= na_0) /\ (0 <= nb_0).
+  (* Invariant *)
+  Have: (0 <= a_1) /\ (0 <= b_1) /\ (a_1 <= na_0) /\ (b_1 <= nb_0).
+  If a_1 < na_0
+  Else { (* Then *) Have: b_1 < nb_0. }
+  If a_1 < na_0
+  Then {
+    Have: b = b_1.
+    (* Assertion 'rte,unsigned_overflow' *)
+    Have: a_1 <= 4294967294.
+    Have: (1 + a_1) = a.
+  }
+  Else {
+    Have: a = a_1.
+    (* Assertion 'rte,unsigned_overflow' *)
+    Have: b_1 <= 4294967294.
+    Have: (1 + b_1) = b.
+  }
+}
+Prove: (0 <= a) /\ (0 <= b) /\ (a <= na_0) /\ (b <= nb_0).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,unsigned_overflow' ("default_terminates_auto_variant.c", line 48):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,unsigned_overflow' ("default_terminates_auto_variant.c", line 49):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Loop assigns ("default_terminates_auto_variant.c", line 46):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Positivity of Loop variant at loop ("default_terminates_auto_variant.c", lines 47-50):
+Assume {
+  Type: is_uint32(a) /\ is_uint32(b) /\ is_uint32(na_0) /\ is_uint32(nb_0) /\
+      is_uint32(1 + a).
+  (* Residual *)
+  When: a < na_0.
+  (* Invariant *)
+  Have: (0 <= na_0) /\ (0 <= nb_0).
+  (* Invariant *)
+  Have: (0 <= a) /\ (0 <= b) /\ (b <= nb_0).
+  (* Assertion 'rte,unsigned_overflow' *)
+  Have: a <= 4294967294.
+  (* Invariant *)
+  Have: (-1) <= a.
+}
+Prove: (a + b) <= (na_0 + nb_0).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Decreasing of Loop variant at loop ("default_terminates_auto_variant.c", lines 47-50):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Termination-condition ("default_terminates_auto_variant.c", line 53) in 'explicit_retry':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Loop assigns nothing:
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

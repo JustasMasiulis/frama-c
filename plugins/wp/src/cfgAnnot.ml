@@ -187,7 +187,31 @@ let normalize_terminates p =
   L.preproc_annot L.labels_fct_pre @@
   Logic_const.pat (p.ip_content.tp_statement, BuiltinLabel Pre)
 
+let default_terminates_emitter =
+  Emitter.(create "Wp.DefaultTerminates" [Funspec]
+             ~correctness:[Wp_parameters.DefaultTerminates.parameter]
+             ~tuning:[])
+
+let auto_variant_emitter =
+  Emitter.(create "Wp.AutoVariant" [Code_annot]
+             ~correctness:[Wp_parameters.AutoVariants.parameter]
+             ~tuning:[])
+
+let ensure_default_terminates kf =
+  if Wp_parameters.DefaultTerminates.get () && Kernel_function.is_definition kf then
+    let existing =
+      try Annotations.terminates kf
+      with Annotations.No_funspec _ -> None
+    in
+    match existing with
+    | Some _ -> ()
+    | None ->
+      let loc = Kernel_function.get_location kf in
+      let p = Logic_const.new_predicate { Logic_const.ptrue with pred_loc = loc } in
+      Annotations.add_terminates default_terminates_emitter kf p
+
 let get_terminates_goal kf =
+  ensure_default_terminates kf ;
   let make_pred_info p =
     WpPropId.mk_terminates_id kf Kglobal p, normalize_terminates p in
   Option.map make_pred_info @@ Annotations.terminates kf
@@ -310,7 +334,7 @@ module CallContract = WpContext.StaticGenerator(Kernel_function)
       type data = contract
       let name = "Wp.CfgAnnot.CallContract"
       let compile kf =
-        let wcond : WpPropId.pred_info list ref = ref [] in
+              let wcond : WpPropId.pred_info list ref = ref [] in
         let whpre : WpPropId.pred_info list ref = ref [] in
         let wpost : WpPropId.pred_info list ref = ref [] in
         let wexit : WpPropId.pred_info list ref = ref [] in
@@ -535,6 +559,19 @@ module LoopContract = WpContext.StaticGenerator(CodeKey)
           let i, p = intro_terminates_variant ~loc @@ normalize_annot (i, p) in
           { loop_pred = p ;
             loop_hyp = NoHyp ; loop_est = None ; loop_ind = Some i }
+        in
+        let has_variant annots =
+          List.exists
+            (fun ca -> match ca.annot_content with AVariant _ -> true | _ -> false)
+            annots
+        in
+        let () =
+          if Wp_parameters.AutoVariants.get () && not (has_variant (Annotations.code_annot stmt)) then
+            match AutoVariant.synthesize kf stmt with
+            | None -> ()
+            | Some term ->
+              let ca = Logic_const.new_code_annotation (AVariant (term, None)) in
+              Annotations.add_code_annot auto_variant_emitter ~kf stmt ca
         in
         let all_annot = (* ensures that the order is the one displayed in GUI *)
           List.rev @@ List.sort

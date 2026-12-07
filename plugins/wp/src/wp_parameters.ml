@@ -435,6 +435,20 @@ module TerminatesVariantHyp =
     let help = "Prove loop variant under the termination hypothesis."
   end)
 
+let () = Parameter_customize.set_group wp_strategy
+module DefaultTerminates =
+  False(struct
+    let option_name = "-wp-default-terminates"
+    let help = "Treat defined functions without an explicit terminates clause as 'terminates \\true;'."
+  end)
+
+let () = Parameter_customize.set_group wp_strategy
+module AutoVariants =
+  False(struct
+    let option_name = "-wp-auto-variants"
+    let help = "Synthesize candidate loop variants for canonical loops lacking an explicit variant (still proved soundly by WP)."
+  end)
+
 (* ------------------------------------------------------------------------ *)
 (* ---  Qed Simplifications                                             --- *)
 (* ------------------------------------------------------------------------ *)

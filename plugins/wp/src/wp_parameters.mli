@@ -83,6 +83,8 @@ module SimplifyType : Parameter_sig.Bool
 module CalleePreCond : Parameter_sig.Bool
 module PrecondWeakening : Parameter_sig.Bool
 module TerminatesVariantHyp : Parameter_sig.Bool
+module DefaultTerminates : Parameter_sig.Bool
+module AutoVariants : Parameter_sig.Bool
 
 (** {2 Prover Interface} *)
 
