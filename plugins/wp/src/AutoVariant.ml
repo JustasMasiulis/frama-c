@@ -102,9 +102,26 @@ type body_info = {
   updates : (exp * exp VMap.t) list VMap.t;
 }
 
-let analyze_body (block : block) : body_info =
+let c_addrof_in_kf (kf : kernel_function) : VSet.t =
+  let taken = ref VSet.empty in
+  (match kf.fundec with
+   | Definition (fd, _) ->
+     let vis = object
+       inherit Cil.nopCilVisitor
+       method! vexpr e =
+         (match e.enode with
+          | AddrOf (Var vi, _) | StartOf (Var vi, _) ->
+            taken := VSet.add vi !taken
+          | _ -> ());
+         Cil.DoChildren
+     end in
+     ignore (Cil.visitCilBlock vis fd.sbody)
+   | Declaration _ -> ());
+  !taken
+
+let analyze_body (c_addrof : VSet.t) (block : block) : body_info =
   let modified = ref VSet.empty in
-  let disqualified = ref VSet.empty in
+  let disqualified = ref c_addrof in
   let updates : (exp * exp VMap.t) list VMap.t ref = ref VMap.empty in
   let temps : exp VMap.t ref = ref VMap.empty in
   let add_update vi rhs =
@@ -165,7 +182,7 @@ let analyze_body (block : block) : body_info =
   { modified = !modified; disqualified = !disqualified; updates = !updates }
 
 let var_direction (info : body_info) (vi : varinfo) : direction option =
-  if vi.vglob || vi.vaddrof || not (is_integral_var vi)
+  if vi.vglob || not (is_integral_var vi)
      || VSet.mem vi info.disqualified
   then None
   else
@@ -341,12 +358,13 @@ let rec variant_for_formula ~loc (info : body_info) (f : stay_formula) : (VSet.t
        | None -> None
        | Some (vs, t) -> combine vs t xs)
 
-let synthesize (_kf : kernel_function) (stmt : stmt) : term option =
+let synthesize (kf : kernel_function) (stmt : stmt) : term option =
   match stmt.skind with
   | Loop (_, block, loc, _, _) ->
     (match extract_block_guard block with
      | None -> None
      | Some formula ->
-       let info = analyze_body block in
+       let c_addrof = c_addrof_in_kf kf in
+       let info = analyze_body c_addrof block in
        Option.map snd (variant_for_formula ~loc info formula))
   | _ -> None
