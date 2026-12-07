@@ -68,7 +68,24 @@ type env = {
 
 type lemma = Definitions.dlemma Tactical.named
 
-let find thm = named (Definitions.find_name thm)
+let find thm =
+  try named (Definitions.find_name thm)
+  with Not_found ->
+    let found = ref [] in
+    if WpContext.is_defined () then begin
+      let main = Definitions.cluster ~id:"find_lemma" () in
+      let visitor =
+        new browser
+          (fun item ->
+             if Pattern.matches_cxx_symbol ~pattern:thm ~symbol:item.vid then
+               found := item :: !found)
+          main
+      in
+      visitor#vcluster main
+    end;
+    match List.sort_uniq (fun a b -> String.compare a.vid b.vid) !found with
+    | [item] -> item
+    | _ -> raise Not_found
 
 let search,psearch =
   Tactical.search ~id:"lemma" ~title:"Lemma" ~descr:"Lemma to instantiate."

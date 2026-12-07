@@ -153,6 +153,9 @@ let rec parse ctxt p =
   | PLapp("\\concat",[],[]) -> { loc ; value = List [] }
   | PLapp("\\concat",[],ps) -> concat ~loc @@ List.map (parse ctxt) ps
   | PLapp("\\repeat",[],[p;q]) -> parse_binop ctxt ~loc `Repeat p q
+  | PLapp("\\call",[],{ lexpr_node = PLconstant (StringConstant lf) }::ps) ->
+    let ps,trail = if ctxt.value then ps,false else ptrail [] ps in
+    { loc ; value = Call(lf,List.map (parse ctxt) ps,trail) }
   | PLapp(lf,[],ps) ->
     let ps,trail = if ctxt.value then ps,false else ptrail [] ps in
     { loc ; value = Call(lf,List.map (parse ctxt) ps,trail) }
@@ -373,6 +376,62 @@ let is_type (lt : logic_type) (t : Lang.F.tau) =
     Lang.F.Tau.equal t (Lang.t_addr ())
   | _ -> false
 
+(* Decode Frama-Clang / Itanium mangled logic names such as:
+   _ZN4evscE22keyed_bind_zero_counts -> Some ["evsc"; "keyed_bind_zero_counts"]
+   _ZN4evsc6detailE3foo              -> Some ["evsc"; "detail"; "foo"]
+   _Z14keyed_live_row                -> Some ["keyed_live_row"] *)
+let decode_mangled_parts (s : string) : string list option =
+  let len = String.length s in
+  if len < 4 || s.[0] <> '_' || s.[1] <> 'Z' then None
+  else
+    let read_len_part i =
+      let j = ref i in
+      while !j < len && s.[!j] >= '0' && s.[!j] <= '9' do incr j done;
+      if !j = i then None
+      else
+        match int_of_string_opt (String.sub s i (!j - i)) with
+        | Some n when n > 0 && !j + n <= len ->
+          Some (String.sub s !j n, !j + n)
+        | _ -> None
+    in
+    let rec read_many acc i =
+      if i >= len then Some (List.rev acc)
+      else if s.[i] = 'E' then read_many acc (i + 1)
+      else
+        match read_len_part i with
+        | Some (part, next) -> read_many (part :: acc) next
+        | None -> None
+    in
+    let start = if s.[2] = 'N' then 3 else 2 in
+    match read_many [] start with
+    | Some (_ :: _ as parts) -> Some parts
+    | _ -> None
+
+let strip_wp_prefix (s : string) : string * string =
+  let len = String.length s in
+  if len > 2 && (s.[0] = 'P' || s.[0] = 'L') && s.[1] = '_' then
+    String.sub s 0 2, String.sub s 2 (len - 2)
+  else "", s
+
+let matches_cxx_symbol ~pattern ~symbol =
+  if String.equal pattern symbol then true
+  else
+    let spfx, sraw = strip_wp_prefix symbol in
+    let ppfx, praw = strip_wp_prefix pattern in
+    if ppfx <> "" && ppfx <> spfx then false
+    else if String.equal praw sraw then true
+    else
+      match decode_mangled_parts sraw with
+      | None -> false
+      | Some parts ->
+        let qualified = String.concat "::" parts in
+        if String.equal praw qualified then true
+        else if not (String.contains praw ':') then
+          match List.rev parts with
+          | leaf :: _ -> String.equal praw leaf
+          | [] -> false
+        else false
+
 let rec pmatch env (p : pattern) e =
   match p.value , Lang.F.repr e with
   | Any , _ -> ()
@@ -423,7 +482,7 @@ let rec pmatch env (p : pattern) e =
     pmatch env pa a ; pmatch env pk k ; pmatch env pv v
   | Field(pv,fid) , Rget(v,fd) when Lang.Field.name fd = fid ->
     pmatch env pv v
-  | Call(fid,ps,trail) , Fun(lf,es) when Lang.Fun.name lf = fid ->
+  | Call(fid,ps,trail) , Fun(lf,es) when matches_cxx_symbol ~pattern:fid ~symbol:(Lang.Fun.name lf) ->
     begin
       match Lang.Fun.category lf with
       | Operator op ->

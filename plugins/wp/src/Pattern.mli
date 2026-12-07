@@ -53,6 +53,7 @@ val named : string -> pattern -> pattern
 
 (** Pattern printer *)
 val pp_pattern : Format.formatter -> pattern -> unit
+val matches_cxx_symbol : pattern:string -> symbol:string -> bool
 
 (** Value printer *)
 val pp_value : Format.formatter -> value -> unit
