@@ -57,18 +57,24 @@ let pp_warnings fmt ws =
 module DISK =
 struct
 
+  let shorten_stem stem =
+    if String.length stem <= 180 then stem
+    else
+      let hash = String.sub (Digest.to_hex (Digest.string stem)) 0 16 in
+      String.sub stem 0 160 ^ "_" ^ hash
+
   let file ~id ~model ?prover ?suffix ~ext () =
     let mid = Wp_parameters.Output.get_dir (WpContext.MODEL.id model) in
     let buffer = Buffer.create 80 in
     let fmt = Format.formatter_of_buffer buffer in
-    Format.fprintf fmt "%s/%s" (Filepath.to_string_abs mid) id ;
+    Format.fprintf fmt "%s" id ;
     (match prover with None -> () | Some p ->
         Format.fprintf fmt "_%s" (Prover.filename_for p)) ;
     (match suffix with None -> () | Some s ->
         Format.fprintf fmt "_%s" s) ;
-    Format.fprintf fmt ".%s" ext ;
     Format.pp_print_flush fmt ();
-    Filepath.of_string (Buffer.contents buffer)
+    let stem = shorten_stem (Buffer.contents buffer) in
+    Filepath.of_string (Printf.sprintf "%s/%s.%s" (Filepath.to_string_abs mid) stem ext)
 
   let file_logout ~pid ~model ~prover =
     let id = WpPropId.get_propid pid in

@@ -248,9 +248,15 @@ let editor_command pconf =
   with Not_found ->
     Why3.Whyconf.(default_editor (get_main config))
 
+let shorten_stem stem =
+  if String.length stem <= 180 then stem
+  else
+    let hash = String.sub (Digest.to_hex (Digest.string stem)) 0 16 in
+    String.sub stem 0 160 ^ "_" ^ hash
+
 let scriptfile ~force ~ext wpo =
   let dir = Wp_parameters.Session.get_dir ~create_path:force "interactive" in
-  Filepath.(dir / (wpo.Wpo.po_sid ^ ext))
+  Filepath.(dir / (shorten_stem wpo.Wpo.po_sid ^ ext))
 
 let updatescript ~script driver task =
   let backup = Filepath.extend script ".bak" in
@@ -364,7 +370,7 @@ let print_debug_task wpo drv prover task =
     let out_dir =
       Wp_parameters.Output.get_dir (WpContext.MODEL.id wpo.Wpo.po_model) in
     let prover = Why3Env.title prover in
-    let goal = Wpo.get_gid wpo ^ "_" ^ prover in
+    let goal = shorten_stem (Wpo.get_gid wpo ^ "_" ^ prover) in
     let filename = Why3.Driver.file_of_task drv "" goal task in
     let file = Filepath.(out_dir / filename) in
     let out_channel = open_out (Filepath.to_string_abs file) in

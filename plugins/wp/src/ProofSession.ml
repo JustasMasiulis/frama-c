@@ -15,8 +15,14 @@ type script =
 
 let files : (Filepath.t,script) Hashtbl.t = Hashtbl.create 32
 
+let shorten_stem stem =
+  if String.length stem <= 180 then stem
+  else
+    let hash = String.sub (Digest.to_hex (Digest.string stem)) 0 16 in
+    String.sub stem 0 160 ^ "_" ^ hash
+
 let jsonfile (dir:Filepath.t) filename =
-  Filepath.(dir / (filename ^ ".json"))
+  Filepath.(dir / (shorten_stem filename ^ ".json"))
 
 let get_script_dir ~force =
   Wp_parameters.Session.get_dir ~create_path:force "script"
@@ -131,7 +137,7 @@ let reset_marks () =
 let mark goal =
   let marks = get_marks_dir ~force:false in
   if Filesystem.dir_exists marks then
-    let mark = Filepath.(marks / (goal.po_sid ^ ".json")) in
+    let mark = Filepath.(marks / (shorten_stem goal.po_sid ^ ".json")) in
     if Filesystem.exists mark then ()
     else close_out @@ open_out (Filepath.to_string_abs mark)
 
