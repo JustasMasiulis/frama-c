@@ -1,0 +1,131 @@
+# frama-c -wp -wp-rte -wp-model 'Typed (Nocast)' [...]
+[kernel] Parsing init_monotonic.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] Warning: Skipped RTE guards: unaligned pointers (\aligned not supported)
+[wp] Warning: Skipped RTE guards: invalid function pointer calls (\valid_function not supported)
+[rte:annot] annotating function keep_init_unseparated
+[wp] [Valid] Goal keep_init_unseparated_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal keep_init_unseparated_terminates (Cfg) (Trivial)
+[wp] 14 goals scheduled
+[wp] [Valid] typed_nocast_keep_init_unseparated_ensures (Qed)
+[wp] [Valid] typed_nocast_keep_init_unseparated_assert_rte_mem_access (Qed)
+[wp] [Valid] typed_nocast_keep_init_unseparated_assert_rte_mem_access_2 (Qed)
+[wp] [Valid] typed_nocast_keep_init_unseparated_assert_rte_mem_access_3 (Qed)
+[wp] [Valid] typed_nocast_keep_init_unseparated_assert_rte_mem_access_4 (Qed)
+[wp] [Valid] typed_nocast_keep_init_unseparated_assert_rte_mem_access_5 (Qed)
+[wp] [Valid] typed_nocast_keep_init_unseparated_assert_rte_initialization (Qed)
+[wp] [Unsuccess] typed_nocast_keep_init_unseparated_assert_rte_mem_access_6 (Qed)
+[wp] [Valid] typed_nocast_keep_init_unseparated_assigns_part1 (Qed)
+[wp] [Valid] typed_nocast_keep_init_unseparated_assigns_part2 (Qed)
+[wp] [Valid] typed_nocast_keep_init_unseparated_assigns_part3 (Qed)
+[wp] [Valid] typed_nocast_keep_init_unseparated_assigns_part4 (Qed)
+[wp] [Valid] typed_nocast_keep_init_unseparated_assigns_part5 (Qed)
+[wp] [Valid] typed_nocast_keep_init_unseparated_assigns_part6 (Qed)
+[wp] Proved goals:   15 / 16
+  Terminating:     1
+  Unreachable:     1
+  Qed:            13
+  Unsuccess:       1
+
+Goal Post-condition ("init_monotonic.c", line 14) in 'keep_init_unseparated':
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("init_monotonic.c", line 16):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("init_monotonic.c", line 17):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("init_monotonic.c", line 18):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("init_monotonic.c", line 19):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("init_monotonic.c", line 20):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,initialization' ("init_monotonic.c", line 21):
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assertion 'rte,mem_access' ("init_monotonic.c", line 21):
+Assume {
+  (* Heap *)
+  Type: (region(a.base) <= 0) /\ (region(p1_0.base) <= 0) /\
+      (region(p2_0.base) <= 0) /\ (region(p3_0.base) <= 0) /\
+      (region(p4_0.base) <= 0) /\ (region(p5_0.base) <= 0) /\
+      linked(Malloc_0).
+  (* Pre-condition *)
+  Have: valid_rw(Malloc_0, a, 1).
+  (* Pre-condition *)
+  Have: valid_rw(Malloc_0, p1_0, 1) /\ valid_rw(Malloc_0, p2_0, 1) /\
+      valid_rw(Malloc_0, p3_0, 1) /\ valid_rw(Malloc_0, p4_0, 1) /\
+      valid_rw(Malloc_0, p5_0, 1).
+}
+Prove: valid_rd(Malloc_0, a, 1).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns ("init_monotonic.c", line 13) in 'keep_init_unseparated' (1/6):
+Effect at line 16
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("init_monotonic.c", line 13) in 'keep_init_unseparated' (2/6):
+Effect at line 17
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("init_monotonic.c", line 13) in 'keep_init_unseparated' (3/6):
+Effect at line 18
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("init_monotonic.c", line 13) in 'keep_init_unseparated' (4/6):
+Effect at line 19
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("init_monotonic.c", line 13) in 'keep_init_unseparated' (5/6):
+Effect at line 20
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Assigns ("init_monotonic.c", line 13) in 'keep_init_unseparated' (6/6):
+Effect at line 21
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

@@ -1,0 +1,102 @@
+# frama-c -wp -wp-model 'Typed (Nocast)' [...]
+[kernel] Parsing init_monotonic_quant.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] [Valid] Goal bad_partial_range_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal bad_partial_range_terminates (Cfg) (Trivial)
+[wp] Warning: Missing RTE guards
+[wp] [Valid] Goal bad_uninit_overwrite_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal bad_uninit_overwrite_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal bad_struct_uninit_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal bad_struct_uninit_terminates (Cfg) (Trivial)
+[wp] 6 goals scheduled
+[wp] [Unsuccess] typed_nocast_bad_partial_range_ensures (Qed)
+[wp] [Valid] typed_nocast_bad_partial_range_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_bad_uninit_overwrite_ensures (Qed)
+[wp] [Valid] typed_nocast_bad_uninit_overwrite_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_bad_struct_uninit_ensures (Qed)
+[wp] [Valid] typed_nocast_bad_struct_uninit_assigns (Qed)
+[wp] Proved goals:    9 / 12
+  Terminating:     3
+  Unreachable:     3
+  Qed:             3
+  Unsuccess:       3
+
+Goal Post-condition ("init_monotonic_quant.c", line 71) in 'bad_partial_range':
+Assume {
+  Type: is_sint32(n).
+  (* Heap *)
+  Type: (region(arr_0.base) <= 0) /\ (region(b.base) <= 0) /\
+      linked(Malloc_0) /\ scinit(Init_0).
+  (* Goal *)
+  When: (0 <= i) /\ (i < n).
+  (* Pre-condition *)
+  Have: 2 <= n.
+  (* Pre-condition *)
+  Have: valid_rw(Malloc_0, b, 1) /\
+      valid_rw(Malloc_0, shift_sint32(arr_0, 0), n).
+  (* Pre-condition *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> (((2 + i_1) <= n) ->
+      (Init_0[shift_sint32(arr_0, i_1)]=true))).
+}
+Prove: (Init_0[b <- true][shift_sint32(arr_0, i)]=true).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns ("init_monotonic_quant.c", line 70) in 'bad_partial_range':
+Effect at line 74
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("init_monotonic_quant.c", line 82) in 'bad_uninit_overwrite':
+Assume {
+  Type: is_sint32(n).
+  (* Heap *)
+  Type: (region(arr_0.base) <= 0) /\ (region(b.base) <= 0) /\
+      linked(Malloc_0) /\ scinit(Init_0).
+  (* Goal *)
+  When: (0 <= i) /\ (i < n).
+  (* Pre-condition *)
+  Have: 0 < n.
+  (* Pre-condition *)
+  Have: valid_rw(Malloc_0, b, 1) /\
+      valid_rw(Malloc_0, shift_sint32(arr_0, 0), n).
+  (* Pre-condition *)
+  Have: forall i_1 : Z. ((0 <= i_1) -> ((i_1 < n) ->
+      (Init_0[shift_sint32(arr_0, i_1)]=true))).
+}
+Prove: (Init_0[b <- false][shift_sint32(arr_0, i)]=true).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns ("init_monotonic_quant.c", line 81) in 'bad_uninit_overwrite':
+Effect at line 86
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("init_monotonic_quant.c", line 93) in 'bad_struct_uninit':
+Assume {
+  (* Heap *)
+  Type: (region(b.base) <= 0) /\ (region(s.base) <= 0) /\ linked(Malloc_0) /\
+      scinit(Init_0).
+  (* Pre-condition *)
+  Have: valid_rw(Malloc_0, b, 1) /\ valid_rw(Malloc_0, s, 2).
+  (* Pre-condition *)
+  Have: IsInit_S1_S(s, Init_0).
+}
+Prove: IsInit_S1_S(s, Init_0[b <- false]).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns ("init_monotonic_quant.c", line 92) in 'bad_struct_uninit':
+Effect at line 97
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

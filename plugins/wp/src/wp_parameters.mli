@@ -78,6 +78,7 @@ module SplitCNF: Parameter_sig.Int
 module DynCall : Parameter_sig.Bool
 module SimplifyIsCint : Parameter_sig.Bool
 module SimplifyLandMask : Parameter_sig.Bool
+module SimplifyInitMonotonic : Parameter_sig.Bool
 module SimplifyForall : Parameter_sig.Bool
 module SimplifyType : Parameter_sig.Bool
 module CalleePreCond : Parameter_sig.Bool

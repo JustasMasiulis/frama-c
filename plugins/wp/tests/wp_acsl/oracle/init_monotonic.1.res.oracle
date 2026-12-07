@@ -1,0 +1,59 @@
+# frama-c -wp -wp-model 'Typed (Nocast)' [...]
+[kernel] Parsing init_monotonic.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] [Valid] Goal bad_uninit_overwrite_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal bad_uninit_overwrite_terminates (Cfg) (Trivial)
+[wp] Warning: Missing RTE guards
+[wp] [Valid] Goal bad_not_init_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal bad_not_init_terminates (Cfg) (Trivial)
+[wp] 4 goals scheduled
+[wp] [Unsuccess] typed_nocast_bad_uninit_overwrite_ensures (Qed)
+[wp] [Valid] typed_nocast_bad_uninit_overwrite_assigns (Qed)
+[wp] [Unsuccess] typed_nocast_bad_not_init_ensures (Qed)
+[wp] [Valid] typed_nocast_bad_not_init_assigns (Qed)
+[wp] Proved goals:    6 / 8
+  Terminating:     2
+  Unreachable:     2
+  Qed:             2
+  Unsuccess:       2
+
+Goal Post-condition ("init_monotonic.c", line 27) in 'bad_uninit_overwrite':
+Assume {
+  (* Heap *)
+  Type: (region(a.base) <= 0) /\ (region(p1_0.base) <= 0) /\
+      (region(u.base) <= 0) /\ linked(Malloc_0) /\ scinit(Init_0).
+  (* Pre-condition *)
+  Have: valid_rw(Malloc_0, a, 1) /\ valid_rw(Malloc_0, p1_0, 1) /\
+      valid_rd(Malloc_0, u, 1) /\ (Init_0[a]=true).
+}
+Prove: (Init_0[p1_0 <- Init_0[u]][a]=true).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns ("init_monotonic.c", line 26) in 'bad_uninit_overwrite':
+Effect at line 29
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------
+
+Goal Post-condition ("init_monotonic.c", line 35) in 'bad_not_init':
+Assume {
+  (* Heap *)
+  Type: (region(a.base) <= 0) /\ (region(p1_0.base) <= 0) /\
+      linked(Malloc_0) /\ scinit(Init_0).
+  (* Pre-condition *)
+  Have: valid_rw(Malloc_0, a, 1) /\ valid_rw(Malloc_0, p1_0, 1).
+}
+Prove: (Init_0[p1_0 <- true][a]=true).
+Prover Qed returns Unsuccess
+
+------------------------------------------------------------
+
+Goal Assigns ("init_monotonic.c", line 34) in 'bad_not_init':
+Effect at line 37
+Prove: true.
+Prover Qed returns Valid
+
+------------------------------------------------------------

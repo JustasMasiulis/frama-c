@@ -560,6 +560,13 @@ module SimplifyLandMask =
   end)
 
 let () = Parameter_customize.set_group wp_simplifier
+module SimplifyInitMonotonic =
+  False(struct
+    let option_name = "-wp-simplify-init-monotonic"
+    let help = "Preserve proven initialization facts across stores of initialized values without requiring separation."
+  end)
+
+let () = Parameter_customize.set_group wp_simplifier
 module SimplifyForall =
   False(struct
     let option_name = "-wp-simplify-forall"

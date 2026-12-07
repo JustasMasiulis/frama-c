@@ -150,6 +150,7 @@ struct
   let default_simplifiers = [
     Wp_parameters.SimplifyIsCint.get, Cint.is_cint_simplifier ;
     Wp_parameters.SimplifyLandMask.get, Cint.mask_simplifier ;
+    Wp_parameters.SimplifyInitMonotonic.get, InitMonotonic.simplifier ;
   ]
 
   let preprocess g =
