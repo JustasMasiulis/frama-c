@@ -35,4 +35,4 @@
 
 (env
   (release
-    (ocamlopt_flags (:standard -ccopt -Wl,-Bsymbolic-functions))))
+    (ocamlopt_flags (:standard -inline 20 -ccopt -Wl,-Bsymbolic-functions))))

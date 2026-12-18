@@ -13,7 +13,7 @@
   (modules entry_point)
   (package frama-c)
   (flags :standard -open Frama_c_kernel -linkall)
-  (libraries frama_c_kernel)
+  (libraries frama_c_kernel qed why3 frama-c-wp.core)
   (instrumentation (backend landmarks))
   (instrumentation (backend bisect_ppx))
 )
