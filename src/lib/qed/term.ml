@@ -655,7 +655,7 @@ struct
     else
       let negate ~abs e =
         let ne = !extern_not e in
-        if abs == ne then raise Absorbent ; ne in
+        if abs == ne then raise_notrace Absorbent ; ne in
       let a' = if is_prop a then negate ~abs:b a else a in
       let b' = if is_prop b then negate ~abs:a b else b in
       if a == b' || a' == b
@@ -793,8 +793,9 @@ struct
       sort = Sdata ;
       tau;
     } in
-    try W.find !state.weak e0
-    with Not_found ->
+    match W.find_opt !state.weak e0 with
+    | Some e -> e
+    | None ->
       let k = !state.kid in
       !state.kid <- succ k ;
       assert (k <> -1) ;
@@ -807,8 +808,9 @@ struct
         sort = sort_repr r ;
         size = size_repr r ;
         tau;
-      }
-      in W.add !state.weak e ; e
+      } in
+      W.add !state.weak e ;
+      e
 
   (* -------------------------------------------------------------------------- *)
   (* --- Constructors for normalized terms                                  --- *)
@@ -905,20 +907,20 @@ struct
 
   let c_getfield m f = insert(Rget(m,f))
 
+  let rec same_record_base r = function
+    | [] -> true
+    | (f, v) :: gys ->
+      match v.repr with
+      | Rget(r', g) when r' == r && Field.equal f g -> same_record_base r gys
+      | _ -> false
+
   let c_record fxs =
     match fxs with
-    | [] -> insert(Rdef fxs)
-    | fx::gys ->
-      try
-        let base (f,v) =
-          match v.repr with
-          | Rget(r,g) when Field.equal f g -> r
-          | _ -> raise Exit
-        in
-        let r = base fx in
-        List.iter (fun gy -> if base gy != r then raise Exit) gys ; r
-      with Exit ->
-        insert(Rdef (List.sort compare_field fxs))
+    | [] -> insert (Rdef fxs)
+    | (f, v) :: gys ->
+      match v.repr with
+      | Rget(r, g) when Field.equal f g && same_record_base r gys -> r
+      | _ -> insert (Rdef (List.sort compare_field fxs))
 
   let insert _ = assert false (* [insert] should not be used afterwards *)
   [@@ warning "-32"]
@@ -933,38 +935,48 @@ struct
   (* -------------------------------------------------------------------------- *)
 
   let builtin_fun ?tau f es =
-    try (BUILTIN.find f !state.builtins_fun) es tau
-    with Not_found -> c_fun f es tau
+    match BUILTIN.find_opt f !state.builtins_fun with
+    | None -> c_fun f es tau
+    | Some phi ->
+      try phi es tau
+      with Not_found -> c_fun f es tau
 
-  let simplify_eq e a b =
+  let try_builtin_eq e x y =
     match e.repr with
-    | Fun(f,_) -> BUILTIN.find f !state.builtins_eq a b
-    | _ -> raise Not_found
+    | Fun(f, _) ->
+      (match BUILTIN.find_opt f !state.builtins_eq with
+       | None -> None
+       | Some phi -> try Some (phi x y) with Not_found -> None)
+    | _ -> None
 
-  let simplify_leq e a b =
+  let try_builtin_leq e x y =
     match e.repr with
-    | Fun(f,_) -> BUILTIN.find f !state.builtins_leq a b
-    | _ -> raise Not_found
+    | Fun(f, _) ->
+      (match BUILTIN.find_opt f !state.builtins_leq with
+       | None -> None
+       | Some phi -> try Some (phi x y) with Not_found -> None)
+    | _ -> None
 
-  let builtin_eq a b =
-    try simplify_eq a a b with Not_found -> simplify_eq b b a
+  let builtin_eq_opt a b =
+    match try_builtin_eq a a b with
+    | Some _ as r -> r
+    | None -> try_builtin_eq b b a
 
-  let builtin_leq a b =
-    try simplify_leq a a b with Not_found -> simplify_leq b a b
+  let builtin_leq_opt a b =
+    match try_builtin_leq a a b with
+    | Some _ as r -> r
+    | None -> try_builtin_leq b a b
 
   let builtin_cmp cmp a b =
-    try
-      match cmp with
-      | EQ -> builtin_eq a b
-      | LEQ -> builtin_leq a b
-      | NEQ -> !extern_not (builtin_eq a b)
-      | LT  -> !extern_not (builtin_leq b a)
-    with Not_found ->
     match cmp with
-    | EQ  -> c_eq a b
-    | NEQ -> c_neq a b
-    | LT  -> c_lt a b
-    | LEQ -> c_leq a b
+    | EQ ->
+      (match builtin_eq_opt a b with Some r -> r | None -> c_eq a b)
+    | NEQ ->
+      (match builtin_eq_opt a b with Some r -> !extern_not r | None -> c_neq a b)
+    | LEQ ->
+      (match builtin_leq_opt a b with Some r -> r | None -> c_leq a b)
+    | LT ->
+      (match builtin_leq_opt b a with Some r -> !extern_not r | None -> c_lt a b)
 
   let dispatch = function
     | NOT p -> !cached_not p.repr
@@ -1043,8 +1055,9 @@ struct
   let set_builtin_field ?(force=false) f fd p =
     begin
       let fmap =
-        try BUILTIN.find f !state.builtins_fld
-        with Not_found -> FIELD.empty in
+        match BUILTIN.find_opt f !state.builtins_fld with
+        | Some fmap -> fmap
+        | None -> FIELD.empty in
       begin
         if not force && FIELD.mem fd fmap then
           let msg = Printf.sprintf
@@ -1317,7 +1330,7 @@ struct
       (* x+xs <= k.(y+ys) <==> x-k.y + xs <= k.ys *)
       i_affine_ratio_leq Z.(sub x (mul k y)) xs (i_times k ys)
     else
-      raise Not_found
+      raise_notrace Not_found
 
   and i_ratio_min b a k =
     if i_pos0 a || i_pos1 b then
@@ -1334,7 +1347,7 @@ struct
       (* k.(y+ys)-k < x+xs <==> k.(y-1)-x + k.ys < xs *)
       i_affine_ratio_lt Z.(sub (mul k (pred y)) x) (i_times k ys) xs
     else
-      raise Not_found
+      raise_notrace Not_found
 
   and i_affine_ratio_leq c xs ys =
     try match i_ratio xs , i_ratio ys with
@@ -1632,7 +1645,7 @@ struct
     | [] -> acc
     | x::others ->
       match x.repr with
-      | False  -> raise Absorbent
+      | False  -> raise_notrace Absorbent
       | True   -> fold_and acc others
       | And xs -> fold_and (fold_and acc xs) others
       | _      -> fold_and (x::acc) others
@@ -1642,7 +1655,7 @@ struct
     | [] -> acc
     | x::others ->
       match x.repr with
-      | True  -> raise Absorbent
+      | True  -> raise_notrace Absorbent
       | False -> fold_or acc others
       | Or xs -> fold_or (fold_or acc xs) others
       | _     -> fold_or (x::acc) others
@@ -1680,7 +1693,7 @@ struct
       match ts with
       | [] -> ts
       | t :: tws ->
-        if absorb == t then raise Absorbent ;
+        if absorb == t then raise_notrace Absorbent ;
         let cmp = compare filter t in
         if cmp < 0
         then gen w hws ts else
@@ -1892,7 +1905,7 @@ struct
     else eq_invertible x y g [x] ys
 
   and eq_field (f,x) (g,y) =
-    if Field.equal f g then e_eq x y else raise Exit
+    if Field.equal f g then e_eq x y else raise_notrace Exit
 
   let () = extern_eq := e_eq
 
@@ -1957,7 +1970,7 @@ struct
     else neq_invertible x y g [x] ys
 
   and neq_field (f,x) (g,y) =
-    if Field.equal f g then e_neq x y else raise Exit
+    if Field.equal f g then e_neq x y else raise_notrace Exit
 
   let () = extern_neq := e_neq
 
@@ -2060,17 +2073,25 @@ struct
         | No -> e_get m0 k
         | Maybe -> c_get m k
       end
-    | (Fun _ | Aget _) ->
-      begin
-        try
-          let rec getmatrix m0 ks =
-            match m0.repr with
-            | Aget(m0,k) -> getmatrix m0 (k::ks)
-            | Fun(f,es) -> (BUILTIN.find f !state.builtins_get) es (List.rev ks)
-            | _ -> raise Not_found
-          in getmatrix m [k]
-        with Not_found -> c_get m k
-      end
+    | Fun(f, es) ->
+      (match BUILTIN.find_opt f !state.builtins_get with
+       | None -> c_get m k
+       | Some phi ->
+         try phi es [k]
+         with Not_found -> c_get m k)
+    | Aget _ ->
+      let rec getmatrix m0 ks =
+        match m0.repr with
+        | Aget(m0, k) -> getmatrix m0 (k :: ks)
+        | Fun(f, es) ->
+          (match BUILTIN.find_opt f !state.builtins_get with
+           | None -> c_get m k
+           | Some phi ->
+             try phi es (List.rev ks)
+             with Not_found -> c_get m k)
+        | _ -> c_get m k
+      in
+      getmatrix m [k]
     | _ -> c_get m k
 
   let rec e_set m k v =
@@ -2102,11 +2123,15 @@ struct
   let e_getfield m f =
     match m.repr with
     | Rdef gys -> get_field m f gys
-    | Fun(lf,es) ->
-      begin
-        try FIELD.find f (BUILTIN.find lf !state.builtins_fld) es
-        with Not_found -> c_getfield m f
-      end
+    | Fun(lf, es) ->
+      (match BUILTIN.find_opt lf !state.builtins_fld with
+       | None -> c_getfield m f
+       | Some fmap ->
+         match FIELD.find_opt f fmap with
+         | None -> c_getfield m f
+         | Some phi ->
+           try phi es
+           with Not_found -> c_getfield m f)
     | _ -> c_getfield m f
 
   let e_record fxs = c_record fxs
@@ -2130,9 +2155,62 @@ struct
 
   let cache () = ref Tmap.empty
   let get mu f e =
-    try Tmap.find e !mu with Not_found ->
-      let v = f e in mu := Tmap.add e v !mu ; v
+    match Tmap.find_opt e !mu with
+    | Some v -> v
+    | None ->
+      let v = f e in
+      mu := Tmap.add e v !mu ;
+      v
   let set mu e v = mu := Tmap.add e v !mu
+
+  (* Zero-allocation physical-equality list mappers.
+     Return the input list physically unchanged when all elements map to
+     themselves. Always visit elements left-to-right and stay tail-recursive. *)
+
+  let rec copy_until stop acc = function
+    | [] -> acc
+    | z :: zs as cur ->
+      if cur == stop then acc
+      else copy_until stop (z :: acc) zs
+
+  let rec map_rev_tail f acc = function
+    | [] -> List.rev acc
+    | z :: zs -> map_rev_tail f (f z :: acc) zs
+
+  let rec map_phys_scan f xs = function
+    | [] -> xs
+    | y :: ys as rest ->
+      let y' = f y in
+      if y' == y then map_phys_scan f xs ys
+      else
+        let acc = y' :: copy_until rest [] xs in
+        match ys with
+        | [] ->
+          (match acc with [_] -> acc | _ -> List.rev acc)
+        | _ -> map_rev_tail f acc ys
+
+  let map_phys f xs = map_phys_scan f xs xs
+
+  let rec map_snd_rev_tail f acc = function
+    | [] -> List.rev acc
+    | ((g, z) as gz) :: zs ->
+      let z' = f z in
+      let gz' = if z' == z then gz else (g, z') in
+      map_snd_rev_tail f (gz' :: acc) zs
+
+  let rec map_phys_snd_scan f xs = function
+    | [] -> xs
+    | (g, y) :: ys as rest ->
+      let y' = f y in
+      if y' == y then map_phys_snd_scan f xs ys
+      else
+        let acc = (g, y') :: copy_until rest [] xs in
+        match ys with
+        | [] ->
+          (match acc with [_] -> acc | _ -> List.rev acc)
+        | _ -> map_snd_rev_tail f acc ys
+
+  let map_phys_snd f xs = map_phys_snd_scan f xs xs
 
 
   (* -------------------------------------------------------------------------- *)
@@ -2152,121 +2230,272 @@ struct
   let lc_alpha f e0 =
     match e0.repr with
     | Kint _ | Kreal _ | Fvar _ | Bvar _ | True | False -> e0
-    | Not e -> c_not (f e)
-    | Add xs -> c_add0 (List.map f xs)
-    | Mul xs -> c_mul0 (List.map f xs)
-    | And xs -> c_and (List.map f xs)
-    | Or  xs -> c_or (List.map f xs)
-    | Mod(x,y) -> c_mod (f x) (f y)
-    | Div(x,y) -> c_div (f x) (f y)
-    | Eq(x,y)  -> c_eq  (f x) (f y)
-    | Neq(x,y) -> c_neq (f x) (f y)
-    | Lt(x,y)  -> c_lt  (f x) (f y)
-    | Leq(x,y) -> c_leq (f x) (f y)
-    | Times(z,t) -> c_times z (f t)
-    | If(e,a,b) -> c_if (f e) (f a) (f b)
-    | Imply(hs,p) -> c_imply (List.map f hs) (f p)
-    | Fun(g,xs) -> c_fun g (List.map f xs) e0.tau
-    | Acst(t,v) -> c_const t (f v)
-    | Aget(x,y) -> c_get (f x) (f y)
-    | Aset(x,y,z) -> c_set (f x) (f y) (f z)
-    | Rget(x,g) -> c_getfield (f x) g
-    | Rdef gxs -> c_record (List.map (fun (g,x) -> g, f x) gxs)
-    | Apply(e,es) -> c_apply (f e) (List.map f es)
-    | Bind(q,t,e) -> c_bind q t (f e)
+    | Not e ->
+      let e' = f e in
+      if e' == e then e0 else c_not e'
+    | Add xs ->
+      let xs' = map_phys f xs in
+      if xs' == xs then e0 else c_add0 xs'
+    | Mul xs ->
+      let xs' = map_phys f xs in
+      if xs' == xs then e0 else c_mul0 xs'
+    | And xs ->
+      let xs' = map_phys f xs in
+      if xs' == xs then e0 else c_and xs'
+    | Or xs ->
+      let xs' = map_phys f xs in
+      if xs' == xs then e0 else c_or xs'
+    | Mod(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else c_mod x' y'
+    | Div(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else c_div x' y'
+    | Eq(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else c_eq x' y'
+    | Neq(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else c_neq x' y'
+    | Lt(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else c_lt x' y'
+    | Leq(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else c_leq x' y'
+    | Times(z, t) ->
+      let t' = f t in
+      if t' == t then e0 else c_times z t'
+    | If(e, a, b) ->
+      let e' = f e in
+      let a' = f a in
+      let b' = f b in
+      if e' == e && a' == a && b' == b then e0 else c_if e' a' b'
+    | Imply(hs, p) ->
+      let hs' = map_phys f hs in
+      let p' = f p in
+      if hs' == hs && p' == p then e0 else c_imply hs' p'
+    | Fun(g, xs) ->
+      let xs' = map_phys f xs in
+      if xs' == xs then e0 else c_fun g xs' e0.tau
+    | Acst(t, v) ->
+      let v' = f v in
+      if v' == v then e0 else c_const t v'
+    | Aget(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else c_get x' y'
+    | Aset(x, y, z) ->
+      let x' = f x in
+      let y' = f y in
+      let z' = f z in
+      if x' == x && y' == y && z' == z then e0 else c_set x' y' z'
+    | Rget(x, g) ->
+      let x' = f x in
+      if x' == x then e0 else c_getfield x' g
+    | Rdef gxs ->
+      let gxs' = map_phys_snd f gxs in
+      if gxs' == gxs then e0 else c_record gxs'
+    | Apply(e, es) ->
+      let e' = f e in
+      let es' = map_phys f es in
+      if e' == e && es' == es then e0 else c_apply e' es'
+    | Bind(q, t, e) ->
+      let e' = f e in
+      if e' == e then e0 else c_bind q t e'
 
   (* Alpha-convert free-variable x with the top-most bound variable *)
   let lc_close x (lc : lc_term) : lc_term =
-    let rec walk mu x lc =
-      if Vars.mem x lc.vars then
-        get mu (lc_alpha (walk mu x)) lc
-      else lc in
-    let k = Bvars.order lc.bind in
-    let t = tau_of_var x in
-    let mu = cache () in
-    set mu (e_var x) (c_bvar k t) ;
-    walk mu x lc
+    if not (Vars.mem x lc.vars) then lc else
+      let k = Bvars.order lc.bind in
+      let t = tau_of_var x in
+      let mu = ref (Tmap.add (e_var x) (c_bvar k t) Tmap.empty) in
+      let rec walk lc =
+        if Vars.mem x lc.vars then
+          match Tmap.find_opt lc !mu with
+          | Some r -> r
+          | None ->
+            let r = lc_alpha walk lc in
+            mu := Tmap.add lc r !mu ;
+            r
+        else lc
+      in
+      walk lc
 
   (* Alpha-convert free-variables in xs with the top-most bound variables *)
   (* Only activate flag subset if lc.vars is a subset of xs *)
   (* Warning: ~reversed:false needs to compute the length of xs *)
   let lc_close_xs ?(subset = false) ~reversed xs (lc : lc_term) : lc_term =
-    let mu = cache () in
-    begin
-      if reversed then
-        let n = Bvars.order lc.bind in
-        List.iteri (fun i x ->
-            set mu (e_var x) (c_bvar (n+i) (tau_of_var x))
-          ) xs
+    match xs with
+    | [] -> lc
+    | _ ->
+      let mu = cache () in
+      begin
+        if reversed then
+          let n = Bvars.order lc.bind in
+          List.iteri (fun i x ->
+              set mu (e_var x) (c_bvar (n + i) (tau_of_var x))
+            ) xs
+        else
+          let n = Bvars.order lc.bind + List.length xs - 1 in
+          List.iteri (fun i x ->
+              set mu (e_var x) (c_bvar (n - i) (tau_of_var x))
+            ) xs
+      end ;
+      if subset then
+        let rec walk lc =
+          if not (Vars.is_empty lc.vars) then
+            match Tmap.find_opt lc !mu with
+            | Some r -> r
+            | None ->
+              let r = lc_alpha walk lc in
+              mu := Tmap.add lc r !mu ;
+              r
+          else lc
+        in
+        walk lc
       else
-        let n = Bvars.order lc.bind + List.length xs -1 in
-        List.iteri (fun i x ->
-            set mu (e_var x) (c_bvar (n-i) (tau_of_var x))
-          ) xs
-    end;
-    (* if Vars.subset lc.vars xs then*)
-    if subset then
-      let rec walk mu lc =
-        if not (Vars.is_empty lc.vars) then
-          get mu (lc_alpha (walk mu)) lc
-        else lc in
-      walk mu lc
-    else
-      let xs = List.fold_left (fun xs x -> Vars.add x xs) Vars.empty xs in
-      let rec walk mu lc =
-        if Vars.intersect xs lc.vars then
-          get mu (lc_alpha (walk mu)) lc
-        else lc in
-      walk mu lc
+        let xs = List.fold_left (fun xs x -> Vars.add x xs) Vars.empty xs in
+        let rec walk lc =
+          if Vars.intersect xs lc.vars then
+            match Tmap.find_opt lc !mu with
+            | Some r -> r
+            | None ->
+              let r = lc_alpha walk lc in
+              mu := Tmap.add lc r !mu ;
+              r
+          else lc
+        in
+        walk lc
 
-  let rec lc_open_at mu k lc =
-    if Bvars.contains k lc.bind then get mu (lc_alpha (lc_open_at mu k)) lc
-    else lc
+  let lc_open_at mu k lc =
+    let rec walk lc =
+      if Bvars.contains k lc.bind then
+        match Tmap.find_opt lc !mu with
+        | Some r -> r
+        | None ->
+          let r = lc_alpha walk lc in
+          mu := Tmap.add lc r !mu ;
+          r
+      else lc
+    in
+    walk lc
 
   (* Alpha-convert top-most bound variable with free-variable x *)
   let lc_open x (lc : lc_term) : lc_term =
     let k = Bvars.order lc.bind in
-    let t = tau_of_var x in
-    let mu = cache () in
-    set mu (c_bvar k t) (e_var x) ;
-    lc_open_at mu k lc
+    if not (Bvars.contains k lc.bind) then lc else
+      let t = tau_of_var x in
+      let mu = ref (Tmap.add (c_bvar k t) (e_var x) Tmap.empty) in
+      lc_open_at mu k lc
 
   (* -------------------------------------------------------------------------- *)
   (* --- Non-Binding Morphism                                               --- *)
   (* -------------------------------------------------------------------------- *)
 
+  (* Evaluates children in [lc_iter] (left-to-right) order and returns [e0]
+     physically unchanged when every child maps to itself. *)
   let rebuild f e0 =
     match e0.repr with
     | Kint _ | Kreal _ | Fvar _ | Bvar _ | True | False -> e0
-    | Not e -> e_not (f e)
-    | Add xs -> e_sum (List.map f xs)
-    | Mul xs -> e_prod (List.map f xs)
-    | And xs -> e_and (List.map f xs)
-    | Or  xs -> e_or (List.map f xs)
-    | Mod(x,y) -> e_mod (f x) (f y)
-    | Div(x,y) -> e_div (f x) (f y)
-    | Eq(x,y)  -> e_eq  (f x) (f y)
-    | Neq(x,y) -> e_neq (f x) (f y)
-    | Lt(x,y)  -> e_lt  (f x) (f y)
-    | Leq(x,y) -> e_leq (f x) (f y)
-    | Times(z,t) -> e_times z (f t)
-    | If(e,a,b) -> e_if (f e) (f a) (f b)
-    | Imply(hs,p) -> e_imply (List.map f hs) (f p)
-    | Fun(g,xs) -> e_fungen g (List.map f xs) e0.tau
-    | Acst(t,v) -> e_const t (f v)
-    | Aget(x,y) -> e_get (f x) (f y)
-    | Aset(x,y,z) -> e_set (f x) (f y) (f z)
-    | Rget(x,g) -> e_getfield (f x) g
-    | Rdef gxs -> e_record (List.map (fun (g,x) -> g, f x) gxs)
-    | Bind(q,t,a) -> c_bind q t (f a)
-    | Apply(e,es) -> c_apply (f e) (List.map f es)
+    | Not e ->
+      let e' = f e in
+      if e' == e then e0 else e_not e'
+    | Add xs ->
+      let xs' = map_phys f xs in
+      if xs' == xs then e0 else e_sum xs'
+    | Mul xs ->
+      let xs' = map_phys f xs in
+      if xs' == xs then e0 else e_prod xs'
+    | And xs ->
+      let xs' = map_phys f xs in
+      if xs' == xs then e0 else e_and xs'
+    | Or xs ->
+      let xs' = map_phys f xs in
+      if xs' == xs then e0 else e_or xs'
+    | Mod(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else e_mod x' y'
+    | Div(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else e_div x' y'
+    | Eq(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else e_eq x' y'
+    | Neq(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else e_neq x' y'
+    | Lt(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else e_lt x' y'
+    | Leq(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else e_leq x' y'
+    | Times(z, t) ->
+      let t' = f t in
+      (* [multiplication] constructs [Times(z, Add _)] via [c_times] without
+         distributing [z]; let [e_times] normalize affine arguments. *)
+      if t' == t && not (is_affine t) then e0 else e_times z t'
+    | If(e, a, b) ->
+      let e' = f e in
+      let a' = f a in
+      let b' = f b in
+      if e' == e && a' == a && b' == b then e0 else e_if e' a' b'
+    | Imply(hs, p) ->
+      let hs' = map_phys f hs in
+      let p' = f p in
+      if hs' == hs && p' == p then e0 else e_imply hs' p'
+    | Fun(g, xs) ->
+      let xs' = map_phys f xs in
+      if xs' == xs then e0 else e_fungen g xs' e0.tau
+    | Acst(t, v) ->
+      let v' = f v in
+      if v' == v then e0 else e_const t v'
+    | Aget(x, y) ->
+      let x' = f x in
+      let y' = f y in
+      if x' == x && y' == y then e0 else e_get x' y'
+    | Aset(x, y, z) ->
+      let x' = f x in
+      let y' = f y in
+      let z' = f z in
+      if x' == x && y' == y && z' == z then e0 else e_set x' y' z'
+    | Rget(x, g) ->
+      let x' = f x in
+      if x' == x then e0 else e_getfield x' g
+    | Rdef gxs ->
+      let gxs' = map_phys_snd f gxs in
+      if gxs' == gxs then e0 else e_record gxs'
+    | Bind(q, t, a) ->
+      let a' = f a in
+      if a' == a then e0 else c_bind q t a'
+    | Apply(e, es) ->
+      let e' = f e in
+      let es' = map_phys f es in
+      if e' == e && es' == es then e0 else c_apply e' es'
 
   (* -------------------------------------------------------------------------- *)
   (* --- General Substitution                                               --- *)
   (* -------------------------------------------------------------------------- *)
 
   type sigma = {
-    pool : pool ;
+    base_pool : pool option ;
+    mutable pool : pool option ;
+    mutable pending_vars : Vars.t list ;
+    mutable pending_var : var list ;
+    mutable pending_len : int ;
     mutable filter : (term -> bool) list ;
     mutable shared : sfun ;
   } and sfun =
@@ -2278,65 +2507,161 @@ struct
   struct
     type t = sigma
 
+    let compact_threshold = 128
+
     let create ?pool () = {
-      pool = POOL.create ?copy:pool () ;
+      base_pool = pool ;
+      pool = None ;
+      pending_vars = [] ;
+      pending_var = [] ;
+      pending_len = 0 ;
       shared = EMPTY ;
       filter = [] ;
     }
 
-    let copy sigma = {
-      pool = POOL.create ~copy:sigma.pool () ;
-      shared = sigma.shared ;
-      filter = sigma.filter ;
-    }
+    let copy sigma =
+      let base_pool =
+        match sigma.pool with
+        | Some _ as p -> p
+        | None -> sigma.base_pool
+      in
+      {
+        base_pool ;
+        pool = None ;
+        pending_vars = sigma.pending_vars ;
+        pending_var = sigma.pending_var ;
+        pending_len = sigma.pending_len ;
+        shared = sigma.shared ;
+        filter = sigma.filter ;
+      }
 
     let validate fn e =
       if not (lc_closed e) then
-        begin
-          raise (Invalid_argument (fn ^ ": non lc-closed binding"))
+        raise (Invalid_argument (fn ^ ": non lc-closed binding"))
+
+    let flush_into pool sigma =
+      if sigma.pending_var <> [] then begin
+        List.iter (POOL.add pool) sigma.pending_var ;
+        sigma.pending_var <- [] ;
+      end ;
+      if sigma.pending_vars <> [] then begin
+        List.iter (add_vars pool) sigma.pending_vars ;
+        sigma.pending_vars <- [] ;
+      end ;
+      sigma.pending_len <- 0
+
+    let compact sigma =
+      match sigma.pool with
+      | Some p -> flush_into p sigma
+      | None ->
+        let acc = List.fold_left Vars.union Vars.empty sigma.pending_vars in
+        let acc = List.fold_left (fun s x -> Vars.add x s) acc sigma.pending_var in
+        if Vars.is_empty acc then begin
+          sigma.pending_vars <- [] ;
+          sigma.pending_var <- [] ;
+          sigma.pending_len <- 0 ;
+        end else begin
+          sigma.pending_vars <- [acc] ;
+          sigma.pending_var <- [] ;
+          sigma.pending_len <- 1 ;
         end
 
-    let cache sigma =
-      ref begin
-        match sigma.shared with MAP( m , _ ) -> m | _ -> Tmap.empty
-      end
+    let materialize sigma =
+      let p =
+        match sigma.pool with
+        | Some p -> p
+        | None ->
+          let p = POOL.create ?copy:sigma.base_pool () in
+          sigma.pool <- Some p ;
+          p
+      in
+      if sigma.pending_len > 0 then flush_into p sigma ;
+      p
 
-    let fresh sigma t = fresh sigma.pool t
+    let fresh sigma t = fresh (materialize sigma) t
 
-    let call f e =
+    let call_opt f e =
       if lc_closed e then
-        let v = f e in
-        validate "Qed.Subst.add_fun" v ; v
-      else raise Not_found
+        match f e with
+        | v -> validate "Qed.Subst.add_fun" v ; Some v
+        | exception Not_found -> None
+      else None
 
-    let rec compute e = function
-      | EMPTY -> raise Not_found
-      | FUN(f,EMPTY) -> call f e
-      | MAP(m,EMPTY) -> Tmap.find e m
-      | FUN(f,s) -> (try call f e with Not_found -> compute e s)
-      | MAP(m,s) -> (try Tmap.find e m with Not_found -> compute e s)
+    let rec compute_opt e = function
+      | EMPTY -> None
+      | FUN(f, EMPTY) -> call_opt f e
+      | MAP(m, EMPTY) -> Tmap.find_opt e m
+      | FUN(f, s) ->
+        (match call_opt f e with
+         | Some _ as r -> r
+         | None -> compute_opt e s)
+      | MAP(m, s) ->
+        (match Tmap.find_opt e m with
+         | Some _ as r -> r
+         | None -> compute_opt e s)
 
-    let find sigma a = compute a sigma.shared
+    let find sigma a =
+      match compute_opt a sigma.shared with
+      | Some r -> r
+      | None -> raise_notrace Not_found
+
+    let rec filter_list a = function
+      | [] -> true
+      | f :: fs -> f a && filter_list a fs
 
     let filter sigma a =
-      List.for_all (fun f -> f a) sigma.filter
+      match sigma.filter with
+      | [] -> true
+      | [f] -> f a
+      | fs -> filter_list a fs
+
+    let add_cache sigma a b =
+      sigma.shared <- match sigma.shared with
+        | MAP(m, s) -> MAP (Tmap.add a b m, s)
+        | (FUN _ | EMPTY) as s -> MAP (Tmap.add a b Tmap.empty, s)
+
+    let lookup_closed sigma e =
+      match sigma.shared with
+      | EMPTY -> None
+      | MAP(m, EMPTY) -> Tmap.find_opt e m
+      | MAP(m, s) ->
+        (match Tmap.find_opt e m with
+         | Some _ as r -> r
+         | None ->
+           match compute_opt e s with
+           | None -> None
+           | Some r as res -> add_cache sigma e r ; res)
+      | FUN _ as s ->
+        match compute_opt e s with
+        | None -> None
+        | Some r as res -> add_cache sigma e r ; res
 
     let add sigma a b =
       validate "Qed.Subst.add (domain)" a ;
       validate "Qed.Subst.add (codomain)" b ;
-      sigma.shared <- match sigma.shared with
-        | MAP(m,s) -> MAP (Tmap.add a b m,s)
-        | (FUN _ | EMPTY) as s -> MAP (Tmap.add a b Tmap.empty,s)
+      add_cache sigma a b
 
     let add_fun sigma f =
-      sigma.shared <- FUN(f,sigma.shared)
+      sigma.shared <- FUN(f, sigma.shared)
 
     let add_filter sigma f =
       sigma.filter <- f :: sigma.filter
 
-    let add_var sigma x = add_var sigma.pool x
-    let add_term sigma e = add_vars sigma.pool e.vars
-    let add_vars sigma xs = add_vars sigma.pool xs
+    let add_var sigma x =
+      if sigma.pending_len >= compact_threshold then compact sigma ;
+      sigma.pending_var <- x :: sigma.pending_var ;
+      sigma.pending_len <- sigma.pending_len + 1
+
+    let add_vars sigma xs =
+      if not (Vars.is_empty xs) then
+        match sigma.pending_vars with
+        | ys :: _ when ys == xs -> ()
+        | _ ->
+          if sigma.pending_len >= compact_threshold then compact sigma ;
+          sigma.pending_vars <- xs :: sigma.pending_vars ;
+          sigma.pending_len <- sigma.pending_len + 1
+
+    let add_term sigma e = add_vars sigma e.vars
 
   end
 
@@ -2354,77 +2679,116 @@ struct
     let e = lc_close_xs ~reversed:true rxs e in
     List.fold_left (fun e (q, x) -> c_bind q (tau_of_var x) e) e qxs
 
-  let rec subst sigma alpha e =
-    if filter sigma e then
-      incache (Subst.cache sigma) sigma alpha e
-    else e
+  let rec subst_closed sigma e =
+    match sigma.shared with
+    | EMPTY when Bvars.is_empty e.bind -> e
+    | _ ->
+      if filter sigma e then
+        match Subst.lookup_closed sigma e with
+        | Some r -> r
+        | None ->
+          let rec walk e =
+            if filter sigma e then
+              match Subst.lookup_closed sigma e with
+              | Some r -> r
+              | None -> walk_miss e
+            else e
+          and walk_miss e =
+            let r =
+              match e.repr with
+              | Bvar _ -> raise_notrace Not_found
+              | Bind _ -> bind sigma Intmap.empty [] e
+              | Apply(f, es) ->
+                let f' = walk f in
+                let es' = map_phys walk es in
+                (match f'.repr, es' with
+                 | Bind _, _ :: _ -> apply sigma Intmap.empty f' es'
+                 | _ -> if f' == f && es' == es then e else c_apply f' es')
+              | _ -> rebuild walk e
+            in
+            if lc_closed e && lc_closed r then Subst.add_cache sigma e r ;
+            r
+          in
+          walk_miss e
+      else e
 
-  and incache mu sigma alpha e =
+  and subst_open sigma alpha e =
     if filter sigma e then
-      get mu (compute mu sigma alpha) e
-    else e
-
-  and compute mu sigma alpha e =
-    try Subst.find sigma e with Not_found ->
-      let r =
-        match e.repr with
-        | Bvar(k,_) -> Intmap.find k alpha
-        | Bind _ ->
-          (* Not in cache *)
-          bind sigma alpha [] e
-        | Apply(e,es) ->
-          let phi = incache mu sigma alpha in
-          apply sigma Intmap.empty (phi e) (List.map phi es)
-        | _ -> rebuild (incache mu sigma alpha) e
+      let mu = ref Tmap.empty in
+      let rec walk e =
+        if filter sigma e then
+          if lc_closed e then
+            subst_closed sigma e
+          else
+            match Tmap.find_opt e !mu with
+            | Some r -> r
+            | None ->
+              let r =
+                match e.repr with
+                | Bvar(k, _) -> Intmap.find k alpha
+                | Bind _ -> bind sigma alpha [] e
+                | Apply(f, es) ->
+                  let f' = walk f in
+                  let es' = map_phys walk es in
+                  (match f'.repr, es' with
+                   | Bind _, _ :: _ -> apply sigma Intmap.empty f' es'
+                   | _ -> if f' == f && es' == es then e else c_apply f' es')
+                | _ -> rebuild walk e
+              in
+              mu := Tmap.add e r !mu ;
+              r
+        else e
       in
-      (* Only put closed terms in cache *)
-      (if lc_closed e && lc_closed r then Subst.add sigma e r) ;
-      (* Finally returns result *) r
+      walk e
+    else e
 
   and bind sigma alpha qs e =
     match e.repr with
-    | Bind(q,t,a) ->
+    | Bind(q, t, a) ->
       let k = Bvars.order a.bind in
       let x = Subst.fresh sigma t in
       let alpha = Intmap.add k (e_var x) alpha in
-      let qs = (q,x) :: qs in
+      let qs = (q, x) :: qs in
       bind sigma alpha qs a
-    | _ -> bind_qxs qs (subst sigma alpha e)
+    | _ -> bind_qxs qs (subst_open sigma alpha e)
 
   and apply sigma beta f vs =
     match f.repr, vs with
-    | Bind(_,_,g) , v::vs ->
+    | Bind(_, _, g), v :: vs ->
       let k = Bvars.order g.bind in
       apply sigma (Intmap.add k v beta) g vs
     | _ ->
-      let f' = if Intmap.is_empty beta then f else subst sigma beta f in
+      let f' = if Intmap.is_empty beta then f else subst_open sigma beta f in
       c_apply f' vs
 
   let e_subst sigma e =
     Subst.validate "Qed.e_subst (target)" e ;
-    subst sigma Intmap.empty e
+    subst_closed sigma e
 
   let e_subst_var x v e =
     Subst.validate "Qed.e_subst_var (value)" v ;
     Subst.validate "Qed.e_subst_var (target)" e ;
-    let filter e = Vars.mem x e.vars in
-    if not (filter e) then e else
+    if not (Vars.mem x e.vars) then e else
     if Bvars.is_empty v.bind && Bvars.is_empty e.bind then
-      let rec walk mu e =
-        if filter e then
-          get mu (rebuild (walk mu)) e
+      let mu = ref (Tmap.add (e_var x) v Tmap.empty) in
+      let rec walk e =
+        if Vars.mem x e.vars then
+          match Tmap.find_opt e !mu with
+          | Some r -> r
+          | None ->
+            let r = rebuild walk e in
+            mu := Tmap.add e r !mu ;
+            r
         else e
       in
-      let cache = cache () in
-      set cache (e_var x) v ;
-      walk cache e
+      walk e
     else
       let sigma = Subst.create () in
       Subst.add sigma (e_var x) v ;
       Subst.add_term sigma v ;
       Subst.add_term sigma e ;
-      Subst.add_filter sigma filter ;
-      subst sigma Intmap.empty e
+      Subst.add_filter sigma (fun e -> Vars.mem x e.vars) ;
+      subst_closed sigma e
 
   let e_apply e es =
     let sigma = Subst.create () in
@@ -2437,12 +2801,11 @@ struct
   (* -------------------------------------------------------------------------- *)
 
   let rebuild_in_state to_state ?(cache=Tmap.empty) e =
-    let cache_find m e = Tmap.find e !m in
-    let cache_bind m e v = m := Tmap.add e v !m ; v in
     let m = ref cache in
     let rec aux e =
-      try cache_find m e
-      with Not_found ->
+      match Tmap.find_opt e !m with
+      | Some r -> r
+      | None ->
         let r = match e.repr with
           | Kint i -> e_zint i
           | Kreal r -> e_real r
@@ -2473,7 +2836,8 @@ struct
           | Apply(e,es) -> c_apply (aux e) (List.map aux es)
           | Bind(q,t,e) -> c_bind q t (aux e)
         in
-        cache_bind m e r
+        m := Tmap.add e r !m ;
+        r
     in
     let r = in_state to_state aux e in
     r, !m
@@ -2653,24 +3017,17 @@ struct
 
   let f_map ?pool ?forall ?exists ?lambda f e =
     match e.repr with
-    (* Same callback order as [lc_iter], independent of argument evaluation
-       order. Internal substitution uses [rebuild] and needs no such order. *)
-    | Mod(x,y) -> let x = f x in e_mod x (f y)
-    | Div(x,y) -> let x = f x in e_div x (f y)
-    | Eq(x,y)  -> let x = f x in e_eq x (f y)
-    | Neq(x,y) -> let x = f x in e_neq x (f y)
-    | Lt(x,y)  -> let x = f x in e_lt x (f y)
-    | Leq(x,y) -> let x = f x in e_leq x (f y)
-    | If(e,a,b) -> let e = f e in let a = f a in e_if e a (f b)
-    | Imply(hs,p) -> let hs = List.map f hs in e_imply hs (f p)
-    | Aget(x,y) -> let x = f x in e_get x (f y)
-    | Aset(x,y,z) -> let x = f x in let y = f y in e_set x y (f z)
-    | Apply(a,xs) -> let a = f a in e_apply a (List.map f xs)
+    | Apply(a, xs) ->
+      let a' = f a in
+      let xs' = map_phys f xs in
+      (match a'.repr, xs' with
+       | Bind _, _ :: _ -> e_apply a' xs'
+       | _ -> if a' == a && xs' == xs then e else e_apply a' xs')
     | Bind _ ->
       let pool = match pool with
         | None -> raise (Invalid_argument "Qed.ogic.Term.f_map")
         | Some pool -> pool in
-      let ctx,a = e_open ~pool ?forall ?exists ?lambda e in
+      let ctx, a = e_open ~pool ?forall ?exists ?lambda e in
       e_close ctx (rebuild f a)
     | _ -> rebuild f e
 
@@ -2742,8 +3099,9 @@ struct
          match v.repr with
          | Rget(base,g) when Field.equal f g ->
            let count =
-             try succ (Tmap.find base !bases)
-             with Not_found -> 1
+             match Tmap.find_opt base !bases with
+             | Some c -> succ c
+             | None -> 1
            in
            bases := Tmap.add base count !bases ;
            ( match !best with
@@ -2799,7 +3157,7 @@ struct
   (* ------------------------------------------------------------------------ *)
 
   let rec scan_subterm m a e =
-    if a == e then raise Exit ;
+    if a == e then raise_notrace Exit ;
     if a.size <= e.size && not (Tset.mem e !m) then
       begin
         m := Tset.add e !m ;
@@ -2831,8 +3189,9 @@ struct
   }
 
   let get_mark m e =
-    try Tmap.find e m.mark
-    with Not_found -> Unmarked
+    match Tmap.find_opt e m.mark with
+    | Some mark -> mark
+    | None -> Unmarked
 
   let set_mark m e t =
     m.mark <- Tmap.add e t m.mark
@@ -2921,11 +3280,11 @@ struct
     | Sint -> Int
     | Sreal -> Real
     | Sbool -> Bool
-    | Sprop | Sdata | Sarray _ -> raise Not_found
+    | Sprop | Sdata | Sarray _ -> raise_notrace Not_found
 
   let tau_of_arraysort = function
     | Sarray s -> tau_of_sort s
-    | _ -> raise Not_found
+    | _ -> raise_notrace Not_found
 
   let tau_merge a b =
     match a,b with
@@ -2934,7 +3293,7 @@ struct
     | Int , Int -> Int
     | (Int|Real) , (Int|Real) -> Real
     | _ ->
-      if Tau.equal a b then a else raise Not_found
+      if Tau.equal a b then a else raise_notrace Not_found
 
   let rec merge_list t f = function
     | [] -> t
@@ -2970,9 +3329,9 @@ struct
         | Aget(m,_) ->
           (try match typecheck env m with
              | Array(_,v) -> v
-             | _ -> raise Not_found
+             | _ -> raise_notrace Not_found
            with Not_found -> tau_of_arraysort m.sort)
-        | Rdef [] -> raise Not_found
+        | Rdef [] -> raise_notrace Not_found
         | Rdef ((f,_)::_) -> env.record f
         | Rget (_,f) ->
           (try tau_of_sort (Field.sort f)
@@ -2986,11 +3345,11 @@ struct
           tau_merge (typecheck env a) (typecheck env b)
         | Eq _ | Neq _ | Leq _ | Lt _ | And _ | Or _ | Not _ | Imply _ -> Bool
         | Bind((Forall|Exists),_,_) -> Prop
-        | Apply _ | Bind(Lambda,_,_) -> raise Not_found
+        | Apply _ | Bind(Lambda,_,_) -> raise_notrace Not_found
 
   and typeof env e = try Some (typecheck env e) with Not_found -> None
 
-  let undefined _ = raise Not_found
+  let undefined _ = raise_notrace Not_found
   let typeof ?(field=undefined) ?(record=undefined) ?(call=undefined) e =
     typecheck { field ; record ; call } e
 

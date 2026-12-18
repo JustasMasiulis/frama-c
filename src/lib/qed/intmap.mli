@@ -24,6 +24,7 @@ val is_empty : 'a t -> bool
 val size : 'a t -> int
 val mem : int -> 'a t -> bool
 val find : int -> 'a t -> 'a (** or raise Not_found *)
+val find_opt : int -> 'a t -> 'a option
 
 val add : int -> 'a -> 'a t -> 'a t
 val remove : int -> 'a t -> 'a t

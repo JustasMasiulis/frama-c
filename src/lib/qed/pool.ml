@@ -52,10 +52,13 @@ struct
       vrank = rank ;
       vtau = tau ;
     } in
-    try W.find hmap x0
-    with Not_found ->
+    match W.find_opt hmap x0 with
+    | Some x -> x
+    | None ->
       let k = let i = !kid in (assert (i <> -1) ; incr kid ; i) in
-      let x = { x0 with vid = k } in W.add hmap x ; x
+      let x = { x0 with vid = k } in
+      W.add hmap x ;
+      x
 
   let dummy = insert "" 0 T.dummy
 
@@ -70,23 +73,22 @@ struct
 
   (* POOL *)
 
-  type pool = (string,int ref) Hashtbl.t
+  type pool = (string, int) Hashtbl.t
+
   let create ?copy () = match copy with
-    | None -> Hashtbl.create 131
+    | None -> Hashtbl.create 16
     | Some pool -> Hashtbl.copy pool
 
-  let counter pool base =
-    try Hashtbl.find pool base
-    with Not_found ->
-      let c = ref 0 in Hashtbl.add pool base c ; c
-
   let add pool x =
-    let c = counter pool x.vbase in
-    if !c <= x.vrank then c := succ x.vrank
+    let rank = succ x.vrank in
+    match Hashtbl.find_opt pool x.vbase with
+    | None -> Hashtbl.add pool x.vbase rank
+    | Some c -> if c < rank then Hashtbl.replace pool x.vbase rank
 
   let next pool base =
-    let c = counter pool base in
-    let k = !c in incr c ; k
+    match Hashtbl.find_opt pool base with
+    | None -> Hashtbl.add pool base 1 ; 0
+    | Some k -> Hashtbl.replace pool base (succ k) ; k
 
   let fresh pool base tau =
     let rank = next pool base in

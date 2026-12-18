@@ -32,3 +32,7 @@
   (libraries str zarith why3)
   (instrumentation (backend landmarks))
   (instrumentation (backend bisect_ppx)))
+
+(env
+  (release
+    (ocamlopt_flags (:standard -ccopt -Wl,-Bsymbolic-functions))))

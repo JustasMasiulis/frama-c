@@ -15,6 +15,7 @@ sig
   val add : key -> 'a -> 'a t -> 'a t
   val mem : key -> 'a t -> bool
   val find : key -> 'a t -> 'a
+  val find_opt : key -> 'a t -> 'a option
   val remove : key -> 'a t -> 'a t
   val compare : ('a -> 'a -> int) -> 'a t -> 'a t -> int
   val equal : ('a -> 'a -> bool) -> 'a t -> 'a t -> bool
@@ -72,6 +73,11 @@ struct
   let mem k m = Intmap.mem (K.id k) m
   let find k m = snd (Intmap.find (K.id k) m)
 
+  let find_opt k m =
+    match Intmap.find_opt (K.id k) m with
+    | None -> None
+    | Some (_, v) -> Some v
+
   let compare f m1 m2 = Intmap.compare (fun (_,a) (_,b) -> f a b) m1 m2
   let equal f m1 m2 = Intmap.equal (fun (_,a) (_,b) -> f a b) m1 m2
   let iter f m = Intmap.iter (fun (k,v) -> f k v) m
@@ -93,18 +99,23 @@ struct
 
   (* good sharing *)
   let union f = Intmap.union (fun _ ((k,v) as x) ((_,v') as y) ->
-      let w = f k v v' in if w==v then x else if w==v then y else k,w )
+      let w = f k v v' in
+      if w == v then x else if w == v' then y else k, w)
 
-  let inter f = Intmap.inter (fun _ (k,v) (_,v') -> k,f k v v')
+  let inter f = Intmap.inter (fun _ (k,v) (_,v') -> k, f k v v')
   let interf f = Intmap.interf (fun _ (k,v) (_,v') -> _pack k (f k v v'))
 
   (* good sharing *)
-  let interq f = Intmap.interq (fun _ ((k,v) as x) ((_,v') as y) -> match f k v v' with None -> None | Some w ->
-      Some (if w==v then x else if w==v then y else k,w))
+  let interq f = Intmap.interq (fun _ ((k,v) as x) ((_,v') as y) ->
+      match f k v v' with
+      | None -> None
+      | Some w -> Some (if w == v then x else if w == v' then y else k, w))
 
   (* good sharing *)
-  let diffq f = Intmap.diffq (fun _ ((k,v) as x) ((_,v') as y) -> match f k v v' with None -> None | Some w ->
-      Some (if w==v then x else if w==v then y else k,w))
+  let diffq f = Intmap.diffq (fun _ ((k,v) as x) ((_,v') as y) ->
+      match f k v v' with
+      | None -> None
+      | Some w -> Some (if w == v then x else if w == v' then y else k, w))
 
   let merge f a b = Intmap.merge
       (fun _ u v ->
@@ -125,16 +136,7 @@ struct
          | Some (k,v) , Some(_,v') -> f k (Some v) (Some v')
       ) a b
 
-  exception SUPERSET
   let subset f a b =
-    try
-      Intmap.iter2
-        (fun _ u v ->
-           match u,v with
-           | None , _ -> ()
-           | Some _ , None -> raise SUPERSET
-           | Some (k,v) , Some(_,v') -> if not (f k v v') then raise SUPERSET
-        ) a b ; true
-    with SUPERSET -> false
+    Intmap.subset (fun _ (k, v) (_, v') -> f k v v') a b
 
 end
