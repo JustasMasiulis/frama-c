@@ -417,9 +417,9 @@ let explore_further env process strategy node =
     | Some s -> ProofStrategy.name strategy = s
   in if marked then failed else explore_strategy env process strategy node
 
-let explore_further_hints env process =
+let explore_further_hints env process node =
   let wpo = ProofEngine.main env.Env.tree in
-  sequence (explore_further env process) (ProofStrategy.hints wpo)
+  sequence (explore_further env process) (ProofStrategy.hints wpo) node
 
 let explore_hints env process =
   explore_local_hint env process +>> explore_further_hints env process
@@ -430,11 +430,21 @@ let explore_hints env process =
 
 let automated env process node =
   if not env.Env.strategies then auto env node else
-  match ProofStrategy.exact_hint (ProofEngine.main env.tree) with
-  | Some _ when Option.is_some (ProofEngine.get_hint node) ->
+  let main = ProofEngine.main env.tree in
+  match ProofStrategy.exact_hint main, ProofEngine.get_hint node with
+  | Some _, Some _ ->
     explore_local_hint env process node
-  | Some _ -> auto env node
-  | None -> (auto env +>> explore_hints env process) node
+  | Some _, None ->
+    auto env node
+  | None, Some _ ->
+    (explore_local_hint env process
+     +>> auto env
+     +>> explore_further_hints env process) node
+  | None, None ->
+    if ProofStrategy.has_hint main then
+      (explore_further_hints env process +>> auto env) node
+    else
+      (auto env +>> explore_further_hints env process) node
 
 (* -------------------------------------------------------------------------- *)
 (* --- Apply Script Tactic                                                --- *)

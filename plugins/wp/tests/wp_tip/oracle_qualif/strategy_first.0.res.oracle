@@ -1,0 +1,50 @@
+# frama-c -wp [...]
+[kernel] Parsing strategy_first.c (with preprocessing)
+[wp] Running WP plugin...
+[wp] [Valid] Goal default_strategy_not_first_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal default_strategy_not_first_terminates (Cfg) (Trivial)
+[wp] Warning: Missing RTE guards
+[wp] [Valid] Goal exact_vc_no_fallback_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal exact_vc_no_fallback_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal exact_vc_unhinted_child_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal exact_vc_unhinted_child_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal leaf_auto_fallback_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal leaf_auto_fallback_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal root_and_child_first_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal root_and_child_first_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal root_fallback_unmatched_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal root_fallback_unmatched_terminates (Cfg) (Trivial)
+[wp] [Valid] Goal unprovable_strategy_first_exits (Cfg) (Unreachable)
+[wp] [Valid] Goal unprovable_strategy_first_terminates (Cfg) (Trivial)
+[wp] 14 goals scheduled
+[wp] [Valid] typed_root_and_child_first_assigns (Qed)
+[wp] [Valid] typed_leaf_auto_fallback_assigns (Qed)
+[wp] [Valid] typed_root_fallback_unmatched_ensures_root_fallback_unmatched (Alt-Ergo) (Cached)
+[wp] [Valid] typed_root_fallback_unmatched_assigns (Qed)
+[wp] [Valid] typed_default_strategy_not_first_ensures_default_first (Alt-Ergo) (Cached)
+[wp] [Valid] typed_default_strategy_not_first_assigns (Qed)
+[wp] [Valid] typed_unprovable_strategy_first_assigns (Qed)
+[wp] [Valid] typed_exact_vc_no_fallback_assigns (Qed)
+[wp] [Valid] typed_exact_vc_unhinted_child_assigns (Qed)
+[wp] [Valid] typed_root_and_child_first_ensures_root_and_child_first (Tactics 2) (Qed)
+[wp] [Valid] typed_leaf_auto_fallback_ensures_leaf_auto_fallback (Tactic) (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_exact_vc_no_fallback_ensures_exact_vc_no_fallback (Tactic) (Qed)
+[wp] [Valid] typed_exact_vc_unhinted_child_ensures_exact_vc_unhinted_child (Tactic) (Alt-Ergo) (Cached)
+[wp] [Unsuccess] typed_unprovable_strategy_first_ensures_unprovable_strategy_first (Tactics 2) (Alt-Ergo) (Cached)
+[wp] Proved goals:   26 / 28
+  Terminating:     7
+  Unreachable:     7
+  Qed:             7
+  Alt-Ergo:        2
+  Script:          3 (Tactics 7) (Qed 1/5) (Alt-Ergo 2/5) (Cached)
+  Unsuccess:       2
+------------------------------------------------------------
+ Functions                 WP     Alt-Ergo  Total   Success
+  root_and_child_first      3        -        4       100%
+  leaf_auto_fallback        3        -        4       100%
+  root_fallback_unmatched   3        1        4       100%
+  default_strategy_not_first   3     1        4       100%
+  unprovable_strategy_first   3      -        4      75.0%
+  exact_vc_no_fallback      3        -        4      75.0%
+  exact_vc_unhinted_child   3        -        4       100%
+------------------------------------------------------------
