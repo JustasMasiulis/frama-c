@@ -72,6 +72,7 @@ sig
 
   val create : unit -> occur
   val add : occur -> pred -> unit
+  val iter_pred : (pred -> unit) -> pred -> unit
   val select : occur -> (pred * int) list
 
 end

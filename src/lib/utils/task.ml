@@ -337,7 +337,7 @@ let share sh = todo
 
 let on_idle = ref
     (fun f -> try
-        while f () do Unix.sleepf 0.05 (* wait for 50ms *) done
+        while f () do Unix.sleepf 0.005 (* wait for 5ms *) done
       with Async.Cancel -> ())
 
 (* -------------------------------------------------------------------------- *)

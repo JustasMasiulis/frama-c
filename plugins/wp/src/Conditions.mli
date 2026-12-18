@@ -265,4 +265,11 @@ val init_filter : sequent -> sequent
 val simplify : ?solvers:simplifier list -> ?intros:int -> sequent -> sequent
 val pruning : ?solvers:simplifier list -> sequent -> sequent
 
+type pruning_state
+val empty_pruning : pruning_state
+val pruning_with_state :
+  ?solvers:simplifier list ->
+  ?parent:(sequent * pruning_state) ->
+  sequent -> sequent * pruning_state
+
 (* -------------------------------------------------------------------------- *)

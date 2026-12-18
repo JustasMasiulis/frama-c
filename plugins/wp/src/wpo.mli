@@ -33,7 +33,10 @@ sig
   val trivial : t
   val is_trivial : t -> bool
   val is_computed : t -> bool
-  val make : Conditions.sequent -> t
+  val make :
+    ?parent:(Conditions.sequent * Conditions.pruning_state) ->
+    Conditions.sequent -> t
+  val pruning_state : t -> Conditions.pruning_state
   val compute : pid:WpPropId.prop_id -> t -> unit
   val compute_proof : pid:WpPropId.prop_id -> ?opened:bool -> t -> F.pred
   val compute_descr : pid:WpPropId.prop_id -> t -> Conditions.sequent

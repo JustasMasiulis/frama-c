@@ -25,29 +25,54 @@ module Ground =
 struct
 
   type env = {
+    base_pool : F.pool ;
     mutable ground : bool Tmap.t ;
-    sigma : F.sigma ;
+    mutable rules : term Tmap.t ;
+    mutable dom : Vars.t ;
+    mutable vars : Vars.t ;
+    mutable has_closed : bool ;
+    mutable cache : F.sigma option ;
   }
 
   let rec is_ground env e =
     F.is_primitive e ||
-    begin
-      try Tmap.find e env.ground with Not_found ->
-        let r = match F.repr e with
-          | Rdef fvs -> List.for_all (fun (_,e) -> is_ground env e) fvs
-          | Fun(f,es) ->
-            begin match Fun.category f with
-              | Constructor -> List.for_all (is_ground env) es
-              | _ -> false
-            end
-          | _ -> false in
-        env.ground <- Tmap.add e r env.ground ; r
-    end
+    match F.repr e with
+    | Rdef fvs ->
+      begin
+        try Tmap.find e env.ground
+        with Not_found ->
+          let r = List.for_all (fun (_, v) -> is_ground env v) fvs in
+          env.ground <- Tmap.add e r env.ground ;
+          r
+      end
+    | Fun(f, es) ->
+      begin match Fun.category f with
+        | Constructor ->
+          begin
+            try Tmap.find e env.ground
+            with Not_found ->
+              let r = List.for_all (is_ground env) es in
+              env.ground <- Tmap.add e r env.ground ;
+              r
+          end
+        | _ -> false
+      end
+    | _ -> false
 
   let add_sigma env a b =
-    Subst.add_term env.sigma a ;
-    Subst.add_term env.sigma b ;
-    Subst.add env.sigma a b
+    let unchanged =
+      try Tmap.find a env.rules == b
+      with Not_found -> a == b
+    in
+    if not unchanged then
+      begin
+        let va = F.vars a in
+        if Vars.is_empty va then env.has_closed <- true ;
+        env.rules <- Tmap.add a b env.rules ;
+        env.dom <- Vars.union va env.dom ;
+        env.vars <- Vars.union (Vars.union va (F.vars b)) env.vars ;
+        env.cache <- None ;
+      end
 
   let add_clause env h =
     add_sigma env h e_true ;
@@ -106,18 +131,93 @@ struct
     | _ ->
       add_clause env h
 
-  let e_apply env = F.e_subst (Subst.copy env.sigma)
-  let p_apply env = F.p_subst (Subst.copy env.sigma)
+  let build_sigma ~base_pool ~rules ~dom ~vars ~has_closed =
+    let s = Lang.local ~pool:base_pool Lang.sigma () in
+    Subst.add_vars s vars ;
+    Subst.add_fun s (fun e -> Tmap.find e rules) ;
+    if not has_closed then
+      Subst.add_filter s (fun e -> Vars.intersect (F.vars e) dom) ;
+    s
+
+  let get_sigma env =
+    match env.cache with
+    | Some s -> s
+    | None ->
+      let s = build_sigma
+          ~base_pool:env.base_pool
+          ~rules:env.rules
+          ~dom:env.dom
+          ~vars:env.vars
+          ~has_closed:env.has_closed
+      in
+      env.cache <- Some s ;
+      s
+
+  let snapshot_getter env =
+    let base_pool = env.base_pool in
+    let rules = env.rules in
+    let dom = env.dom in
+    let vars = env.vars in
+    let has_closed = env.has_closed in
+    let snapshot = ref env.cache in
+    let get () =
+      match !snapshot with
+      | Some s -> s
+      | None ->
+        let s =
+          if env.rules == rules then get_sigma env
+          else build_sigma ~base_pool ~rules ~dom ~vars ~has_closed
+        in
+        snapshot := Some s ;
+        s
+    in
+    dom, has_closed, get
+
+  let e_apply env =
+    if Tmap.is_empty env.rules then
+      Stdlib.Fun.id
+    else
+      let dom, has_closed, get = snapshot_getter env in
+      if has_closed then
+        fun e -> F.e_subst (get ()) e
+      else
+        fun e ->
+          if Vars.intersect (F.vars e) dom then F.e_subst (get ()) e else e
+
+  let p_apply env =
+    if Tmap.is_empty env.rules then
+      Stdlib.Fun.id
+    else
+      let dom, has_closed, get = snapshot_getter env in
+      if has_closed then
+        fun p -> F.p_subst (get ()) p
+      else
+        fun p ->
+          if Vars.intersect (F.varsp p) dom then F.p_subst (get ()) p else p
+
+  let apply_pred env p =
+    if Tmap.is_empty env.rules then p
+    else if not env.has_closed && not (Vars.intersect (F.varsp p) env.dom) then p
+    else F.p_subst (get_sigma env) p
 
   let assume env p =
-    let p = p_apply env p in
+    let p = apply_pred env p in
     walk env (F.e_prop p) ; p
 
-  let top () = { ground = Tmap.empty ; sigma = Lang.sigma () }
-  let copy env = { ground = env.ground ; sigma = Subst.copy env.sigma }
+  let top () = {
+    base_pool = Lang.get_pool () ;
+    ground = Tmap.empty ;
+    rules = Tmap.empty ;
+    dom = Vars.empty ;
+    vars = Vars.empty ;
+    has_closed = false ;
+    cache = None ;
+  }
+
+  let copy env = { env with ground = env.ground }
 
   let branch env p =
-    let p = p_apply env p in
+    let p = apply_pred env p in
     let wa = copy env in
     let wb = copy env in
     ignore (assume wa p) ;
@@ -171,6 +271,7 @@ struct
     def : term Vmap.t ; (* Definitions *)
     ceq : Ceq.t ; (* Variable Classes *)
     cst : term Tmap.t ; (* Constants *)
+    has_closed : bool ;
     mutable cache : F.sigma option ;
   }
 
@@ -181,6 +282,7 @@ struct
     ceq = Ceq.empty ;
     def = Vmap.empty ;
     cst = Tmap.empty ;
+    has_closed = false ;
     cache = None ;
   }
 
@@ -210,18 +312,27 @@ struct
       F.Subst.add_filter s (filter sigma.dall) ;
       sigma.cache <- Some s ; s
 
-  let e_apply sigma e = F.e_subst (subst sigma) e
-  let p_apply sigma p = F.p_subst (subst sigma) p
+  let e_apply sigma e =
+    if sigma.has_closed || Vars.intersect (F.vars e) sigma.dall
+    then F.e_subst (subst sigma) e
+    else e
+
+  let p_apply sigma p =
+    if sigma.has_closed || Vars.intersect (F.varsp p) sigma.dall
+    then F.p_subst (subst sigma) p
+    else p
 
   (* Returns true if [x:=a] applied to [y:=b] raises a circularity *)
   let occur_check sigma x a =
-    try
-      if vmem x a then raise Exit ;
-      Vmap.iter
-        (fun y b -> if vmem x b && vmem y a then raise Exit)
-        sigma.def ;
-      false
-    with Exit -> true
+    if vmem x a then true
+    else if not (Vars.mem x sigma.dcod) then false
+    else
+      try
+        Vmap.iter
+          (fun y b -> if vmem x b && vmem y a then raise Exit)
+          sigma.def ;
+        false
+      with Exit -> true
 
   let add_ceq x e ceq =
     match F.repr e with
@@ -235,31 +346,33 @@ struct
       def = Vmap.add x e Vmap.empty ;
       ceq = add_ceq x e Ceq.empty ;
       cst = Tmap.empty ;
+      has_closed = false ;
       cache = None ;
     }
 
   let add x e sigma =
-    let e = e_apply sigma e in
     if Vmap.mem x sigma.def then sigma
     else
-    if occur_check sigma x e then sigma
-    else
-      let sx = single x e in
-      let def = Vmap.add x e (Vmap.map (fun _ d -> e_apply sx d) sigma.def) in
-      let cst0 = Tmap.filter (fun e _c -> not (vmem x e)) sigma.cst in
-      let cst1 = Tmap.fold
-          (fun e c cst ->
-             if vmem x e then Tmap.add (e_apply sx e) c cst else cst)
-          cst0 sigma.cst in
-      {
-        cst = cst1 ;
-        def = def ;
-        ceq = add_ceq x e sigma.ceq ;
-        dvar = Vars.add x sigma.dvar ;
-        dall = Vars.add x sigma.dall ;
-        dcod = Vars.union (F.vars e) sigma.dcod ;
-        cache = None ;
-      }
+      let e = e_apply sigma e in
+      if occur_check sigma x e then sigma
+      else
+        let def =
+          if Vars.mem x sigma.dcod then
+            let sx = single x e in
+            Vmap.add x e (Vmap.map (fun _ d -> e_apply sx d) sigma.def)
+          else
+            Vmap.add x e sigma.def
+        in
+        {
+          cst = sigma.cst ;
+          def = def ;
+          ceq = add_ceq x e sigma.ceq ;
+          dvar = Vars.add x sigma.dvar ;
+          dall = Vars.add x sigma.dall ;
+          dcod = Vars.union (F.vars e) sigma.dcod ;
+          has_closed = sigma.has_closed ;
+          cache = None ;
+        }
 
   let domain sigma = sigma.dvar
   let codomain sigma = sigma.dcod
@@ -274,7 +387,8 @@ struct
       if compare c c0 < 0 then raise Not_found else sigma
     with Not_found ->
       let cst = Tmap.add e c sigma.cst in
-      let all = Vars.union (F.vars e) sigma.dall in
+      let ve = F.vars e in
+      let all = Vars.union ve sigma.dall in
       {
         cst = cst ;
         dall = all ;
@@ -282,12 +396,21 @@ struct
         dcod = sigma.dcod ;
         def = sigma.def ;
         ceq = sigma.ceq ;
+        has_closed = sigma.has_closed || Vars.is_empty ve ;
         cache = None ;
       }
 
+  let mem_lit_def l sigma =
+    match F.repr l with
+    | Fvar x ->
+      (try Vmap.find x sigma.def == e_true with Not_found -> false)
+    | _ -> false
+
   let mem_lit l sigma =
-    try F.Subst.find (subst sigma) l == e_true
-    with Not_found -> false
+    if Tmap.is_empty sigma.cst then mem_lit_def l sigma
+    else
+      try Tmap.find l sigma.cst == e_true
+      with Not_found -> mem_lit_def l sigma
 
   let add_lit l sigma =
     add_cst l e_true (add_cst (e_not l) e_false sigma)
@@ -555,19 +678,21 @@ struct
     with Not_found ->
       m := Tmap.add p 1 !m
 
-  let rec occur m p =
+  let rec iter_term f p =
     match F.repr p with
-    | And ps | Or ps -> List.iter (occur m) ps
-    | Imply(hs,p) -> List.iter (occur m) (p::hs)
-    | Not p -> occur m p
-    | If(p,a,b) -> occur m p ; occur m a ; occur m b
-    | Eq(a,b) when F.is_closed a || F.is_closed b -> literal m p
-    | Neq(a,b) when F.is_closed a || F.is_closed b -> literal m (e_not p)
-    | Fun _ | Leq _ -> literal m p
-    | Lt _ -> literal m (e_not p)
+    | And ps | Or ps -> List.iter (iter_term f) ps
+    | Imply(hs,p) -> List.iter (iter_term f) (p::hs)
+    | Not p -> iter_term f p
+    | If(p,a,b) -> iter_term f p ; iter_term f a ; iter_term f b
+    | Eq(a,b) when F.is_closed a || F.is_closed b -> f p
+    | Neq(a,b) when F.is_closed a || F.is_closed b -> f (e_not p)
+    | Fun _ | Leq _ -> f p
+    | Lt _ -> f (e_not p)
     | _ -> ()
 
-  let add m p = occur m (F.e_prop p)
+  let iter_pred f p = iter_term (fun t -> f (F.p_bool t)) (F.e_prop p)
+
+  let add m p = iter_term (literal m) (F.e_prop p)
 
   let select m =
     let compare (c1,n1) (c2,n2) =

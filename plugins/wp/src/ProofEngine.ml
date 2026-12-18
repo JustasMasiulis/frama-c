@@ -453,10 +453,10 @@ let cancel_current_node t =
 (* --- Sub-Goal                                                           --- *)
 (* -------------------------------------------------------------------------- *)
 
-let mk_formula ~main axioms sequent =
-  Wpo.VC_Annot.{ main with goal = Wpo.GOAL.make sequent ; axioms }
+let mk_formula ~main ?parent axioms sequent =
+  Wpo.VC_Annot.{ main with goal = Wpo.GOAL.make ?parent sequent ; axioms }
 
-let mk_goal t ~title ~part ~axioms sequent =
+let mk_goal t ~title ~part ?parent ~axioms sequent =
   let id = t.gid in t.gid <- succ id ;
   let gid = Printf.sprintf "%s-%d" t.main.Wpo.po_gid id in
   let sid = Printf.sprintf "%s-%d" t.main.Wpo.po_sid id in
@@ -467,7 +467,7 @@ let mk_goal t ~title ~part ~axioms sequent =
       po_idx = t.main.po_idx ;
       po_pid = WpPropId.tactical ~gid ;
       po_model = t.main.po_model ;
-      po_formula = mk_formula ~main:t.main.po_formula axioms sequent ;
+      po_formula = mk_formula ~main:t.main.po_formula ?parent axioms sequent ;
     })
 
 let mk_node ~main ?parent ?child goal =
@@ -508,6 +508,10 @@ struct
 
   let create tree ~anchor tactic process =
     let axioms , sequent = Wpo.compute anchor.goal in
+    let parent_pruning =
+      Wpo.GOAL.pruning_state anchor.goal.Wpo.po_formula.goal
+    in
+    let parent = sequent , parent_pruning in
     let vars = Conditions.vars_seq sequent in
     let dseqs = Lang.local ~vars process sequent in
     (* [process] may open binders of the child goals in its local pool.
@@ -519,7 +523,7 @@ struct
       (fun (_,s) -> Lang.F.add_vars pool (Conditions.vars_seq s)) dseqs ;
     let title = tactic.ProofScript.header in
     let goals = List.map
-        (fun (part,s) -> part , mk_goal tree ~title ~part ~axioms s) dseqs
+        (fun (part,s) -> part , mk_goal tree ~title ~part ~parent ~axioms s) dseqs
     in { tree ; tactic ; anchor ; goals }
 
   let iter f w = iter_children f w.goals

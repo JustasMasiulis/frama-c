@@ -105,6 +105,8 @@ struct
     mutable opened : F.pred ;
     mutable closed : F.pred ;
     mutable probes : F.term Probe.Map.t ;
+    mutable pruning_parent : (Conditions.sequent * Conditions.pruning_state) option ;
+    mutable pruning_state : Conditions.pruning_state ;
   }
 
   let empty = Conditions.empty
@@ -116,6 +118,8 @@ struct
     opened = F.p_false ;
     closed = F.p_false ;
     probes = Probe.Map.empty ;
+    pruning_parent = None ;
+    pruning_state = Conditions.empty_pruning ;
   }
 
   let trivial = {
@@ -125,16 +129,22 @@ struct
     opened = F.p_true ;
     closed = F.p_true ;
     probes = Probe.Map.empty ;
+    pruning_parent = None ;
+    pruning_state = Conditions.empty_pruning ;
   }
 
-  let make sequent = {
+  let make ?parent sequent = {
     time = 0.0 ;
     simplified = false ;
     sequent = sequent ;
     opened = F.p_false ;
     closed = F.p_false ;
     probes = Probe.Map.empty ;
+    pruning_parent = parent ;
+    pruning_state = Conditions.empty_pruning ;
   }
+
+  let pruning_state g = g.pruning_state
 
   let is_computed g = g.simplified
   let is_trivial g = Conditions.is_trivial g.sequent
@@ -168,8 +178,18 @@ struct
         apply "-wp-simplify-*" (Conditions.simplify ~solvers) g ;
         if Wp_parameters.FilterInit.get ()
         then apply "-wp-filter-init" Conditions.init_filter g ;
-        if Wp_parameters.Prune.get ()
-        then apply "-wp-pruning" (Conditions.pruning ~solvers) g ;
+        if Wp_parameters.Prune.get () then
+          begin
+            let parent = g.pruning_parent in
+            apply "-wp-pruning"
+              (fun seq ->
+                 let seq, state =
+                   Conditions.pruning_with_state ~solvers ?parent seq
+                 in
+                 g.pruning_state <- state ;
+                 seq)
+              g
+          end ;
         if Wp_parameters.Filter.get ()
         then apply "-wp-filter" Conditions.filter g ;
         if Wp_parameters.Parasite.get ()
@@ -181,6 +201,7 @@ struct
         then apply "-wp-clean" Conditions.clean g ;
       end ;
     begin
+      g.pruning_parent <- None ;
       if Conditions.is_trivial g.sequent then
         g.sequent <- Conditions.trivial ;
       g.opened <- Conditions.property g.sequent ;

@@ -691,31 +691,65 @@ let rec flatten_sequence m = function
 (* --- Mapping                                                            --- *)
 (* -------------------------------------------------------------------------- *)
 
-let rec map_condition f = function
-  | Probe(p,t) -> Probe(p,F.p_lift f t)
-  | State s -> State (Mstate.apply (F.p_lift f) s)
-  | Have p -> Have (f p)
-  | Type p -> Type (f p)
-  | When p -> When (f p)
-  | Core p -> Core (f p)
-  | Init p -> Init (f p)
-  | Branch(p,a,b) -> Branch(f p,map_sequence f a,map_sequence f b)
-  | Either cs -> Either (List.map (map_sequence f) cs)
+let rec map_phys f = function
+  | [] -> []
+  | x :: xs as l ->
+    let x' = f x in
+    let xs' = map_phys f xs in
+    if x' == x && xs' == xs then l else x' :: xs'
 
-and map_step f h = update_cond h (map_condition f h.condition)
+let rec map_condition f cond =
+  match cond with
+  | Probe(p, t) ->
+    let t' = F.p_lift f t in
+    if t' == t then cond else Probe(p, t')
+  | State s ->
+    let s' = Mstate.apply (F.p_lift f) s in
+    if s' == s then cond else State s'
+  | Have p ->
+    let p' = f p in
+    if p' == p then cond else Have p'
+  | Type p ->
+    let p' = f p in
+    if p' == p then cond else Type p'
+  | When p ->
+    let p' = f p in
+    if p' == p then cond else When p'
+  | Core p ->
+    let p' = f p in
+    if p' == p then cond else Core p'
+  | Init p ->
+    let p' = f p in
+    if p' == p then cond else Init p'
+  | Branch(p, a, b) ->
+    let p' = f p in
+    let a' = map_sequence f a in
+    let b' = map_sequence f b in
+    if p' == p && a' == a && b' == b then cond else Branch(p', a', b')
+  | Either cs ->
+    let cs' = map_phys (map_sequence f) cs in
+    if cs' == cs then cond else Either cs'
+
+and map_step f h =
+  let c = map_condition f h.condition in
+  if c == h.condition then h else update_cond h c
 
 and map_steplist f = function
   | [] -> []
-  | h::hs ->
-    let h = map_step f h in
-    if is_absurd_h h then [h] else
-      let hs = map_steplist f hs in
-      if is_trivial_h h then hs else h :: hs
+  | h :: hs as l ->
+    let h' = map_step f h in
+    if is_absurd_h h' then [h']
+    else
+      let hs' = map_steplist f hs in
+      if is_trivial_h h' then hs'
+      else if h' == h && hs' == hs then l
+      else h' :: hs'
 
 and map_sequence f s =
-  sequence (map_steplist f s.seq_list)
+  let l = map_steplist f s.seq_list in
+  if l == s.seq_list then s else sequence l
 
-and map_sequent f (hs,g) = map_sequence f hs , f g
+and map_sequent f (hs, g) = map_sequence f hs , f g
 
 (* -------------------------------------------------------------------------- *)
 (* --- Ground Simplifier                                                  --- *)
@@ -778,16 +812,26 @@ let used_of_dseq ds =
 let bind_dseq target (di,_) sigma =
   Letify.bind (Letify.bind sigma di target) di (Defs.domain di)
 
-let locals sigma ~target ~required ?(step=Vars.empty) k dseq =
+let make_prefix_suffix dseq =
+  let n = Array.length dseq in
+  let prefix = Array.make n Vars.empty in
+  let suffix = Array.make n Vars.empty in
+  for i = 1 to n - 1 do
+    prefix.(i) <- Vars.union prefix.(i - 1) (snd dseq.(i - 1)).vars
+  done ;
+  for i = n - 2 downto 0 do
+    suffix.(i) <- Vars.union suffix.(i + 1) (snd dseq.(i + 1)).vars
+  done ;
+  prefix , suffix
+
+let locals sigma ~target ~required ?(step=Vars.empty) k ps_lazy =
   (* returns ( target , export ) *)
-  let t = ref target in
-  let e = ref (Vars.union required step) in
-  Array.iteri
-    (fun i (_,step) ->
-       if i > k then t := Vars.union !t step.vars ;
-       if i <> k then e := Vars.union !e step.vars ;
-    ) dseq ;
-  Vars.diff !t (Subst.domain sigma) , !e
+  let prefix , suffix = Lazy.force ps_lazy in
+  let after = suffix.(k) in
+  let around = Vars.union prefix.(k) after in
+  let t = Vars.union target after in
+  let e = Vars.union (Vars.union required step) around in
+  Vars.diff t (Subst.domain sigma) , e
 
 let dseq_of_step sigma step =
   let defs =
@@ -823,18 +867,14 @@ let rec letify_seq sigma0 ~target ~export (seq : step list) =
   let inside = used_of_dseq dseq in
   let used = Vars.diff (Vars.union outside inside) (Subst.domain sigma2) in
   let required = Vars.union outside (Subst.codomain sigma2) in
+  let ps_lazy = lazy (make_prefix_suffix dseq) in
   let sequence =
-    Array.mapi (letify_step dseq dsigma ~used ~required ~target) dseq in
+    Array.mapi (letify_step ps_lazy dsigma ~used ~required ~target) dseq in
   let modified = ref (not (Subst.equal sigma0 sigma1)) in
-(*
-  let sequence =
-    if Wp_parameters.Ground.get () then fst (ground_hrp sequence)
-    else sequence in
-*)
   let sequence = flatten_sequence modified (Array.to_list sequence) in
   !modified , sigma1 , sigma2 , sequence
 
-and letify_step dseq dsigma ~required ~target ~used i (d,s) =
+and letify_step ps_lazy dsigma ~required ~target ~used i (d,s) =
   let sigma = dsigma.(i) in
   let cond = match s.condition with
     | Probe(p,t) -> Probe (p,Subst.e_apply sigma t)
@@ -860,14 +900,14 @@ and letify_step dseq dsigma ~required ~target ~used i (d,s) =
     | Branch(p,a,b) ->
       let p = Subst.p_apply sigma p in
       let step = F.varsp p in
-      let (target,export) = locals sigma ~target ~required ~step i dseq in
+      let (target,export) = locals sigma ~target ~required ~step i ps_lazy in
       let sa = Subst.assume sigma p in
       let sb = Subst.assume sigma (p_not p) in
       let a = letify_case sa ~target ~export a in
       let b = letify_case sb ~target ~export b in
       Branch(p,a,b)
     | Either cases ->
-      let (target,export) = locals sigma ~target ~required i dseq in
+      let (target,export) = locals sigma ~target ~required i ps_lazy in
       Either (List.map (letify_case sigma ~target ~export) cases)
   in update_cond s cond
 
@@ -1057,6 +1097,7 @@ struct
     mutable cst : bool Tmap.t ;
     mutable dom : Vars.t ; (* support of defs *)
     mutable def : term Tmap.t ; (* defs *)
+    mutable has_closed : bool ;
     mutable cache : F.sigma option ; (* memo *)
   }
 
@@ -1078,10 +1119,16 @@ struct
       | Logic.Yes -> ()
       | Logic.No -> raise Contradiction
       | Logic.Maybe ->
-        if F.compare e e0 < 0 then s.def <- Tmap.add a e s.def
+        if F.compare e e0 < 0 then
+          begin
+            s.def <- Tmap.add a e s.def ;
+            s.cache <- None ;
+          end
     with Not_found ->
       begin
-        s.dom <- Vars.union (F.vars a) s.dom ;
+        let va = F.vars a in
+        if Vars.is_empty va then s.has_closed <- true ;
+        s.dom <- Vars.union va s.dom ;
         s.def <- Tmap.add a e s.def ;
         s.def <- Tmap.add p p s.def ;
         s.cache <- None ;
@@ -1103,41 +1150,87 @@ struct
     | Some m -> m
     | None ->
       let m = Lang.sigma () in
+      F.Subst.add_vars m s.dom ;
       F.Subst.add_fun m (fun e -> Tmap.find e s.def) ;
+      if not s.has_closed then
+        begin
+          let dom = s.dom in
+          F.Subst.add_filter m (fun e -> Vars.intersect (F.vars e) dom)
+        end ;
       s.cache <- Some m ; m
 
-  let e_apply s e = F.e_subst (subst s) e
-  let p_apply s p = F.p_subst (subst s) p
+  let e_apply s e =
+    if not s.has_closed && not (Vars.intersect (F.vars e) s.dom) then e
+    else F.e_subst (subst s) e
 
-  let rec c_apply s = function
-    | Probe(p,t) -> Probe (p,e_apply s t)
-    | State m -> State (Mstate.apply (e_apply s) m)
-    | Type p -> Type (p_apply s p)
-    | Init p -> Init (p_apply s p)
-    | Have p -> Have (p_apply s p)
-    | When p -> When (p_apply s p)
-    | Core p -> Core (p_apply s p)
-    | Branch(p,sa,sb) -> Branch( p_apply s p , seq_apply s sa , seq_apply s sb )
-    | Either cs -> Either (List.map (seq_apply s) cs)
+  let p_apply s p =
+    if not s.has_closed && not (Vars.intersect (F.varsp p) s.dom) then p
+    else F.p_subst (subst s) p
+
+  let rec c_apply s cond =
+    match cond with
+    | Probe(p, t) ->
+      let t' = e_apply s t in
+      if t' == t then cond else Probe(p, t')
+    | State m ->
+      let m' = Mstate.apply (e_apply s) m in
+      if m' == m then cond else State m'
+    | Type p ->
+      let p' = p_apply s p in
+      if p' == p then cond else Type p'
+    | Init p ->
+      let p' = p_apply s p in
+      if p' == p then cond else Init p'
+    | Have p ->
+      let p' = p_apply s p in
+      if p' == p then cond else Have p'
+    | When p ->
+      let p' = p_apply s p in
+      if p' == p then cond else When p'
+    | Core p ->
+      let p' = p_apply s p in
+      if p' == p then cond else Core p'
+    | Branch(p, sa, sb) ->
+      let p' = p_apply s p in
+      let sa' = seq_apply s sa in
+      let sb' = seq_apply s sb in
+      if p' == p && sa' == sa && sb' == sb then cond
+      else Branch(p', sa', sb')
+    | Either cs ->
+      let cs' = map_phys (seq_apply s) cs in
+      if cs' == cs then cond else Either cs'
 
   and s_apply s (step : step) : step =
-    update_cond step (c_apply s step.condition)
+    let skip =
+      not s.has_closed &&
+      match step.condition with
+      | State _ | Branch _ | Either _ -> false
+      | _ -> not (Vars.intersect step.vars s.dom)
+    in
+    if skip then step
+    else
+      let c = c_apply s step.condition in
+      if c == step.condition then step else update_cond step c
 
   and seq_apply s seq =
-    sequence (List.map (s_apply s) seq.seq_list)
+    let l = map_phys (s_apply s) seq.seq_list in
+    if l == seq.seq_list then seq else sequence l
 
-  let simplify (hs,p) =
+  let simplify (hs, p) =
     let s = {
       cst = Tmap.empty ;
       def = Tmap.empty ;
       dom = Vars.empty ;
+      has_closed = false ;
       cache = None ;
     } in
     try
       List.iter (fun h -> collect s h.condition) hs ;
-      let hs = List.map (s_apply s) hs in
-      let p = p_apply s p in
-      hs , p
+      if Tmap.is_empty s.def then hs , p
+      else
+        let hs = map_phys (s_apply s) hs in
+        let p = p_apply s p in
+        hs , p
     with Contradiction ->
       [] , F.p_true
 
@@ -1147,34 +1240,55 @@ end
 (* --- Letify-Fixpoint                                                    --- *)
 (* -------------------------------------------------------------------------- *)
 
-let rec fixpoint limit solvers sigma s0 =
-  if limit > 0 then compute limit solvers sigma s0 else s0
-and compute limit solvers sigma s0 =
-  Async.yield ();
+let rec fixpoint ~grounded limit solvers sigma s0 =
+  if limit > 0 then compute ~grounded limit solvers sigma s0
+  else false, grounded, sigma, s0
+
+and compute ~grounded limit solvers sigma s0 =
+  Async.yield () ;
+  let use_ground = Wp_parameters.Ground.get () in
   let s1 =
-    if Wp_parameters.Ground.get () then ground s0
-    else s0 in
-  let hs,p = ConstantFolder.simplify s1 in
-  let target = F.varsp p in
-  let export = Vars.empty in
-  let modified , sigma1 , sigma2 , hs =
-    letify_seq sigma ~target ~export hs in
-  let p = Subst.p_apply sigma2 p in
-  let s2 = ground (hs , p) in
-  if is_trivial_hsp s2 then [],p_true
+    if use_ground && not grounded then ground s0
+    else s0
+  in
+  if is_trivial_hsp s1 then true, true, sigma, ([], p_true)
   else
-  if modified || (limit > 0 && not (equal_list (fst s0) (fst s2)))
-  then fixpoint (pred limit) solvers sigma1 s2
-  else
-    match apply_simplifiers solvers s2 with
-    | Simplified s3 -> fixpoint (pred limit) solvers sigma1 s3
-    | Trivial -> [],p_true
-    | NoSimplification -> s2
+    let hs1, p1 = ConstantFolder.simplify s1 in
+    if is_trivial_hsp (hs1, p1) then true, true, sigma, ([], p_true)
+    else
+      let target = F.varsp p1 in
+      let export = Vars.empty in
+      let modified, sigma1, sigma2, hs =
+        letify_seq sigma ~target ~export hs1
+      in
+      let p = Subst.p_apply sigma2 p1 in
+      let changed_after_ground =
+        modified || not (equal_list (fst s1) hs && F.eqp (snd s1) p)
+      in
+      let s2, next_grounded =
+        if not use_ground then
+          (hs, p), false
+        else if not changed_after_ground then
+          (hs, p), false
+        else
+          let g = ground (hs, p) in
+          let stable = equal_list hs (fst g) && F.eqp p (snd g) in
+          g, stable
+      in
+      if is_trivial_hsp s2 then true, true, sigma1, ([], p_true)
+      else if modified || not (equal_list (fst s0) (fst s2)) then
+        fixpoint ~grounded:next_grounded (pred limit) solvers sigma1 s2
+      else
+        match apply_simplifiers solvers s2 with
+        | Simplified s3 ->
+          fixpoint ~grounded:false (pred limit) solvers sigma1 s3
+        | Trivial -> true, true, sigma1, ([], p_true)
+        | NoSimplification -> true, next_grounded, sigma1, s2
 
-let letify_hsp ?(solvers=[]) hsp = fixpoint 10 solvers Subst.empty hsp
-
-let rec simplify ?(solvers=[]) ?(intros=10) (seq,p0) =
-  let hs,p = fixpoint 10 solvers Subst.empty (seq.seq_list,p0) in
+let rec simplify ?(solvers=[]) ?(intros=10) (seq, p0) =
+  let _, _, _, (hs, p) =
+    fixpoint ~grounded:false 10 solvers Subst.empty (seq.seq_list, p0)
+  in
   let sequent = sequence hs , p in
   match introduction sequent with
   | Some introduced ->
@@ -1187,6 +1301,164 @@ let rec simplify ?(solvers=[]) ?(intros=10) (seq,p0) =
 (* -------------------------------------------------------------------------- *)
 (* --- Pruning                                                            --- *)
 (* -------------------------------------------------------------------------- *)
+
+type parent_facts = {
+  pf_preds : Pset.t ;
+  pf_branches : (sequence * sequence) list Pmap.t ;
+  pf_eithers : sequence list list ;
+}
+
+type pruning_state = {
+  unpruned : Pset.t ;
+  mutable facts : (sequence * parent_facts) option ;
+}
+
+let empty_pruning = { unpruned = Pset.empty ; facts = None }
+
+let rec add_conj_preds acc p =
+  match F.p_expr p with
+  | And ps -> List.fold_left add_conj_preds acc ps
+  | _ -> Pset.add p acc
+
+let collect_parent_facts seq =
+  let preds = ref Pset.empty in
+  let branches = ref Pmap.empty in
+  let eithers = ref [] in
+  List.iter
+    (fun s ->
+       match s.condition with
+       | Have p | When p | Core p | Init p ->
+         preds := add_conj_preds !preds p
+       | Branch(q, a, b) ->
+         let prev = try Pmap.find q !branches with Not_found -> [] in
+         branches := Pmap.add q ((a, b) :: prev) !branches
+       | Either cs ->
+         eithers := cs :: !eithers
+       | Type _ | State _ | Probe _ -> ()
+    ) seq.seq_list ;
+  { pf_preds = !preds ; pf_branches = !branches ; pf_eithers = !eithers }
+
+let get_parent_facts seq state =
+  match state.facts with
+  | Some (s, pf) when s == seq -> pf
+  | _ ->
+    let pf = collect_parent_facts seq in
+    state.facts <- Some (seq, pf) ;
+    pf
+
+let branch_in_parent pf q a b =
+  try
+    List.exists
+      (fun (a0, b0) -> equal_seq a a0 && equal_seq b b0)
+      (Pmap.find q pf.pf_branches)
+  with Not_found -> false
+
+let either_in_parent pf cs =
+  List.exists (Qed.Hcons.equal_list equal_seq cs) pf.pf_eithers
+
+let is_compound_pred p =
+  match F.p_expr p with
+  | And _ | Or _ | Imply _ | If _ | Bind _ -> true
+  | _ -> false
+
+let compute_skip_set (parent_hs, parent_g) parent_state (child_hs, child_g) =
+  if Pset.is_empty parent_state.unpruned then Pset.empty
+  else
+    let pf = get_parent_facts parent_hs parent_state in
+    let has_delta_hyp = ref false in
+    let has_closed_delta = ref false in
+    let delta_vars = ref Vars.empty in
+    let branch_info = ref Pmap.empty in
+    let record_lit ~modified scope_vars lit =
+      let prev_vars, prev_mod =
+        try Pmap.find lit !branch_info
+        with Not_found -> Vars.empty, false
+      in
+      branch_info :=
+        Pmap.add lit (Vars.union prev_vars scope_vars, prev_mod || modified) !branch_info
+    in
+    let rec walk_nested ~modified steps =
+      List.iter
+        (fun s ->
+           match s.condition with
+           | Branch(q, a, b) ->
+             Letify.Split.iter_pred (record_lit ~modified s.vars) q ;
+             walk_nested ~modified a.seq_list ;
+             walk_nested ~modified b.seq_list
+           | Either cs ->
+             List.iter (fun c -> walk_nested ~modified c.seq_list) cs
+           | _ -> ()
+        ) steps
+    in
+    let rec check_conj p =
+      match F.p_expr p with
+      | And ps -> List.iter check_conj ps
+      | _ ->
+        if not (Pset.mem p pf.pf_preds) then
+          begin
+            has_delta_hyp := true ;
+            let vs = F.varsp p in
+            if Vars.is_empty vs then has_closed_delta := true
+            else delta_vars := Vars.union !delta_vars vs
+          end
+    in
+    List.iter
+      (fun s ->
+         match s.condition with
+         | Have p | When p | Core p | Init p ->
+           check_conj p
+         | Type _ | State _ | Probe _ -> ()
+         | Branch(q, a, b) ->
+           let unchanged = branch_in_parent pf q a b in
+           let modified = not unchanged in
+           if modified then
+             begin
+               has_delta_hyp := true ;
+               if Vars.is_empty s.vars then has_closed_delta := true
+               else delta_vars := Vars.union !delta_vars s.vars
+             end ;
+           Letify.Split.iter_pred (record_lit ~modified s.vars) q ;
+           walk_nested ~modified a.seq_list ;
+           walk_nested ~modified b.seq_list
+         | Either cs ->
+           let unchanged = either_in_parent pf cs in
+           let modified = not unchanged in
+           if modified then
+             begin
+               has_delta_hyp := true ;
+               if Vars.is_empty s.vars then has_closed_delta := true
+               else delta_vars := Vars.union !delta_vars s.vars
+             end ;
+           List.iter (fun c -> walk_nested ~modified c.seq_list) cs
+      ) child_hs.seq_list ;
+    let goal_changed = not (F.eqp parent_g child_g) in
+    let pure_goal_change = goal_changed && not !has_delta_hyp in
+    let goal_vars =
+      if not goal_changed then Vars.empty
+      else if pure_goal_change || is_compound_pred parent_g then
+        F.varsp child_g
+      else
+        Vars.diff (F.varsp child_g) (F.varsp parent_g)
+    in
+    if pure_goal_change && Vars.is_empty goal_vars then
+      Pset.empty
+    else
+      let touched = Vars.union !delta_vars goal_vars in
+      Pmap.fold
+        (fun lit (bvars, bmod) skip ->
+           if bmod || not (Pset.mem lit parent_state.unpruned) then
+             skip
+           else
+             let lvars = F.varsp lit in
+             if !has_closed_delta && Vars.is_empty lvars then
+               skip
+             else if pure_goal_change then
+               if Vars.intersect goal_vars bvars then skip
+               else Pset.add lit skip
+             else
+               if Vars.intersect touched lvars then skip
+               else Pset.add lit skip
+        ) !branch_info Pset.empty
 
 let residual p = {
   id = noid ;
@@ -1204,21 +1476,36 @@ let rec add_case p = function
     step :: add_case p tail
   | hs -> residual p :: hs
 
-let test_case p (s:hsp) =
-  let w = letify_hsp (add_case p (fst s) , snd s) in
-  if is_trivial_hsp w then None else Some w
+let test_case p (s : hsp) =
+  let converged, grounded, sigma, w =
+    fixpoint ~grounded:false 3 [] Subst.empty (add_case p (fst s), snd s)
+  in
+  if is_trivial_hsp w then None else Some (converged, grounded, sigma, w)
+
+let finish_case converged grounded sigma w =
+  if converged then w
+  else
+    let _, _, _, w = fixpoint ~grounded 7 [] sigma w in
+    w
 
 let tc = ref 0
 
-let rec test_cases (s : hsp) = function
-  | [] -> s
-  | (p,_) :: tail ->
+let rec test_cases unpruned (s : hsp) = function
+  | [] -> unpruned, s
+  | (p, _) :: tail ->
     Async.yield () ;
     match test_case p s , test_case (p_not p) s with
-    | None , None -> incr tc ; [],F.p_true
-    | Some w , None -> incr tc ; test_cases w tail
-    | None , Some w -> incr tc ; test_cases w tail
-    | Some _ , Some _ -> test_cases s tail
+    | None , None ->
+      incr tc ;
+      Pset.empty, ([], F.p_true)
+    | Some (conv, grounded, sigma, w) , None
+    | None , Some (conv, grounded, sigma, w) ->
+      incr tc ;
+      let w = finish_case conv grounded sigma w in
+      if is_trivial_hsp w then Pset.empty, ([], F.p_true)
+      else test_cases unpruned w tail
+    | Some _ , Some _ ->
+      test_cases (Pset.add p unpruned) s tail
 
 let rec collect_cond m = function
   | When _ | Have _ | Type _ | Init _ | Core _ | State _ | Probe _ -> ()
@@ -1228,25 +1515,55 @@ let rec collect_cond m = function
 and collect_seq m seq = collect_steps m seq.seq_list
 and collect_steps m steps = List.iter (fun s -> collect_cond m s.condition) steps
 
-let pruning ?(solvers=[]) seq =
-  if is_trivial seq then seq
+let pruning_with_state ?(solvers=[]) ?parent seq =
+  ignore solvers ;
+  if is_trivial seq then seq, empty_pruning
   else
-    begin
-      let hs = (fst seq).seq_list in
-      let p = snd seq in
-      ignore solvers ;
-      let m = Letify.Split.create () in
-      collect_steps m hs ;
+    let hs = (fst seq).seq_list in
+    let p = snd seq in
+    let m = Letify.Split.create () in
+    collect_steps m hs ;
+    let cases = Letify.Split.select m in
+    if cases = [] then seq, empty_pruning
+    else
+      let skip =
+        match parent with
+        | None -> Pset.empty
+        | Some (parent_seq, parent_state) ->
+          compute_skip_set parent_seq parent_state seq
+      in
+      let active, skipped =
+        if Pset.is_empty skip then cases, []
+        else List.partition (fun (lit, _) -> not (Pset.mem lit skip)) cases
+      in
       tc := 0 ;
-      let hsp = test_cases (hs,p) (Letify.Split.select m) in
+      let unpruned, hsp = test_cases Pset.empty (hs, p) active in
+      let unpruned, hsp =
+        if !tc = 0 then
+          let unpruned =
+            List.fold_left (fun acc (lit, _) -> Pset.add lit acc) unpruned skipped
+          in
+          unpruned, hsp
+        else if is_trivial_hsp hsp then
+          Pset.empty, hsp
+        else
+          test_cases unpruned hsp skipped
+      in
       if !tc > 0 && Wp_parameters.has_dkey dkey_pruning then
         if is_trivial_hsp hsp then
           Wp_parameters.feedback "[Pruning] Trivial"
         else
           Wp_parameters.feedback "[Pruning] %d branch(es) removed" !tc ;
-      let hs,p = hsp in
-      sequence hs , p
-    end
+      let seq' =
+        if !tc = 0 then seq
+        else
+          let hs', p' = hsp in
+          sequence hs', p'
+      in
+      seq', { unpruned ; facts = None }
+
+let pruning ?(solvers=[]) seq =
+  fst (pruning_with_state ~solvers seq)
 
 (* -------------------------------------------------------------------------- *)
 (* --- Cleaning                                                           --- *)
